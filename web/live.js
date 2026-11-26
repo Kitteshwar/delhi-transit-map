@@ -1,7 +1,7 @@
 // Optional live corrections from the user's own location: which track a GPS fix lies on, and which
 // scheduled train the user is on or waiting for, so the map can run that train late or early to
 // match. Pure functions; the page keeps every fix in memory only and sends none anywhere.
-import { trainFront } from './motion.js';
+import { trainFront, CAR_M, GAP_M } from './motion.js';
 
 const M_PER_DEG = 6371008.8 * Math.PI / 180;
 
@@ -66,4 +66,11 @@ export function nearestStation(stations, at, within = 400) {
     if (d <= bestD) { bestD = d; best = st; }
   }
   return best;
+}
+
+// Metres from a passenger to the front of their `cars`-coach train: from the middle of their coach,
+// counted from 1 at the front, or of the train when the coach is not given or not on it.
+export function toFront(cars, coach) {
+  const c = Number.isInteger(coach) && coach >= 1 && coach <= cars ? coach : (cars + 1) / 2;
+  return (c - 1) * (CAR_M + GAP_M) + CAR_M / 2;
 }

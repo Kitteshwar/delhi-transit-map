@@ -1,8 +1,8 @@
 // Offline tests for web/live.js. Run: node --test tests/test_live.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { project, timeAt, matchTrain, onTrack, nearestStation } from '../web/live.js';
-import { plan, trainFront } from '../web/motion.js';
+import { project, timeAt, matchTrain, onTrack, nearestStation, toFront } from '../web/live.js';
+import { plan, trainFront, trainLength, CAR_M, GAP_M } from '../web/motion.js';
 
 const M = 6371008.8 * Math.PI / 180, KX = M * Math.cos(28.6 * Math.PI / 180);
 const at = (east, north = 0) => [77.3 + east / KX, 28.6 + north / M];
@@ -51,4 +51,12 @@ test('nearestStation finds the closest one within the radius', () => {
   const st = [{ code: 'A', at: at(0) }, { code: 'B', at: at(1000) }];
   assert.equal(nearestStation(st, at(900, 30)).code, 'B');
   assert.equal(nearestStation(st, at(500)), null);  // 500 m from both
+});
+
+test('the front is half a coach ahead in coach 1, a train length less half a coach in the last, mid-train if not given', () => {
+  assert.equal(toFront(8, 1), CAR_M / 2);
+  assert.equal(toFront(8, 8), trainLength(8) - CAR_M / 2);
+  assert.equal(toFront(8, 3), 2 * (CAR_M + GAP_M) + CAR_M / 2);
+  for (const coach of [undefined, NaN, 0, 9, 2.5]) assert.equal(toFront(8, coach), trainLength(8) / 2);
+  assert.equal(toFront(4, 6), trainLength(4) / 2);  // Rapid Metro has 4 coaches
 });

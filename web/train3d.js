@@ -423,9 +423,10 @@ export function carDetail(vp, frustum, a, b, width, height) {
 // track and v metres above the rail, as in PROFILES. Above ground: side platforms with a yellow
 // edge strip and glass side screens, steel columns under an arched roof, and on a viaduct the
 // concourse floor with a window band, on piers over the street. In tunnel: the platforms, columns
-// and see-through station box at rail depth, and an entrance pavilion with a red canopy on each
-// side of the street above. Sizes are typical, not surveyed.
-export function stationGeometry(sections, { m, g, h, under }) {
+// and see-through station box at rail depth, and unless `entered` (OSM's real entrances are drawn
+// by linkGeometry) an entrance pavilion with a red canopy on each side of the street above. Sizes
+// are typical, not surveyed.
+export function stationGeometry(sections, { m, g, h, under, entered }) {
   const sec = sections.map(p => ({ p, z: h })), parts = {};
   const add = (part, geometry) => (parts[part] ||= []).push(geometry);
   const span = (a, b, v0, v1) => rect(Math.min(a, b), Math.max(a, b), v0, v1);
@@ -450,7 +451,7 @@ export function stationGeometry(sections, { m, g, h, under }) {
   if (under) {
     add('hall', sweep(sec, span(m - wide, m + wide, -0.5, 6)));
     const street = -h, entry = trim(0.35);
-    for (const side of [-1, 1]) {
+    for (const side of entered ? [] : [-1, 1]) {  // stand-in entrances where OSM maps none
       add('glass', sweep(entry, span(m + side * (g + 7), m + side * (g + 12), street, street + 3)));
       add('canopy', sweep(entry, span(m + side * (g + 6.4), m + side * (g + 12.6), street + 3, street + 3.4)));
     }
@@ -473,7 +474,7 @@ export function stationGeometry(sections, { m, g, h, under }) {
   return Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, merge(v)]));
 }
 
-// Interchange walkways and lift towers by material, named as stationGeometry's parts, from scene.js
+// Interchange walkways and lift towers, and station entrances, by material, named as stationGeometry's parts, from scene.js
 // interchangeLink pieces with their ends turned to layer [x, y]. Raised, a walkway is an enclosed foot
 // bridge: a floor, glass sides between steel frames and a roof, on columns every 20 m. Along the
 // street it is a roof on posts; in tunnel a passage drawn see-through like the station halls. A tower
@@ -493,14 +494,16 @@ export function linkGeometry(pieces) {
       continue;
     }
     place(m, a, b, z0, z1);
-    const on = g => g.applyMatrix4(m);  // walkway frame: x along it from -len/2, z up from its floor
-    const every = (step, fn) => { const n = Math.max(1, Math.round(len / step)); for (let i = 0; i <= n; i++) fn(-len / 2 + len * i / n); };
-    if (z0 < -0.5) { add('hall', on(box(len, WALK_W, WALK_H, 0, 0, WALK_H / 2))); continue; }
-    add('roof', on(box(len, WALK_W + 0.6, 0.3, 0, 0, WALK_H + 0.15)));
+    const run = Math.hypot(len, z1 - z0);  // along a slope
+    const on = g => g.applyMatrix4(m);  // walkway frame: x along it from -run/2, z up from its floor
+    const every = (step, fn) => { const n = Math.max(1, Math.round(run / step)); for (let i = 0; i <= n; i++) fn(-run / 2 + run * i / n); };
+    if (z0 < -0.5) { add('hall', on(box(run, WALK_W, WALK_H, 0, 0, WALK_H / 2))); continue; }
+    add('roof', on(box(run, WALK_W + 0.6, 0.3, 0, 0, WALK_H + 0.15)));
     every(6, x => { for (const s of [-1, 1]) add('steel', on(box(0.2, 0.2, WALK_H, x, s * WALK_W / 2, WALK_H / 2))); });
-    if (z0 < 0.5) continue;
-    add('concourse', on(box(len, WALK_W, 0.4, 0, 0, -0.2)));
-    for (const s of [-1, 1]) add('pane', on(box(len, 0.05, WALK_H, 0, s * WALK_W / 2, WALK_H / 2)));
+    if (Math.max(z0, z1) < 0.5) continue;
+    add('concourse', on(box(run, WALK_W, 0.4, 0, 0, -0.2)));  // a sloped one is an escalator up from the street
+    if (z0 !== z1) continue;
+    for (const s of [-1, 1]) add('pane', on(box(run, 0.05, WALK_H, 0, s * WALK_W / 2, WALK_H / 2)));
     every(20, x => add('pier', on(box(0.9, 0.9, z0 - 0.4, x, 0, -0.4 - (z0 - 0.4) / 2))));
   }
   return Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, merge(v)]));

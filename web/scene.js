@@ -260,12 +260,16 @@ export function stationShape(stop, coords, s, H, rev) {
 // to are one point. A sketch, not a survey: neither OSM nor DMRC's data maps the passages.
 export const STACK_M = 40;
 export const LIFT_OUT_M = 7.5;  // tower centre past the station's half-gap: clear of its 5.5 m wide concourse
+// A station's mid-platform point on its forward track, the unit vectors along and to the left of it
+// (metres east, north), and helpers: `at(d)`, the point d metres to the left; `centre`, midway
+// between the tracks.
+function frame(st) {
+  const mid = st.sections[st.sections.length >> 1], b = st.bearing * Math.PI / 180, kx = M_PER_DEG * Math.cos(mid[1] * Math.PI / 180);
+  const left = [-Math.cos(b), Math.sin(b)], along = [Math.sin(b), Math.cos(b)];
+  const to = (u, v) => [mid[0] + (u * along[0] + v * left[0]) / kx, mid[1] + (u * along[1] + v * left[1]) / M_PER_DEG];
+  return { kx, mid, left, along, to, at: d => to(0, d), centre: to(0, st.m) };
+}
 export function interchangeLink(A, B) {
-  const frame = st => {
-    const [lon, lat] = st.sections[st.sections.length >> 1], b = st.bearing * Math.PI / 180, kx = M_PER_DEG * Math.cos(lat * Math.PI / 180);
-    const left = [-Math.cos(b), Math.sin(b)];  // metres east, north
-    return { kx, left, at: d => [lon + left[0] * d / kx, lat + left[1] * d / M_PER_DEG], centre: [lon + left[0] * st.m / kx, lat + left[1] * st.m / M_PER_DEG] };
-  };
   const fa = frame(A), fb = frame(B);
   // The point beside st's station on the side towards `to`.
   const beside = (st, f, to) => {
@@ -279,4 +283,25 @@ export function interchangeLink(A, B) {
   const hall = st => st.under ? st.h + 6 : st.h > 10 ? st.h - 6.8 : 0;  // as train3d.js stationGeometry draws them
   const level = !A.under && !B.under ? Math.min(hall(A), hall(B)) : A.under && B.under ? Math.max(hall(A), hall(B)) : 0;
   return [lift(a, A.h, level), { from: a, to: b, z0: level, z1: level }, lift(b, B.h, level)];
+}
+
+// How a street entrance (OSM's railway=subway_entrance, [lon, lat]) reaches its station (a
+// stationShape), as interchangeLink pieces. Underground: a glass pavilion over a stair shaft down to
+// a passage that runs to the side of the station hall. Raised over a concourse: an escalator up to
+// it at 30 degrees, then a foot bridge to its side. Otherwise a covered way along the street. An
+// entrance inside the hall's footprint goes straight up or down. Sizes as stationGeometry draws them.
+export function entranceLink(st, at) {
+  const f = frame(st), e = [(at[0] - f.mid[0]) * f.kx, (at[1] - f.mid[1]) * M_PER_DEG];
+  const u = e[0] * f.along[0] + e[1] * f.along[1], v = e[0] * f.left[0] + e[1] * f.left[1];
+  const half = 10 * (st.sections.length - 1) * (st.under ? 0.5 : 0.3), wide = st.g + 5.5;  // the hall
+  const inside = Math.abs(u) <= half && Math.abs(v - st.m) <= wide;
+  const [tu, tv] = inside ? [u, v] : [Math.max(-half, Math.min(half, u)), st.m + (v < st.m ? -wide : wide)];
+  const d = Math.hypot(tu - u, tv - v), way = (a, b, z) => (d > 1 ? [{ from: a, to: b, z0: z, z1: z }] : []);
+  const shaft = (z0, z1) => ({ from: at, to: at, z0, z1 });
+  if (st.under) return [shaft(st.h + 2.5, 0), ...way(at, f.to(tu, tv), st.h + 2.5)];
+  const floor = st.h > 10 ? st.h - 6.8 : 0;
+  if (!floor) return way(at, f.to(tu, tv), 0);
+  const run = Math.min(d, floor * Math.sqrt(3)), k = d ? run / d : 0, top = f.to(u + (tu - u) * k, v + (tv - v) * k);
+  if (run <= 1) return [shaft(0, floor)];
+  return [{ from: at, to: top, z0: 0, z1: floor }, ...(d - run > 1 ? [{ from: top, to: f.to(tu, tv), z0: floor, z1: floor }] : [])];
 }

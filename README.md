@@ -23,7 +23,10 @@ published timetable exists, so train positions are modelled.
   line's colour, pink door panels on the women's coach, pantographs, and lamps lit at the front and
   red at the back. Doors slide open on the platform side while a train stands at a station. Each line runs its real number of coaches (see the table).
 - **Stations**: platforms with a yellow edge strip, columns under an arched roof, a concourse on
-  piers under the raised ones, and street entrances for the underground ones. At interchanges a
+  piers under the raised ones. Entrances stand where OpenStreetMap maps them (517 at 156 of 254
+  stations): underground, a glass pavilion over a shaft and a passage to the station; raised, an
+  escalator up to the concourse and a foot bridge to it. Stations OSM has no entrances for get two
+  stand-in pavilions (underground) or none (raised). At interchanges a
   walkway and lift towers sketch how the lines' platforms join (stacked platforms by one tower, two
   raised stations by a glazed foot bridge, others by a covered way along the street or a passage
   underground; the real passages are not mapped), and
@@ -31,7 +34,9 @@ published timetable exists, so train positions are modelled.
 - **Find a station**: search by name, OSM spelling or code, or click one, and the map flies there.
 - **Live from where you are (optional)**: tap "I'm at a station" when your train pulls in, or
   "I'm on a train" to follow it by GPS, and the map runs that train as late or early as it really
-  is. Your location is read only after you tap and never leaves your browser.
+  is. On a train you can give your coach number (1 is the front, the women's coach), so the map
+  knows how far back in the train you are. Your location is read only after you tap and never
+  leaves your browser.
 - **Fast**: simple cars when zoomed out; closer in, only cars in view are drawn in full. Rails are
   built only near the view. It renders at the screen's refresh rate, with an fps readout.
 - **Phone layout**: the panel folds away to leave the screen to the map.
@@ -43,6 +48,9 @@ flowchart LR
   DMRC["DMRC API<br/>stations, line order,<br/>station-to-station times"] --> X[extract_dmrc_network.py] --> N[("data/network.json")]
   OSM["OpenStreetMap<br/>via Overpass:<br/>track, stops, platforms,<br/>tunnel and bridge tags"] --> F[fetch_osm_track.py] --> T[("data/track/LINE.geojson")]
   N --> F
+  OSM --> E[fetch_osm_entrances.py] --> EN[("data/entrances.json")]
+  T --> E
+  EN --> W
   H["config/headways.json<br/>estimated headways"] --> S[headways.py] --> SC[("data/schedule.json")]
   N --> S
   C["config/consists.json<br/>coaches, power"] --> W
@@ -55,6 +63,7 @@ flowchart LR
 |---|---|---|---|
 | DMRC's website API (undocumented) | 254 stations, each line's station order, station-to-station run times | `data/network.json` | 2026-11-17 |
 | OpenStreetMap, through Overpass | Track geometry, stop positions, platform outlines, tunnel and viaduct stretches | `data/track/*.geojson` | 2026-11-24 (Blue Line 2026-11-18) |
+| OpenStreetMap, through Overpass | Station entrances (railway=subway_entrance) and their gate numbers | `data/entrances.json` | 2026-11-26 |
 | DMRC press releases, Wikipedia | Coaches per train, third-rail power on Rapid Metro | `config/consists.json` (sources inside) | 2026-11 |
 | DMRC press releases, then estimates | First and last trains, the 2 min 18 s peak headway, every other headway | `config/headways.json` (sources inside) | 2026-11 |
 
@@ -97,7 +106,7 @@ python3 -m http.server 8765 --bind 127.0.0.1   # then open http://127.0.0.1:8765
 ```
 
 To rebuild the data: `extract_dmrc_network.py`, then
-`fetch_osm_track.py --line LN1 --line LN2 ...`, then `headways.py`. Tests:
+`fetch_osm_track.py --line LN1 --line LN2 ...`, then `fetch_osm_entrances.py` and `headways.py`. Tests:
 `python3 -m unittest discover -s tests` and `node --test tests/*.mjs`.
 
 ## Credits and licence
@@ -260,6 +269,14 @@ from a platform end), so a train's front stops about half a train length past it
 
 Track, stops and platforms are (c) OpenStreetMap contributors under the ODbL: credit OSM wherever
 they are shown or published.
+
+## fetch_osm_entrances.py
+
+Asks Overpass for every `railway=subway_entrance` node in the Delhi NCR box and gives each to the
+station whose OSM stop node (from `data/track/*.geojson`) is nearest, within 250 m, keeping its
+gate number (`ref`) where OSM has one. Writes `data/entrances.json`:
+`{"stations": {"RCK": [{"at": [77.2193402, 28.6340158], "ref": "2"}, ...]}}`. Entrances (c) OpenStreetMap
+contributors, ODbL.
 
 ## headways.py
 

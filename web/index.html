@@ -31,6 +31,8 @@
   #search { width: 100%; box-sizing: border-box; height: 36px; padding: 0 10px; border: 1px solid var(--rail);
             border-radius: 6px; background: var(--fill); }
   #search:focus { background: var(--paper); border-color: var(--soft); }
+  #coach { width: 9ch; height: 28px; padding: 0 6px; border: 1px solid var(--rail); border-radius: 6px; background: var(--fill); }
+  #coach:focus { background: var(--paper); border-color: var(--soft); }
   .icon { flex: none; width: 36px; height: 36px; padding: 0; display: grid; place-items: center; cursor: pointer;
           border: 0; border-radius: 6px; background: var(--fill); }
   .icon:hover { background: var(--rail); }
@@ -132,10 +134,12 @@
   <summary>Live: match a train to where you are (optional)</summary>
   <div class="row"><button id="atStation" class="link" type="button">I'm at a station</button>
     <button id="onTrain" class="link" type="button">I'm on a train</button><button id="stopLive" class="link" type="button" hidden>Stop</button></div>
+  <div class="row"><label for="coach">Your coach, from the front</label>
+    <input id="coach" type="number" inputmode="numeric" min="1" max="8" step="1" placeholder="optional"></div>
   <div id="liveChoices" class="row"></div>
   <div id="liveStatus" class="small" role="status" aria-live="polite"></div>
   <div class="small">Your location is read only after you tap, and only in this browser: nothing is sent anywhere.
-    Corrections last until you reload. Underground there is usually no GPS.</div>
+    Corrections last until you reload. Underground there is usually no GPS. Coach 1 is the front one, the women's coach.</div>
   </details>
   <details id="more">
   <summary>About this map</summary>
@@ -150,10 +154,10 @@
   </div></div>
 </div>
 <script type="module">
-import { plan, trainFront, doorsAt, ringTurns, running, secs, trainLength, DWELL } from './motion.js';
-import { heights, crossings, viaduct, pierClear, interchangeLink, stationShape, carPoses, trackSections, smooth, ringSeam } from './scene.js';
+import { plan, trainFront, doorsAt, ringTurns, running, secs, DWELL } from './motion.js';
+import { heights, crossings, viaduct, pierClear, interchangeLink, entranceLink, stationShape, carPoses, trackSections, smooth, ringSeam } from './scene.js';
 import { findStations } from './search.js';
-import { project, timeAt, matchTrain, onTrack, nearestStation } from './live.js';
+import { project, timeAt, matchTrain, onTrack, nearestStation, toFront } from './live.js';
 import { trainLayer } from './train3d.js';
 
 const DAYS = ['weekday', 'saturday', 'sunday'];
@@ -202,8 +206,8 @@ async function getJson(url) {
 // One entry per line, pattern and direction (track, heights, trip plan, departures), plus the static scene.
 // Every line with a timetable is drawn; schedule key "LN5:1" is LN5's second pattern.
 async function load() {
-  const [schedule, consists, network] = await Promise.all(
-    ['../data/schedule.json', '../config/consists.json', '../data/network.json'].map(getJson));
+  const [schedule, consists, network, entrances] = await Promise.all(
+    ['../data/schedule.json', '../config/consists.json', '../data/network.json', '../data/entrances.json'].map(getJson));
   const info = Object.fromEntries(network.lines.map(l => [l.code, l]));
   const codes = [...new Set(Object.keys(schedule.lines).map(k => k.split(':')[0]))];
   const tracks = await Promise.all(codes.map(c => getJson(`../data/track/${c}.geojson`)));
@@ -269,6 +273,15 @@ async function load() {
     const change = x.from === x.to ? `${name(x.lines[0])} and ${name(x.lines[1])}, ${walk}`
       : `${name(x.lines[0])} here and ${name(x.lines[1])} at ${B ? B.name : x.to} by ${x.via.join(', ')}, ${walk}`;
     for (const code of new Set([x.from, x.to])) if (index[code]) index[code].changes.push(change);
+  }
+  // Street entrances where OSM maps them, each to the nearest of its station's lines' platforms.
+  const gap = (st, [lon, lat]) => { const [x, y] = st.sections[st.sections.length >> 1]; return Math.hypot((x - lon) * Math.cos(lat * Math.PI / 180), y - lat); };
+  for (const [code, list] of Object.entries(entrances.stations)) {
+    const shapes = stations.filter(st => st.code === code);
+    for (const st of shapes) st.entered = true;  // the real entrances serve every line there
+    for (const { at } of list) {
+      if (shapes.length) links.push(...entranceLink(shapes.reduce((a, b) => (gap(b, at) < gap(a, at) ? b : a)), at));
+    }
   }
   return { tracks, dirs, scene, spines, stations, links, index: Object.values(index), lines: codes.map(c => info[c]) };
 }
@@ -421,7 +434,9 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ tracks, dirs
   const lateText = s => Math.abs(s) < 30 ? 'on time' : `${Math.round(Math.abs(s) / 60)} min ${s > 0 ? 'late' : 'early'}`;
   const realTime = () => { Object.assign(state, nowIst()); state.speed = 1; $('speed').querySelector('input[value="1"]').checked = true; };
   const correct = (d, day, k, late) => { d.delays.set(`${day}:${k}`, late); placedAt = null; };
-  const frontOf = (d, s) => Math.min(s + trainLength(d.cars) / 2, d.s[d.s.length - 1]);  // you are probably mid-train
+  // Where the front is when you are at s: your coach tells how far back you are; without it, mid-train.
+  const coach = () => Number($('coach').value || NaN);
+  const frontOf = (d, s) => Math.min(s + toFront(d.cars, coach()), d.s[d.s.length - 1]);
   const showMe = lngLat => {
     if (live.marker) return live.marker.setLngLat(lngLat);
     live.marker = new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'me' }) }).setLngLat(lngLat).addTo(map);
@@ -481,7 +496,9 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ tracks, dirs
       if (on.off > 60) return status('You seem to have left the line. Tap Stop.');
       const late = t.t - d.deps[day][k] - timeAt(d.p, frontOf(d, on.s));
       correct(d, day, k, late);
-      status(`Following your ${dirName(d)} train: ${lateText(late)}.`);
+      const c = coach(), where = !$('coach').value ? '' : Number.isInteger(c) && c >= 1 && c <= d.cars
+        ? `, you in coach ${c}` : ` (coach ${$('coach').value} left out: its trains have coaches 1 to ${d.cars})`;
+      status(`Following your ${dirName(d)} train: ${lateText(late)}${where}.`);
     }, failed, { enableHighAccuracy: true, maximumAge: 5000 });
   });
   $('stopLive').addEventListener('click', () => {

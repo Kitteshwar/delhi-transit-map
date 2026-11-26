@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { heights, crossings, LEVEL_M, heightAt, inTunnel, ribbon, carPoses, trackSections, viaduct, pierClear, interchangeLink, STACK_M, LIFT_OUT_M, stationShape, smooth, ringSeam, DECK_M, DEPTH_M, RAMP_M, STEP, CAR_W } from '../web/scene.js';
+import { heights, crossings, LEVEL_M, heightAt, inTunnel, ribbon, carPoses, trackSections, viaduct, pierClear, interchangeLink, entranceLink, STACK_M, LIFT_OUT_M, stationShape, smooth, ringSeam, DECK_M, DEPTH_M, RAMP_M, STEP, CAR_W } from '../web/scene.js';
 import { CAR_M, GAP_M, BOGIE_M, TRAIN_M, plan, slice } from '../web/motion.js';
 
 const M = 6371008.8 * Math.PI / 180, KX = M * Math.cos(28.6 * Math.PI / 180);
@@ -147,6 +147,23 @@ test('interchanges: stacked platforms by a lift tower, others by a walkway at a 
   near(northOf(south[2].from), -300 + 2.5 + 2.5 + LIFT_OUT_M, 1e-6);
   assert.equal(interchangeLink(shape(0, -16, true), shape(300, -25, true))[1].z0, -10);
   assert.equal(interchangeLink(shape(0, 12), shape(300, -16, true))[1].z0, 0);
+});
+
+test('entrances: underground a shaft and a passage to the hall side, raised an escalator to the concourse, low a covered way', () => {
+  const shape = (h, under = false) => ({ sections: Array.from({ length: 19 }, (_, i) => at(1910 + 10 * i)), bearing: 90, m: 2.5, g: 2.5, h, under });
+  const en = at(2000, 60), northOf = p => (p[1] - 28.6) * M, eastOf = p => (p[0] - 77.3) * KX;
+  const [shaft, passage] = entranceLink(shape(-16, true), en);
+  assert.deepEqual([shaft.from, shaft.to, shaft.z0, shaft.z1], [en, en, -13.5, 0]);
+  near(northOf(passage.to), 2.5 + 2.5 + 5.5, 1e-6); near(eastOf(passage.to), 2000, 1e-6);  // straight to the hall's side
+  const [up, bridge] = entranceLink(shape(12), en);
+  assert.deepEqual([up.z0, up.z1, bridge.z0, bridge.z1], [0, 12 - 6.8, 12 - 6.8, 12 - 6.8]);
+  near(northOf(up.to), 60 - 5.2 * Math.sqrt(3), 1e-6);  // a 30 degree escalator
+  near(northOf(bridge.to), 10.5, 1e-6);
+  const past = entranceLink(shape(12), at(2200, -30))[1];  // beyond the hall's end: to its corner on the near side
+  near(eastOf(past.to), 2000 + 54, 1e-6); near(northOf(past.to), 2.5 - 8, 1e-6);
+  assert.deepEqual(entranceLink(shape(12), at(2000, 4)).map(p => [p.z0, p.z1]), [[0, 12 - 6.8]]);  // under the concourse: straight up
+  const low = entranceLink(shape(6), en);
+  assert.deepEqual(low.map(p => [p.z0, p.z1]), [[0, 0]]);
 });
 
 test('station layout: along the platform, between both tracks, at rail height or underground', () => {

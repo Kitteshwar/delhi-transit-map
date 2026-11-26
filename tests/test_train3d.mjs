@@ -59,6 +59,10 @@ test('interchange links: a raised walkway is a glazed bridge on columns, a tower
   near(bridge.roof.boundingBox.min.x, 0, 1e-5); near(bridge.roof.boundingBox.max.x, 100, 1e-5);
   assert.deepEqual(Object.keys(linkGeometry([{ a: [0, 0], b: [100, 0], z0: 0, z1: 0 }])).sort(), ['roof', 'steel']);  // along the street
   assert.deepEqual(Object.keys(linkGeometry([{ a: [0, 0], b: [100, 0], z0: -10, z1: -10 }])), ['hall']);
+  const escalator = linkGeometry([{ a: [0, 0], b: [9, 0], z0: 0, z1: 5.2 }]);  // floor and roof, no glass or columns
+  assert.deepEqual(Object.keys(escalator).sort(), ['concourse', 'roof', 'steel']);
+  const step = escalator.concourse.boundingBox;  // from the street up to the concourse floor, less its 0.4 m slab
+  assert.ok(step.min.z > -0.5 && step.min.z < 0 && step.max.z > 5 && step.max.z <= 5.2 + 1e-5, `${step.min.z}..${step.max.z}`);
   const tower = linkGeometry([{ a: [5, 5], b: [5, 5], z0: -16, z1: 12 }]);
   near(tower.hall.boundingBox.min.z, -16, 1e-5); near(tower.hall.boundingBox.max.z, 0, 1e-5);
   near(tower.pane.boundingBox.min.z, 0, 1e-5); near(tower.roof.boundingBox.min.z, 12 + 3.7, 1e-5);
