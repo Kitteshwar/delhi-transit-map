@@ -267,7 +267,7 @@ async function load() {
         // Once per station and colour: Yamuna Bank is on LN3 and LN4, Maujpur on LN7 and its extension.
         const key = `${color} ${st.properties.code}`;
         if (built.has(key)) continue;
-        const shape = stationShape(st.properties, coords, s, H, other.get(st.properties.code) || null);
+        const shape = Object.assign(stationShape(st.properties, coords, s, H, other.get(st.properties.code) || null), { color });
         built.set(key, shape);
         stations.push(shape);
         // One search entry per station code, with every line through it.
@@ -313,6 +313,7 @@ const map = new maplibregl.Map({
   antialias: true,  // off by default; without it rails and edges seen at a slant are jagged
   style: {
     version: 8,
+    glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',  // for the station names
     light: { anchor: 'viewport', color: '#ffffff', intensity: 0.35, position: [1.2, 210, 35] },
     sources: { osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19,
                       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
@@ -339,6 +340,20 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
   // The route at street level: visible where the line runs in tunnel.
   map.addLayer({ id: 'track', type: 'line', source: 'track', paint: { 'line-color': ['get', 'color'], 'line-opacity': 0.55, 'line-width': 2 } });
   map.addLayer({ id: 'viaduct', type: 'fill-extrusion', source: 'scene', filter: part('pier'), paint: extrude('#9a958c') });
+  // Station names, under each station's middle; MapLibre drops the ones that would overlap.
+  // DMRC's names are capitals ("RAJIV CHOWK"); shown as words. All of it goes in as text, not HTML.
+  const words = s => s.toLowerCase().replace(/(^|[\s(\-./])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
+  map.addSource('names', { type: 'geojson', data: fc(index.map(st => ({ type: 'Feature', properties: { code: st.code, name: words(st.name), color: st.colors[0], change: st.colors.length > 1 },
+    geometry: { type: 'Point', coordinates: st.at } }))) });
+  // A route-map stop under each name: white with a ring in the line's colour, an interchange's in ink.
+  map.addLayer({ id: 'stops', type: 'circle', source: 'names', minzoom: 11,
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 3, 16, 5.5], 'circle-color': '#ffffff',
+             'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 11, 1.5, 16, 2.5],
+             'circle-stroke-color': ['case', ['get', 'change'], '#1c2b39', ['get', 'color']], 'circle-pitch-alignment': 'map' } });
+  map.addLayer({ id: 'names', type: 'symbol', source: 'names', minzoom: 12.5,
+    layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 12.5, 11, 17, 14],
+              'text-anchor': 'top', 'text-offset': [0, 0.6], 'text-max-width': 9, 'text-padding': 4 },
+    paint: { 'text-color': '#1c2b39', 'text-halo-color': '#ffffff', 'text-halo-width': 1.6 } });
   const trains = trainLayer(map, [77.19, 28.6]);
   map.addLayer(trains);
   trains.setTrack(spines);
@@ -349,8 +364,6 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
   $('source').textContent = status_ === 'dmrc' ? 'Timetable from DMRC\u2019s journey planner. Train positions are modelled.'
     : status_ === 'mixed' ? 'Timetable from DMRC\u2019s journey planner, estimated for a few directions. Train positions are modelled.'
     : 'Timetable estimated, not DMRC\u2019s. Train positions are modelled.';
-  // DMRC's names are capitals ("RAJIV CHOWK"); shown as words. All of it goes in as text, not HTML.
-  const words = s => s.toLowerCase().replace(/(^|[\s(\-./])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
   const towards = d => (d.wrap ? 'round the ring' : `to ${words(d.stops[d.stops.length - 1].name)}`);
   const dirName = d => `${d.lineName} ${d.wrap ? 'round the ring' : `towards ${d.stops[d.stops.length - 1].name}`}`;
   const lateOf = (d, k) => d.delays.get(`${state.day}:${k}`) || 0;
@@ -391,11 +404,12 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     if (st.hours && st.hours[0]) rows.push(el('h3', '', 'Open'), el('div', '', `${st.hours[0].slice(0, 5)} to ${st.hours[1].slice(0, 5)}`));
     box.replaceChildren(...rows);
   };
-  const closeCard = () => { card.st = null; $('card').hidden = true; };
+  const closeCard = () => { card.st = null; $('card').hidden = true; trains.mark({}); };
   const byCode = Object.fromEntries(index.map(st => [st.code, st]));
   const goTo = st => {
     stopFollow();
     Object.assign(card, { st, key: null });
+    trains.mark({ selected: st.code });
     renderCard();
     $('card').hidden = false;
     map.flyTo({ center: st.at, zoom: 17.4, pitch: 65, bearing: st.bearing - 60 });
@@ -438,10 +452,17 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
   map.on('click', e => {
     const train = trains.pickTrain(e.point.x, e.point.y);
     if (train) return startFollow(train);
-    const shape = trains.pick(e.point.x, e.point.y);
-    if (shape) goTo(byCode[shape.code]);
+    const shape = trains.pick(e.point.x, e.point.y), [name] = map.queryRenderedFeatures(e.point, { layers: ['names', 'stops'] });
+    if (shape || name) goTo(byCode[shape ? shape.code : name.properties.code]);
   });
-  map.on('mousemove', e => { map.getCanvas().style.cursor = trains.pickTrain(e.point.x, e.point.y) || trains.pick(e.point.x, e.point.y) ? 'pointer' : ''; });
+  // Over a station (its outline or its name) the outline fills in its line's colour.
+  map.on('mousemove', e => {
+    const train = trains.pickTrain(e.point.x, e.point.y), [name] = map.queryRenderedFeatures(e.point, { layers: ['names', 'stops'] });
+    const shape = !train && trains.pick(e.point.x, e.point.y), code = shape ? shape.code : !train && name ? name.properties.code : null;
+    trains.mark({ hover: code, selected: card.st && card.st.code });
+    map.getCanvas().style.cursor = train || code ? 'pointer' : '';
+  });
+  map.getCanvas().addEventListener('mouseleave', () => trains.mark({ selected: card.st && card.st.code }));
 
   // Search box: matches as you type; arrows move, Enter flies to the highlighted one, Escape closes.
   const searchBox = $('search'), list = $('results');

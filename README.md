@@ -32,6 +32,9 @@ published timetable exists, so train positions are modelled.
   raised stations by a glazed foot bridge, others by a covered way along the street or a passage
   underground; the real passages are not mapped), and
   the station's popup gives DMRC's walking time for each change.
+- **Where to tap**: every station has a route-map stop and its name; from close in, an outline in
+  its line's colour round its platforms and roof marks the area a tap opens. Under the pointer, and
+  while its card is open, the outline fills in.
 - **Find a station**: search by name, OSM spelling or code, or click one, and the map flies there
   and opens its card: the next three trains each way by the map's clock, DMRC's walking time for
   each change of line, OSM's gate numbers and DMRC's opening hours.

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../web/vendor/three.module.min.js';
-import { carGeometries, LEAVES, DOOR_OPEN_M, sweep, runs, PROFILES, pantographGeometry, overheadLines, MAST, noseGeometry, carDetail, hasPantograph, simplify, sleeperSpots, stationGeometry, linkGeometry } from '../web/train3d.js';
+import { carGeometries, LEAVES, DOOR_OPEN_M, sweep, runs, PROFILES, pantographGeometry, overheadLines, MAST, noseGeometry, carDetail, hasPantograph, simplify, sleeperSpots, stationGeometry, linkGeometry, footprint, inside } from '../web/train3d.js';
 import { CAR_M, GAP_M } from '../web/motion.js';
 import { CAR_W } from '../web/scene.js';
 
@@ -66,6 +66,17 @@ test('interchange links: a raised walkway is a glazed bridge on columns, a tower
   const tower = linkGeometry([{ a: [5, 5], b: [5, 5], z0: -16, z1: 12 }]);
   near(tower.hall.boundingBox.min.z, -16, 1e-5); near(tower.hall.boundingBox.max.z, 0, 1e-5);
   near(tower.pane.boundingBox.min.z, 0, 1e-5); near(tower.roof.boundingBox.min.z, 12 + 3.7, 1e-5);
+});
+
+test('the tap area of a station covers its platforms and roof, past each end, above the roof or at the street', () => {
+  const sections = [[0, 0], [100, 0], [200, 0]];  // along x, the other track 5 m to the left
+  const raised = footprint(sections, { m: 2.5, g: 2.5, h: 12, under: false });
+  assert.equal(raised.z, 12 + 8.6);
+  const xs = raised.ring.map(([x]) => x), ys = raised.ring.map(([, y]) => y);
+  assert.deepEqual([Math.min(...xs), Math.max(...xs)], [-3, 203]);
+  near(Math.max(...ys), 2.5 + 2.5 + 6.2 + 1.5); near(Math.min(...ys), 2.5 - 2.5 - 6.2 - 1.5);
+  assert.equal(footprint(sections, { m: 0, g: 2.3, h: -16, under: true }).z, 0.3);
+  assert.ok(inside(raised.ring, 100, 0) && inside(raised.ring, 202, 10) && !inside(raised.ring, 205, 0) && !inside(raised.ring, 100, 13));
 });
 
 test('the cab nose is closed, faces outwards and leans back above the windscreen foot', () => {

@@ -474,6 +474,28 @@ export function stationGeometry(sections, { m, g, h, under, entered }) {
   return Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, merge(v)]));
 }
 
+// The plan a tap on a station hits, also drawn as its outline: both platforms and the roof over
+// them with a 1.5 m margin, 3 m past each end, just over the roof top (raised) or at the street (in
+// tunnel). sections are local [x, y] along the forward track, as stationGeometry takes them.
+// {ring: [x, y] corners, the left side forward then the right side back, z: its height}.
+export function footprint(sections, { m, g, h, under }) {
+  const half = (under ? g + 5.5 : g + 6.2) + 1.5, n = sections.length;
+  const at = (i, v) => {
+    const a = sections[Math.max(i - 1, 0)], b = sections[Math.min(i + 1, n - 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const [dx, dy] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], along = i === 0 ? -3 : i === n - 1 ? 3 : 0, p = sections[i];
+    return [p[0] + dx * along - dy * v, p[1] + dy * along + dx * v];
+  };
+  const left = sections.map((_, i) => at(i, m + half)), right = sections.map((_, i) => at(i, m - half));
+  return { ring: [...left, ...right.reverse()], z: under ? 0.3 : h + 8.6 };
+}
+
+// Whether screen point (x, y) is inside the polygon pts ([x, y] corners), and its area.
+export const inside = (pts, x, y) => pts.reduce((inn, [x1, y1], i) => {
+  const [x2, y2] = pts[(i + 1) % pts.length];
+  return (y1 > y) !== (y2 > y) && x < x1 + (y - y1) * (x2 - x1) / (y2 - y1) ? !inn : inn;
+}, false);
+const area = pts => Math.abs(pts.reduce((a, [x1, y1], i) => { const [x2, y2] = pts[(i + 1) % pts.length]; return a + x1 * y2 - x2 * y1; }, 0)) / 2;
+
 // Interchange walkways and lift towers, and station entrances, by material, named as stationGeometry's parts, from scene.js
 // interchangeLink pieces with their ends turned to layer [x, y]. Raised, a walkway is an enclosed foot
 // bridge: a floor, glass sides between steel frames and a roof, on columns every 20 m. Along the
@@ -563,7 +585,7 @@ export function trainLayer(map, origin) {
   sun.position.set(-0.6, -1, 1.6);
   scene.add(sun, ...Object.values(meshes));
   const m = new THREE.Matrix4();
-  const statics = {}, stations = [];
+  const statics = {}, stations = [], marked = { key: null, mesh: null };
   let renderer, lastView = null;
   const addStatic = (name, geometry, material, pieces) => {
     const mesh = new THREE.InstancedMesh(geometry, material, Math.max(pieces.length, 1));
@@ -668,7 +690,7 @@ export function trainLayer(map, origin) {
     },
     render(gl, matrix) {
       const zoom = map.getZoom();
-      for (const name of ['wires', 'masts', 'conductor', 'station.steel', 'station.edge', 'station.window']) if (statics[name]) statics[name].visible = zoom >= 14;
+      for (const name of ['wires', 'masts', 'conductor', 'station.steel', 'station.edge', 'station.window', 'station.outline']) if (statics[name]) statics[name].visible = zoom >= 14;
       // lastView (layer frame) picks, culls and chooses detail; the camera draws relative to eye,
       // the point under the map's centre, where coordinates are small enough for float32.
       lastView = new THREE.Matrix4().fromArray(matrix).multiply(frame);
@@ -735,8 +757,24 @@ export function trainLayer(map, origin) {
         const local = shape.sections.map(toLocal);
         for (const [part, geometry] of Object.entries(stationGeometry(local, shape))) (byPart[part] ||= []).push(geometry);
         const [x, y] = local[local.length >> 1];
-        stations.push({ shape, at: new THREE.Vector4(x, y, shape.under ? 1.5 : shape.h + 3, 1) });
+        stations.push({ shape, at: new THREE.Vector4(x, y, shape.under ? 1.5 : shape.h + 3, 1), fp: footprint(local, shape) });
       }
+      // Each station's outline in its line's colour: where a tap opens its card.
+      const pos = [], col = [];
+      for (const { shape, fp } of stations) {
+        const c = new THREE.Color(shape.color || '#1c2b39');
+        fp.ring.forEach((p, i) => {
+          const q = fp.ring[(i + 1) % fp.ring.length];
+          pos.push(p[0], p[1], fp.z, q[0], q[1], fp.z);
+          col.push(c.r, c.g, c.b, c.r, c.g, c.b);
+        });
+      }
+      const outline = new THREE.BufferGeometry();
+      outline.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      outline.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      statics['station.outline'] = new THREE.LineSegments(outline, new THREE.LineBasicMaterial({ vertexColors: true }));
+      statics['station.outline'].frustumCulled = false;
+      world.add(statics['station.outline']);
       const local = links.map(l => ({ a: toLocal(l.from), b: toLocal(l.to), z0: l.z0, z1: l.z1 }));
       for (const [part, geometry] of Object.entries(linkGeometry(local))) (byPart[part] ||= []).push(geometry);
       const STATION_MATERIALS = {
@@ -759,11 +797,22 @@ export function trainLayer(map, origin) {
       }
       map.triggerRepaint();
     },
-    // The station drawn nearest the screen point (x, y) in CSS pixels, within `radius`, or null. Picked
-    // from the view the map last drew, so a raised station is found where it is drawn, not under it.
-    pick(x, y, radius = 30) {
+    // The station whose outline holds the screen point (x, y) in CSS pixels, the smallest on screen
+    // where they overlap; else, for a station too small to hit, the one drawn nearest within
+    // `radius`; else null. From the view the map last drew, so a raised station is found where it
+    // is drawn, not under it.
+    pick(x, y, radius = 24) {
       if (!lastView) return null;
       const canvas = map.getCanvas(), v = new THREE.Vector4();
+      const screen = (px, py, pz) => { v.set(px, py, pz, 1).applyMatrix4(lastView); return v.w > 0 ? [(v.x / v.w + 1) / 2 * canvas.clientWidth, (1 - v.y / v.w) / 2 * canvas.clientHeight] : null; };
+      let hit = null, hitArea = Infinity;
+      for (const st of stations) {
+        const pts = st.fp.ring.map(([px, py]) => screen(px, py, st.fp.z));
+        if (pts.some(p => !p) || !inside(pts, x, y)) continue;
+        const a = area(pts);
+        if (a < hitArea) { hitArea = a; hit = st.shape; }
+      }
+      if (hit) return hit;
       let best = null, bestD = radius;
       for (const st of stations) {
         v.copy(st.at).applyMatrix4(lastView);
@@ -772,6 +821,32 @@ export function trainLayer(map, origin) {
         if (d < bestD) { bestD = d; best = st.shape; }
       }
       return best;
+    },
+    // Fill the outline of every line's station with code `hover` (the pointer is over it), else
+    // `selected` (its card is open), in each line's colour; null clears it.
+    mark({ hover = null, selected = null }) {
+      const code = hover || selected, key = `${code} ${!!hover}`;
+      if (marked.key === key) return;
+      marked.key = key;
+      if (marked.mesh) { world.remove(marked.mesh); marked.mesh.geometry.dispose(); marked.mesh = null; }
+      const pos = [], col = [];
+      for (const { shape, fp } of stations) {
+        if (shape.code !== code) continue;
+        const c = new THREE.Color(shape.color || '#1c2b39'), n = fp.ring.length / 2, L = fp.ring.slice(0, n), R = fp.ring.slice(n).reverse();
+        for (let i = 0; i + 1 < n; i++) {
+          for (const p of [L[i], R[i], R[i + 1], L[i], R[i + 1], L[i + 1]]) { pos.push(p[0], p[1], fp.z); col.push(c.r, c.g, c.b); }
+        }
+      }
+      if (pos.length) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+        marked.mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: hover ? 0.22 : 0.32,
+          depthWrite: false, side: THREE.DoubleSide }));
+        marked.mesh.frustumCulled = false;
+        world.add(marked.mesh);
+      }
+      map.triggerRepaint();
     },
     // The `train` of the car drawn nearest the screen point (x, y) in CSS pixels, within `radius`,
     // or null. As pick, from the view the map last drew.
