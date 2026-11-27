@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Delhi Metro, scheduled (estimated)</title>
+<title>Delhi Metro, on its timetable</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="anonymous">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <style>
@@ -129,7 +129,7 @@
   <div id="full"><div class="inner">
   <h1>Delhi Metro<span lang="hi">दिल्ली मेट्रो</span></h1>
   <div class="time"><span id="clock">--:--</span><span class="soft">IST</span><span id="fps" class="soft"></span></div>
-  <div class="note">Timetable estimated, not DMRC's. Train positions are modelled.</div>
+  <div id="source" class="note">Timetable estimated, not DMRC's. Train positions are modelled.</div>
   <input id="slider" type="range" min="18000" max="90000" step="60" aria-label="Time of day">
   <div class="row">
     <div id="speed" class="seg" role="radiogroup" aria-label="Speed">
@@ -303,7 +303,7 @@ async function load() {
       if (shapes.length) links.push(...entranceLink(shapes.reduce((a, b) => (gap(b, at) < gap(a, at) ? b : a)), at));
     }
   }
-  return { tracks, dirs, scene, spines, stations, links, index: Object.values(index), lines: codes.map(c => info[c]) };
+  return { timetable: schedule.status, tracks, dirs, scene, spines, stations, links, index: Object.values(index), lines: codes.map(c => info[c]) };
 }
 
 const state = { ...nowIst(), speed: 10, playing: true };
@@ -332,7 +332,7 @@ const extrude = (color, opacity = 1) => ({
 });
 const part = (...names) => ['in', ['get', 'part'], ['literal', names]];
 
-Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ tracks, dirs, scene, spines, stations, links, index, lines }]) => {
+Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: status_, tracks, dirs, scene, spines, stations, links, index, lines }]) => {
   map.addSource('track', { type: 'geojson', data: fc(tracks.flatMap(t => t.features.filter(f => f.properties.kind === 'track'))) });
   // MapLibre extrusions cannot go below the street; the three.js layer draws what is under it.
   map.addSource('scene', { type: 'geojson', data: fc(scene.filter(f => f.properties.base >= 0)) });
@@ -344,6 +344,11 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ tracks, dirs
   trains.setTrack(spines);
   trains.setStations(stations, links);
 
+  // Where the departures come from: DMRC's journey planner, or for a direction it gave none, the estimate.
+  const timetable = { dmrc: 'DMRC\u2019s timetable', mixed: 'DMRC\u2019s timetable (estimated where it gives none)' }[status_] || 'the estimated timetable';
+  $('source').textContent = status_ === 'dmrc' ? 'Timetable from DMRC\u2019s journey planner. Train positions are modelled.'
+    : status_ === 'mixed' ? 'Timetable from DMRC\u2019s journey planner, estimated for a few directions. Train positions are modelled.'
+    : 'Timetable estimated, not DMRC\u2019s. Train positions are modelled.';
   // DMRC's names are capitals ("RAJIV CHOWK"); shown as words. All of it goes in as text, not HTML.
   const words = s => s.toLowerCase().replace(/(^|[\s(\-./])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
   const towards = d => (d.wrap ? 'round the ring' : `to ${words(d.stops[d.stops.length - 1].name)}`);
@@ -375,7 +380,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ tracks, dirs
         el('span', 'when', next.length ? next.map(x => (mins(x) < 1 ? 'now' : `${mins(x)} min`)).join(', ') : 'none today'));
       list.append(li);
     }
-    rows.push(list, el('div', 'small', 'By the map\u2019s clock and the estimated timetable.'));
+    rows.push(list, el('div', 'small', `By the map\u2019s clock and ${timetable}.`));
     if (st.changes.length) {
       rows.push(el('h3', '', 'Changing lines (DMRC\u2019s walking time)'));
       const ch = el('ul', '');

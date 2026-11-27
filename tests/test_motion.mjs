@@ -83,9 +83,9 @@ test('the coach count sets the train length and where it stops at an unmapped pl
 });
 
 // The page and headways.py must agree on how many trains run at once.
-test('real Blue Line data: peak trains match headways.py and every hop is on time', () => {
+test('real Blue Line data: most trains at once on the timetable, and every hop is on time', () => {
   const schedule = JSON.parse(readFileSync(new URL('../data/schedule.json', import.meta.url)));
-  const expected = { LN3: 94, LN4: 8 };  // headways.py output, weekday
+  const expected = { LN3: 77, LN4: 7 };  // most at once on DMRC's timetable (fetch_dmrc_timetable.py), weekday
   for (const code of ['LN3', 'LN4']) {
     const fc = JSON.parse(readFileSync(new URL(`../data/track/${code}.geojson`, import.meta.url)));
     const dirs = fc.features.filter(f => f.properties.kind === 'track').map(t => {

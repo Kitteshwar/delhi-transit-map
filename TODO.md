@@ -15,13 +15,13 @@ The task list for the next rounds. `[x]` is done, `[ ]` is open. Batch 1 is done
 
 ## The timetable
 
-- [ ] **DMRC's own timetable.** Delhi's Open Transit Data portal (otd.delhi.gov.in, run by the
-  Delhi Government and IIIT-Delhi) publishes DMRC's static GTFS: 262 stops, 36 routes, 17,997
-  trips, 411,686 stop times, last updated 10 Aug 2023. Downloading it means accepting its terms
-  (usage type, purpose) and its terms restrict modifying or reusing the contents, so it needs the
-  owner's decision. Plan once downloaded: derive each line's real headways by hour and its first
-  and last trains, feed them to `headways.py`, and keep estimates only for lines opened since.
-- [ ] Pin first and last trains to DMRC's published ones where the GTFS has none.
+- [x] **DMRC's own timetable.** From DMRC's journey planner, which gives the next train's
+  departure for a trip at a time of day, as DMRC's app does: `fetch_dmrc_timetable.py`. Every
+  direction of every line; the map's next trains at Kashmere Gate come within 30 s of DMRC's.
+- [ ] Check whether the planner ever gives different times for Saturday and Sunday (it gave the
+  same for a Friday and a Sunday), and fetch each day type if it does.
+- [ ] Short trips (trains turning back part way) are run end to end; the planner could tell where
+  each starts and ends.
 - [ ] Use DMRC's line status ("Normal Service") to mark a disrupted line on the legend.
 
 ## Story and first impression
