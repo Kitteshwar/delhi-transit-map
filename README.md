@@ -31,7 +31,12 @@ published timetable exists, so train positions are modelled.
   raised stations by a glazed foot bridge, others by a covered way along the street or a passage
   underground; the real passages are not mapped), and
   the station's popup gives DMRC's walking time for each change.
-- **Find a station**: search by name, OSM spelling or code, or click one, and the map flies there.
+- **Find a station**: search by name, OSM spelling or code, or click one, and the map flies there
+  and opens its card: the next three trains each way by the map's clock, DMRC's walking time for
+  each change of line, OSM's gate numbers and DMRC's opening hours.
+- **Follow a train**: click a train and the camera rides with it, turning with the track, with its
+  destination and next stop in a bar. Dragging or turning the map stops it.
+- **The city around it**: OSM's buildings in 3D from close in, from OpenFreeMap's vector tiles.
 - **Live from where you are (optional)**: tap "I'm at a station" when your train pulls in, or
   "I'm on a train" to follow it by GPS, and the map runs that train as late or early as it really
   is. On a train you can give your coach number (1 is the front, the women's coach), so the map
@@ -64,6 +69,7 @@ flowchart LR
 | DMRC's website API (undocumented) | 254 stations, each line's station order, station-to-station run times | `data/network.json` | 2026-11-17 |
 | OpenStreetMap, through Overpass | Track geometry, stop positions, platform outlines, tunnel and viaduct stretches | `data/track/*.geojson` | 2026-11-24 (Blue Line 2026-11-18) |
 | OpenStreetMap, through Overpass | Station entrances (railway=subway_entrance) and their gate numbers | `data/entrances.json` | 2026-11-26 |
+| OpenFreeMap (OpenMapTiles schema, OSM data) | Building outlines and heights, loaded live | not stored | live |
 | DMRC press releases, Wikipedia | Coaches per train, third-rail power on Rapid Metro | `config/consists.json` (sources inside) | 2026-11 |
 | DMRC press releases, then estimates | First and last trains, the 2 min 18 s peak headway, every other headway | `config/headways.json` (sources inside) | 2026-11 |
 

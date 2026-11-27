@@ -75,6 +75,14 @@ export function doorsAt(p, tau, from = -DWELL, until = p.total + DWELL) {
   return null;
 }
 
+// The next n trains to leave stop i (not the last) at or after time t: {k, at} with k the departure's
+// index and `at` when it leaves, from departures (seconds) and late(k), seconds a live correction
+// runs departure k late.
+export function nextDepartures(p, departures, i, t, n = 3, late = () => 0) {
+  return departures.map((d, k) => ({ k, at: d + late(k) + p.legs[i].start }))
+    .filter(x => x.at >= t).sort((a, b) => a.at - b.at).slice(0, n);
+}
+
 // On a ring, the train back at its first station after a lap takes the next departure from there,
 // waiting in between, if it leaves before the train behind comes round; otherwise it leaves
 // service there. Per departure: how long after it its train stays on the line (`stay`), and whether

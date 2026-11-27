@@ -773,6 +773,20 @@ export function trainLayer(map, origin) {
       }
       return best;
     },
+    // The `train` of the car drawn nearest the screen point (x, y) in CSS pixels, within `radius`,
+    // or null. As pick, from the view the map last drew.
+    pickTrain(x, y, radius = 16) {
+      if (!lastView) return null;
+      const canvas = map.getCanvas(), v = new THREE.Vector4();
+      let best = null, bestD = radius;
+      for (const c of placed) {
+        v.set((c.a.x + c.b.x) / 2, (c.a.y + c.b.y) / 2, (c.a.z + c.b.z) / 2 + 2, 1).applyMatrix4(lastView);
+        if (v.w <= 0) continue;
+        const d = Math.hypot((v.x / v.w + 1) / 2 * canvas.clientWidth - x, (1 - v.y / v.w) / 2 * canvas.clientHeight - y);
+        if (d < bestD) { bestD = d; best = c.train; }
+      }
+      return best;
+    },
     // poses from scene.js carPoses: one per car, in any order. Drawn at the next render, which
     // picks each car's detail for the camera then.
     setCars(poses) {
@@ -786,7 +800,7 @@ export function trainLayer(map, origin) {
         c.b.set(lb[0], lb[1], zf + RAIL_TOP);
         // Doors open on the platform side, p.side of the way the train runs (1 left), the car's own
         // other side when it is turned round.
-        Object.assign(c, { lead: p.lead, last: p.last, panto: !p.thirdRail && hasPantograph(p.car, p.cars), livery: livery(p.color || '#3b76c0'),
+        Object.assign(c, { train: p.train ?? null, lead: p.lead, last: p.last, panto: !p.thirdRail && hasPantograph(p.car, p.cars), livery: livery(p.color || '#3b76c0'),
                            open: p.open || 0, doorSide: (flip ? -1 : 1) * (p.side || 1) });
         return c;
       });

@@ -82,7 +82,20 @@
   details > summary { margin: 12px 0 4px; color: var(--soft); cursor: pointer; }
   .small { margin: 4px 0; color: var(--soft); font-size: 11.5px; line-height: 1.45; }
   .me { width: 14px; height: 14px; border-radius: 50%; background: #1a73e8; border: 2px solid #fff; box-shadow: 0 0 0 3px #1a73e855; }
-  .maplibregl-popup-content { font: 13px/1.4 Hind, system-ui, sans-serif; color: var(--ink); border-radius: 8px; }
+  #card { position: absolute; right: 12px; bottom: 36px; z-index: 1; width: 300px; max-height: calc(100% - 60px); overflow-y: auto;
+          box-sizing: border-box; padding: 12px 14px; background: var(--paper); border-radius: 10px;
+          box-shadow: 0 1px 2px #1c2b391f, 0 10px 28px #1c2b3924; }
+  #card h2 { margin: 0 28px 2px 0; font-size: 18px; line-height: 1.2; font-weight: 600; }
+  #card h3 { margin: 12px 0 4px; font-size: 12px; font-weight: 600; color: var(--soft); }
+  #card ul { list-style: none; margin: 0; padding: 0; }
+  #card li { margin: 3px 0; display: flex; gap: 8px; align-items: baseline; }
+  #card .when { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+  #card .stripe { flex: none; width: 4px; align-self: stretch; border-radius: 2px; background: var(--c); }
+  #closeCard { position: absolute; top: 8px; right: 8px; }
+  #follow { position: absolute; left: 50%; bottom: 36px; z-index: 1; transform: translateX(-50%); max-width: calc(100% - 24px);
+            box-sizing: border-box; display: flex; gap: 12px; align-items: center; padding: 8px 12px; border-left: 4px solid var(--c, var(--ink));
+            background: var(--paper); border-radius: 8px; box-shadow: 0 1px 2px #1c2b391f, 0 10px 28px #1c2b3924; }
+  #card[hidden], #follow[hidden] { display: none; }  /* their own display would override hidden */
   @media (prefers-reduced-motion: reduce) { #panel, #full, .icon svg, .run { transition: none; } }
   /* Phones: the panel spans the top of the screen, starts minimised and scrolls inside when open. */
   @media (max-width: 600px) {
@@ -92,11 +105,16 @@
     h1 { margin-top: 10px; }
     #clock { font-size: 26px; }
     .icon:hover { background: var(--fill); }
+    #card { left: 8px; right: 8px; bottom: 52px; width: auto; max-height: 45dvh; }  /* clear of the two-line credits */
+    #follow { bottom: 52px; }
   }
 </style>
 </head>
 <body>
 <div id="map"></div>
+<section id="card" aria-labelledby="cardName" hidden></section>
+<div id="follow" hidden><span id="followText" role="status"></span>
+  <button id="unfollow" class="link" type="button">Stop following</button></div>
 <div id="panel">
   <div class="bar">
   <div class="search">
@@ -154,7 +172,7 @@
   </div></div>
 </div>
 <script type="module">
-import { plan, trainFront, doorsAt, ringTurns, running, secs, DWELL } from './motion.js';
+import { plan, trainFront, doorsAt, nextDepartures, ringTurns, running, secs, slice, trainLength, DWELL } from './motion.js';
 import { heights, crossings, viaduct, pierClear, interchangeLink, entranceLink, stationShape, carPoses, trackSections, smooth, ringSeam } from './scene.js';
 import { findStations } from './search.js';
 import { project, timeAt, matchTrain, onTrack, nearestStation, toFront } from './live.js';
@@ -254,7 +272,8 @@ async function load() {
         stations.push(shape);
         // One search entry per station code, with every line through it.
         const entry = (index[st.properties.code] ||= { code: st.properties.code, name: st.properties.name, osmName: st.properties.osm_name,
-          at: st.geometry.coordinates, bearing: shape.bearing, lines: [], colors: [], changes: [] });
+          at: st.geometry.coordinates, bearing: shape.bearing, lines: [], colors: [], changes: [], gates: [],
+          hours: network.stations[st.properties.code] ? [network.stations[st.properties.code].opening_time, network.stations[st.properties.code].closing_time] : null });
         if (!entry.lines.includes(info[code].color_name)) entry.lines.push(info[code].color_name);
         if (!entry.colors.includes(color)) entry.colors.push(color);
       }
@@ -279,6 +298,7 @@ async function load() {
   for (const [code, list] of Object.entries(entrances.stations)) {
     const shapes = stations.filter(st => st.code === code);
     for (const st of shapes) st.entered = true;  // the real entrances serve every line there
+    if (index[code]) index[code].gates = [...new Set(list.map(e => e.ref).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
     for (const { at } of list) {
       if (shapes.length) links.push(...entranceLink(shapes.reduce((a, b) => (gap(b, at) < gap(a, at) ? b : a)), at));
     }
@@ -295,8 +315,15 @@ const map = new maplibregl.Map({
     version: 8,
     light: { anchor: 'viewport', color: '#ffffff', intensity: 0.35, position: [1.2, 210, 35] },
     sources: { osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19,
-                      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' } },
-    layers: [{ id: 'osm', type: 'raster', source: 'osm', paint: { 'raster-saturation': -0.85, 'raster-opacity': 0.75 } }],
+                      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
+               ofm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } },  // free, no key; its TileJSON carries the credit
+    layers: [{ id: 'osm', type: 'raster', source: 'osm', paint: { 'raster-saturation': -0.85, 'raster-opacity': 0.75 } },
+      // OSM building outlines at their mapped (or OpenMapTiles' default) heights, faded in from zoom 14.5.
+      { id: 'buildings', type: 'fill-extrusion', source: 'ofm', 'source-layer': 'building', minzoom: 14.5,
+        filter: ['!=', ['get', 'hide_3d'], true],
+        paint: { 'fill-extrusion-color': '#dfe2e6', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 0],
+                 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-vertical-gradient': true,
+                 'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15.5, 0.5] } }],
   },
 });
 const extrude = (color, opacity = 1) => ({
@@ -317,17 +344,99 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ tracks, dirs
   trains.setTrack(spines);
   trains.setStations(stations, links);
 
-  // Fly to a station and name it. Names come from DMRC's data, so they go in as text, not HTML.
-  let popup = null;
+  // DMRC's names are capitals ("RAJIV CHOWK"); shown as words. All of it goes in as text, not HTML.
+  const words = s => s.toLowerCase().replace(/(^|[\s(\-./])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
+  const towards = d => (d.wrap ? 'round the ring' : `to ${words(d.stops[d.stops.length - 1].name)}`);
+  const dirName = d => `${d.lineName} ${d.wrap ? 'round the ring' : `towards ${d.stops[d.stops.length - 1].name}`}`;
+  const lateOf = (d, k) => d.delays.get(`${state.day}:${k}`) || 0;
+  // When train k of d is shown: its ring turn-round, else the defaults (see trainFront).
+  const span = (d, k) => { const turns = d.turns && d.turns[state.day]; return turns ? [turns.held[k] ? 0 : -DWELL, turns.stay[k]] : []; };
+  const el = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
+
+  // Station card: the next trains each way by the map's clock, changes of line, gates and hours.
+  const card = { st: null, key: null };
+  const renderCard = () => {
+    const st = card.st, box = $('card'), rows = [];
+    const close = Object.assign(el('button', 'icon', '\u00d7'), { id: 'closeCard', type: 'button', title: 'Close' });
+    close.setAttribute('aria-label', 'Close the station card');
+    close.addEventListener('click', closeCard);
+    const name = Object.assign(el('h2', '', words(st.name)), { id: 'cardName' });
+    const lineList = el('div', 'soft', st.lines.join(', '));
+    rows.push(close, name, lineList, el('h3', '', 'Next trains'));
+    const list = el('ul', '');
+    for (const d of dirs) {
+      const i = d.stops.slice(0, -1).findIndex(x => x.code === st.code);
+      if (i < 0) continue;
+      const next = nextDepartures(d.p, d.deps[state.day], i, state.t, 3, k => lateOf(d, k));
+      const li = el('li', ''), stripe = el('span', 'stripe');
+      stripe.style.setProperty('--c', d.color);
+      const mins = x => Math.round((x.at - state.t) / 60);
+      li.append(stripe, el('span', '', `${d.lineName} ${towards(d)}`),
+        el('span', 'when', next.length ? next.map(x => (mins(x) < 1 ? 'now' : `${mins(x)} min`)).join(', ') : 'none today'));
+      list.append(li);
+    }
+    rows.push(list, el('div', 'small', 'By the map\u2019s clock and the estimated timetable.'));
+    if (st.changes.length) {
+      rows.push(el('h3', '', 'Changing lines (DMRC\u2019s walking time)'));
+      const ch = el('ul', '');
+      for (const c of st.changes) ch.append(el('li', '', c));
+      rows.push(ch);
+    }
+    if (st.gates.length) rows.push(el('h3', '', 'Gates'), el('div', '', `${st.gates.join(', ')} (OpenStreetMap)`));
+    if (st.hours && st.hours[0]) rows.push(el('h3', '', 'Open'), el('div', '', `${st.hours[0].slice(0, 5)} to ${st.hours[1].slice(0, 5)}`));
+    box.replaceChildren(...rows);
+  };
+  const closeCard = () => { card.st = null; $('card').hidden = true; };
   const byCode = Object.fromEntries(index.map(st => [st.code, st]));
   const goTo = st => {
-    if (popup) popup.remove();
-    const changes = st.changes.length ? `. Changing lines, DMRC allows: ${st.changes.join('; ')}` : '';
-    popup = new maplibregl.Popup().setLngLat(st.at).setText(`${st.name} (${st.code}): ${st.lines.join(', ')}${changes}`).addTo(map);
+    stopFollow();
+    Object.assign(card, { st, key: null });
+    renderCard();
+    $('card').hidden = false;
     map.flyTo({ center: st.at, zoom: 17.4, pitch: 65, bearing: st.bearing - 60 });
   };
-  map.on('click', e => { const shape = trains.pick(e.point.x, e.point.y); if (shape) goTo(byCode[shape.code]); });
-  map.on('mousemove', e => { map.getCanvas().style.cursor = trains.pick(e.point.x, e.point.y) ? 'pointer' : ''; });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && card.st) closeCard(); });
+
+  // Follow a train: the camera stays on its middle, turned along the track; dragging or turning
+  // the map, or Stop following, ends it. follow.ready waits for the flight there to land.
+  let follow = null;
+  const trainAt = (d, k) => {
+    const tau = state.t - d.deps[state.day][k] - lateOf(d, k), front = trainFront(d.p, tau, ...span(d, k));
+    return front === null ? null : { tau, front };
+  };
+  const view = (d, front) => {
+    const mid = Math.max(front - trainLength(d.cars) / 2, 10), [a] = slice(d.coords, d.s, mid - 10, mid - 10), [b] = slice(d.coords, d.s, mid + 10, mid + 10);
+    return { center: slice(d.coords, d.s, mid, mid)[0], bearing: Math.atan2((b[0] - a[0]) * Math.cos(a[1] * Math.PI / 180), b[1] - a[1]) * 180 / Math.PI };
+  };
+  const startFollow = key => {
+    const [di, k] = key.split(':').map(Number), d = dirs[di], at = trainAt(d, k);
+    if (!at) return;
+    closeCard();
+    follow = { d, k, ready: false };
+    $('follow').style.setProperty('--c', d.color);
+    $('follow').hidden = false;
+    map.flyTo({ ...view(d, at.front), zoom: Math.max(map.getZoom(), 17.6), pitch: 68 });
+    map.once('moveend', () => { if (follow) follow.ready = true; });
+    placedAt = null;
+  };
+  function stopFollow() { follow = null; $('follow').hidden = true; }
+  $('unfollow').addEventListener('click', stopFollow);
+  for (const ev of ['dragstart', 'rotatestart']) map.on(ev, e => { if (e.originalEvent) stopFollow(); });  // the user's own move
+  const followText = (d, k, at) => {
+    const stop = doorsAt(d.p, at.tau, ...span(d, k)), late = lateOf(d, k);
+    const i = stop ? stop.stop : d.p.front.findIndex(f => f > at.front);
+    const where = stop ? `At ${words(d.stops[i].name)}.` : i >= 0 ? `Next stop ${words(d.stops[i].name)}.` : '';
+    const live = late ? ` Live: ${Math.abs(late) < 30 ? 'on time' : `${Math.round(Math.abs(late) / 60)} min ${late > 0 ? 'late' : 'early'}`}.` : '';
+    return `Following a ${d.lineName} train ${towards(d)}. ${where}${live}`;
+  };
+
+  map.on('click', e => {
+    const train = trains.pickTrain(e.point.x, e.point.y);
+    if (train) return startFollow(train);
+    const shape = trains.pick(e.point.x, e.point.y);
+    if (shape) goTo(byCode[shape.code]);
+  });
+  map.on('mousemove', e => { map.getCanvas().style.cursor = trains.pickTrain(e.point.x, e.point.y) || trains.pick(e.point.x, e.point.y) ? 'pointer' : ''; });
 
   // Search box: matches as you type; arrows move, Enter flies to the highlighted one, Escape closes.
   const searchBox = $('search'), list = $('results');
@@ -338,7 +447,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ tracks, dirs
     [...list.children].forEach((li, k) => li.setAttribute('aria-selected', String(k === i)));
     if (i >= 0) { searchBox.setAttribute('aria-activedescendant', `result-${i}`); list.children[i].scrollIntoView({ block: 'nearest' }); }
   };
-  const choose = st => { searchBox.value = st.name; close(); goTo(st); };
+  const choose = st => { searchBox.value = words(st.name); close(); goTo(st); };
   searchBox.addEventListener('input', () => {
     shown = findStations(index, searchBox.value);
     list.replaceChildren(...shown.map((st, i) => {
@@ -374,7 +483,6 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ tracks, dirs
   const label = l => /^Line /.test(l.name) ? l.color_name : l.name;
   const groups = [...new Map(lines.map(l => [l.color, { name: label(l), color: l.color, codes: [] }])).values()];
   for (const l of lines) groups.find(g => g.color === l.color).codes.push(l.code);
-  const el = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
   $('counts').replaceChildren(...groups.map(g => {
     const runway = el('span', 'runway');
     g.run = el('span', 'run');
@@ -400,19 +508,28 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ tracks, dirs
     if (placedAt === `${state.day} ${state.t}`) return;
     placedAt = `${state.day} ${state.t}`;
     const cars = [], counts = Object.fromEntries(lines.map(l => [l.code, 0]));
-    for (const d of dirs) {
-      const deps = d.deps[state.day], turns = d.turns && d.turns[state.day];
+    dirs.forEach((d, di) => {
+      const deps = d.deps[state.day];
       deps.forEach((dep, k) => {
-        const tau = state.t - dep - (d.delays.get(`${state.day}:${k}`) || 0);  // a live correction runs it late or early
-        const front = turns ? trainFront(d.p, tau, turns.held[k] ? 0 : -DWELL, turns.stay[k]) : trainFront(d.p, tau);
-        if (front === null) return;
-        const at = turns ? doorsAt(d.p, tau, turns.held[k] ? 0 : -DWELL, turns.stay[k]) : doorsAt(d.p, tau);
-        const doors = { open: at ? at.open : 0, side: at ? d.doorSide[at.stop] : 1 };
-        for (const c of carPoses(d.coords, d.s, front, d.H, d.cars, d.wrap)) cars.push(Object.assign(c, { color: d.color, thirdRail: d.thirdRail }, doors));
+        const at = trainAt(d, k);  // a live correction runs it late or early
+        if (!at) return;
+        const stop = doorsAt(d.p, at.tau, ...span(d, k));
+        const extra = { color: d.color, thirdRail: d.thirdRail, train: `${di}:${k}`, open: stop ? stop.open : 0, side: stop ? d.doorSide[stop.stop] : 1 };
+        for (const c of carPoses(d.coords, d.s, at.front, d.H, d.cars, d.wrap)) cars.push(Object.assign(c, extra));
       });
       counts[d.code] += running(d.p, deps, state.t);
-    }
+    });
     trains.setCars(cars);
+    if (follow) {
+      const at = trainAt(follow.d, follow.k);
+      if (!at) stopFollow();
+      else {
+        show($('followText'), followText(follow.d, follow.k, at));
+        if (follow.ready) map.jumpTo(view(follow.d, at.front));
+      }
+    }
+    const cardKey = card.st && `${state.day} ${Math.floor(state.t / 15)}`;
+    if (cardKey && cardKey !== card.key) { card.key = cardKey; renderCard(); }
     show($('clock'), hhmm(state.t));
     if (Number($('slider').value) !== Math.round(state.t / 60) * 60) $('slider').value = state.t;
     $('dayType').querySelector(`input[value="${state.day}"]`).checked = true;
@@ -430,7 +547,6 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ tracks, dirs
   // tapped, kept in memory, and never sent anywhere: the page has no server to send it to.
   const live = { watch: null, fixes: [], train: null, marker: null };
   const status = text => { $('liveStatus').textContent = text; };
-  const dirName = d => `${d.lineName} ${d.wrap ? 'round the ring' : `towards ${d.stops[d.stops.length - 1].name}`}`;
   const lateText = s => Math.abs(s) < 30 ? 'on time' : `${Math.round(Math.abs(s) / 60)} min ${s > 0 ? 'late' : 'early'}`;
   const realTime = () => { Object.assign(state, nowIst()); state.speed = 1; $('speed').querySelector('input[value="1"]').checked = true; };
   const correct = (d, day, k, late) => { d.delays.set(`${day}:${k}`, late); placedAt = null; };

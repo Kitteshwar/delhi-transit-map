@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { profile, along, plan, trainFront, doorsAt, DOOR_S, ringTurns, running, secs, trainLength, DWELL, CAR_M, GAP_M } from '../web/motion.js';
+import { profile, along, plan, trainFront, doorsAt, DOOR_S, nextDepartures, ringTurns, running, secs, trainLength, DWELL, CAR_M, GAP_M } from '../web/motion.js';
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} != ${b}`);
 
@@ -44,6 +44,16 @@ test('doors open a second after the train stops and shut two seconds before it l
   assert.deepEqual(doorsAt(p, 100 + DWELL - 2 - DOOR_S), { stop: 1, open: 1 });
   assert.deepEqual(doorsAt(p, 200, -DWELL, 300), { stop: 1, open: 1 });  // a ring train waiting for its next departure
   assert.equal(doorsAt(p, 100 + DWELL + 1), null);
+});
+
+test('the next trains to leave a stop, a live correction included', () => {
+  const stops = [{ code: 'A', s: 0, platform: null }, { code: 'B', s: 1000, platform: null }, { code: 'C', s: 2000, platform: null }];
+  const p = plan(stops, [{ from: 'A', to: 'B', seconds: 100 }, { from: 'B', to: 'C', seconds: 100 }], 3000);
+  const deps = [1000, 1300, 1600, 1900];
+  assert.deepEqual(nextDepartures(p, deps, 1, 1350), [{ k: 1, at: 1400 }, { k: 2, at: 1700 }, { k: 3, at: 2000 }]);
+  assert.deepEqual(nextDepartures(p, deps, 0, 1300, 2), [{ k: 1, at: 1300 }, { k: 2, at: 1600 }]);
+  assert.deepEqual(nextDepartures(p, deps, 1, 1350, 1, k => (k === 1 ? 400 : 0)), [{ k: 2, at: 1700 }]);  // k 1 now at 1800
+  assert.deepEqual(nextDepartures(p, deps, 1, 2100), []);
 });
 
 test('on a ring the train back at the start takes the next departure, if it leaves before the one behind', () => {
