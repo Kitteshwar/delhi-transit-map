@@ -428,7 +428,7 @@ export function carDetail(vp, frustum, a, b, width, height) {
 // and see-through station box at rail depth, and unless `entered` (OSM's real entrances are drawn
 // by linkGeometry) an entrance pavilion with a red canopy on each side of the street above. Sizes
 // are typical, not surveyed.
-export function stationGeometry(sections, { m, g, h, under, entered }) {
+export function stationGeometry(sections, { m, g, h, under, entered, island }) {
   const sec = sections.map(p => ({ p, z: h })), parts = {};
   const add = (part, geometry) => (parts[part] ||= []).push(geometry);
   const span = (a, b, v0, v1) => rect(Math.min(a, b), Math.max(a, b), v0, v1);
@@ -443,7 +443,14 @@ export function stationGeometry(sections, { m, g, h, under, entered }) {
   // The middle of the platform, leaving `frac` of it off each end.
   const trim = frac => { const k = Math.floor(sec.length * frac); return sec.length - 2 * k >= 2 ? sec.slice(k, sec.length - k) : sec; };
   const roofBase = under ? 5.8 : 6.6, wide = g + 5.5;
-  for (const side of [-1, 1]) {
+  // An island platform: one between the tracks, edged on both sides, columns down its middle.
+  const half = Math.min(g - 1.7, 6);
+  if (island) {
+    add('platform', sweep(sec, span(m - half, m + half, under ? -0.3 : Math.max(-1.2, -h), 1.1)));
+    for (const side of [-1, 1]) add('edge', sweep(sec, span(m + side * half, m + side * (half - 0.5), 1.1, 1.13)));
+    posts('steel', sec, 12, m, 1.1, roofBase, 0.45);
+  }
+  for (const side of island ? [] : [-1, 1]) {
     const mid = m + side * (g + 3.4), inner = mid - side * 1.75, outer = mid + side * 1.75;
     add('platform', sweep(sec, span(inner, outer, under ? -0.3 : Math.max(-1.2, -h), 1.1)));
     add('edge', sweep(sec, span(inner, inner + side * 0.5, 1.1, 1.13)));  // tactile strip by the platform edge
@@ -793,7 +800,9 @@ export function trainLayer(map, origin) {
         const local = shape.sections.map(toLocal);
         for (const [part, geometry] of Object.entries(stationGeometry(local, shape))) (byPart[part] ||= []).push(geometry);
         const [x, y] = local[local.length >> 1];
-        stations.push({ shape, at: new THREE.Vector4(x, y, shape.under ? 1.5 : shape.h + 3, 1), fp: footprint(local, shape) });
+        const fp = footprint(local, shape);
+        if (shape.outline) fp.ring = shape.outline.slice(0, -1).map(toLocal);  // OSM's station building or area
+        stations.push({ shape, at: new THREE.Vector4(x, y, shape.under ? 1.5 : shape.h + 3, 1), fp });
       }
       // Each station's outline in its line's colour: where a tap opens its card.
       const pos = [], col = [];
@@ -868,9 +877,9 @@ export function trainLayer(map, origin) {
       const pos = [], col = [];
       for (const { shape, fp } of stations) {
         if (shape.code !== code) continue;
-        const c = new THREE.Color(shape.color || '#1c2b39'), n = fp.ring.length / 2, L = fp.ring.slice(0, n), R = fp.ring.slice(n).reverse();
-        for (let i = 0; i + 1 < n; i++) {
-          for (const p of [L[i], R[i], R[i + 1], L[i], R[i + 1], L[i + 1]]) { pos.push(p[0], p[1], fp.z); col.push(c.r, c.g, c.b); }
+        const c = new THREE.Color(shape.color || '#1c2b39');
+        for (const tri of THREE.ShapeUtils.triangulateShape(fp.ring.map(([x, y]) => new THREE.Vector2(x, y)), [])) {
+          for (const k of tri) { pos.push(fp.ring[k][0], fp.ring[k][1], fp.z); col.push(c.r, c.g, c.b); }
         }
       }
       if (pos.length) {

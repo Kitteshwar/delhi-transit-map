@@ -32,6 +32,13 @@ published timetable exists, so train positions are modelled.
 - **Trains like DMRC's**: stainless-steel cars with a rounded cab, the DMRC logo, a band in the
   line's colour, pink door panels on the women's coach, pantographs, and lamps lit at the front and
   red at the back. Doors slide open on the platform side while a train stands at a station. Each line runs its real number of coaches (see the table).
+- **Stations as built**: an island platform between the tracks or one beside each, as Wikipedia's
+  article on the station says (51 island, 139 side); where OSM draws an island station's tracks too
+  close for its platform, both part round it. Stations Wikipedia gives a depth for (9, Hauz Khas
+  29 m, Chawri Bazar 25 m among them) sit at that depth, the track sloping down to them. Where OSM
+  maps a station's building or area (73 outlines at 66 stations), its outline is the station's tap
+  area. Where a line passes under a viaduct running the same way, portal frames straddle it
+  (Haiderpur Badli Mor); one crossing square on is spanned to the next pier.
 - **Stations**: platforms with a yellow edge strip, columns under an arched roof, a concourse on
   piers under the raised ones. Entrances stand where OpenStreetMap maps them (517 at 156 of 254
   stations): underground, a glass pavilion over a shaft and a passage to the station; raised, an
@@ -85,11 +92,13 @@ flowchart LR
 | OpenStreetMap, through Overpass | Track geometry, stop positions, platform outlines, tunnel and viaduct stretches | `data/track/*.geojson` | 2026-11-24 (Blue Line 2026-11-18) |
 | OpenStreetMap, through Overpass | Station entrances (railway=subway_entrance) and their gate numbers | `data/entrances.json` | 2026-11-26 |
 | OpenFreeMap (OpenMapTiles schema, OSM data) | Building outlines and heights, loaded live | not stored | live |
+| English Wikipedia station articles (CC BY-SA), found from OSM's station nodes; OSM | Island or side platforms, depths underground; station building and area outlines | `data/stations.json` | 2026-11-30 |
 | DMRC press releases, Wikipedia | Coaches per train, third-rail power on Rapid Metro | `config/consists.json` (sources inside) | 2026-11 |
 | DMRC's journey planner (undocumented) | Every departure, and where each train starts and ends, for 28 Nov 2026 | `data/schedule.json` | 2026-11-30 |
 | DMRC press releases, then estimates | The fallback timetable, for a direction the planner gives no trains for | `config/headways.json` (sources inside) | 2026-11 |
 
-Viaduct height, tunnel depth, platform and car sizes are typical values, not surveyed.
+Viaduct height, tunnel depth (but for the 9 stations with a published depth), platform and car
+sizes are typical values, not surveyed. No source gives viaduct heights per station.
 
 ## The network in numbers
 
@@ -130,7 +139,7 @@ python3 -m http.server 8765 --bind 127.0.0.1   # then open http://127.0.0.1:8765
 ```
 
 To rebuild the data: `extract_dmrc_network.py`, then
-`fetch_osm_track.py --line LN1 --line LN2 ...`, then `fetch_osm_entrances.py`, `headways.py` and
+`fetch_osm_track.py --line LN1 --line LN2 ...`, then `fetch_osm_entrances.py`, `fetch_station_facts.py`, `headways.py` and
 `fetch_dmrc_timetable.py`. Tests:
 `python3 -m unittest discover -s tests` and `node --test tests/*.mjs`.
 
@@ -302,6 +311,20 @@ station whose OSM stop node (from `data/track/*.geojson`) is nearest, within 250
 gate number (`ref`) where OSM has one. Writes `data/entrances.json`:
 `{"stations": {"RCK": [{"at": [77.2193402, 28.6340158], "ref": "2"}, ...]}}`. Entrances (c) OpenStreetMap
 contributors, ODbL.
+
+## fetch_station_facts.py
+
+Writes `data/stations.json`. Asks Overpass for OSM's station nodes that name an English Wikipedia
+article, and for station building and area outlines (`building=train_station`, `railway=station`,
+`public_transport=station` ways); each goes to the station whose stop node is nearest (300 m for a
+node, 150 m for an outline's middle). Then fetches the articles, 50 to a request, and reads two
+infobox fields: `platform` (Island or Side platform, per line where the field says which, as at
+Rajiv Chowk: island for Yellow, side for Blue) and `depth`. Articles are cached in
+`.cache/osm/wikipedia.json`.
+
+```
+python3 fetch_station_facts.py
+```
 
 ## fetch_dmrc_timetable.py
 

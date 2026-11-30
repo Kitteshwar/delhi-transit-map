@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { heights, crossings, LEVEL_M, heightAt, inTunnel, ribbon, carPoses, trackSections, viaduct, pierClear, interchangeLink, entranceLink, STACK_M, LIFT_OUT_M, stationShape, smooth, ringSeam, DECK_M, DEPTH_M, RAMP_M, STEP, CAR_W } from '../web/scene.js';
+import { heights, crossings, LEVEL_M, heightAt, inTunnel, ribbon, carPoses, trackSections, viaduct, pierClear, interchangeLink, entranceLink, splay, leftOf, ISLAND_G, STACK_M, LIFT_OUT_M, stationShape, smooth, ringSeam, DECK_M, DEPTH_M, RAMP_M, STEP, CAR_W } from '../web/scene.js';
 import { CAR_M, GAP_M, BOGIE_M, TRAIN_M, plan, slice } from '../web/motion.js';
 
 const M = 6371008.8 * Math.PI / 180, KX = M * Math.cos(28.6 * Math.PI / 180);
@@ -129,7 +129,16 @@ test('no pier where another line passes under the viaduct, one where a line runs
   assert.ok(pierAt([across(-DEPTH_M)]), 'over a tunnel');
   assert.ok(pierAt([across(0, mid + 20)]), '20 m from the crossing');
   const beside = { sections: [0, 3000].map(e => ({ at: at(e, 4.5), z: DECK_M })) };  // the other direction's track
-  assert.ok(pierAt([beside]));
+  assert.ok(pierAt([beside]));  // A lower viaduct running the same way, right underneath: a portal frame, legs clear of it either side.
+  const under = { sections: [1300, 1700].map(e => ({ at: at(e, 0), z: DECK_M - LEVEL_M })) };
+  const here = viaduct(TRACK, S, H, pierClear([under])).filter(f => Math.abs((f.geometry.coordinates[0][0][0] - 77.3) * KX - 1500) < 2);
+  const northOf = f => f.geometry.coordinates[0].map(p => (p[1] - 28.6) * M);
+  assert.equal(here.length, 3);
+  const [l, r, beam] = here;
+  const centre = f => (Math.min(...northOf(f)) + Math.max(...northOf(f))) / 2;  // a leg's middle, 4.5 m clear as pierClear asks
+  assert.ok(centre(l) >= 4.5 - 1e-6 && centre(r) <= -4.5 + 1e-6 && centre(l) < 6 && centre(r) > -6, 'legs just clear of the lower deck');
+  assert.ok(beam.properties.base > DECK_M - LEVEL_M && beam.properties.top === l.properties.top);
+  assert.ok(Math.max(...northOf(beam)) >= Math.max(...northOf(l)) - 1e-6 && Math.min(...northOf(beam)) <= Math.min(...northOf(r)) + 1e-6);
 });
 
 test('interchanges: stacked platforms by a lift tower, others by a walkway at a concourse or the street', () => {
@@ -164,6 +173,24 @@ test('entrances: underground a shaft and a passage to the hall side, raised an e
   assert.deepEqual(entranceLink(shape(12), at(2000, 4)).map(p => [p.z0, p.z1]), [[0, 12 - 6.8]]);  // under the concourse: straight up
   const low = entranceLink(shape(6), en);
   assert.deepEqual(low.map(p => [p.z0, p.z1]), [[0, 0]]);
+});
+
+test('a published depth holds through the station, then the track slopes back to the usual depth', () => {
+  const H = heights([[0, 3000, 'tunnel']], 3000, [], [{ s: 1500, d: 29 }]);
+  near(heightAt(H, 1500), -29, 1e-9); near(heightAt(H, 1400), -29, 1e-9); near(heightAt(H, 1600), -29, 1e-9);
+  near(heightAt(H, 500), -DEPTH_M, 1e-9);
+  near(heightAt(heights([[0, 3000, 'elevated']], 3000, [], [{ s: 1500, d: 29 }]), 1500), DECK_M, 1e-9);  // only in tunnel
+});
+
+test('splay moves a stretch of track sideways, easing in and out, and keeps distances', () => {
+  const { coords, s } = splay(TRACK, S, [{ a: 1400, b: 1600, by: -3 }]);
+  const off = d => leftOf(TRACK, S, d, slice(coords, s, d, d)[0]).left;
+  near(off(1500), -3, 1e-6); near(off(1400), -3, 1e-6); near(off(1100), 0, 1e-6); near(off(2000), 0, 1e-6);
+  assert.ok(off(1300) < -0.5 && off(1300) > -2.5, 'half way through the ease');
+  for (let i = 1; i < s.length; i++) assert.ok(s[i] > s[i - 1]);
+  assert.equal(s[s.length - 1], 3000);
+  assert.deepEqual(splay(TRACK, S, []), { coords: TRACK, s: S });
+  assert.ok(ISLAND_G - 1.7 >= 4, 'an island platform of at least 8 m');
 });
 
 test('station layout: along the platform, between both tracks, at rail height or underground', () => {

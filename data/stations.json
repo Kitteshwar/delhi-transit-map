@@ -1,0 +1,6847 @@
+{
+ "generated_at": "2026-11-30T08:49:51+00:00",
+ "attribution": "Platform types and depths from English Wikipedia (CC BY-SA); outlines (c) OpenStreetMap contributors, ODbL",
+ "stations": {
+  "AHNR": {
+   "articles": [
+    "Adarsh Nagar metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "AHRM": {
+   "articles": [
+    "Ashram metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "AIIMS": {
+   "articles": [
+    "AIIMS metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "APMN": {
+   "articles": [
+    "Ashok Park Main metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "APOT": {
+   "articles": [
+    "IGI Airport metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "ATHA": {
+   "articles": [
+    "Arthala metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "AVIT": {
+   "articles": [
+    "Anand Vihar RRTS station",
+    "Anand Vihar metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "BCGN": {
+   "articles": [
+    "Botanical Garden metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "BIMR": {
+   "articles": [
+    "Haiderpur Badli Mor metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "BKCP": {
+   "articles": [
+    "Bhikaji Cama Place metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   },
+   "depth_m": 18.0
+  },
+  "BKMR": {
+   "articles": [
+    "Badkhal Mor metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "BRKR": {
+   "articles": [
+    "Barakhamba Road metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "BUSS": {
+   "articles": [
+    "Bahadurgarh City metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "BVHM": {
+   "articles": [
+    "Raja Nahar Singh metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "CDLI": {
+   "articles": [
+    "Chirag Delhi metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "CHK": {
+   "articles": [
+    "Chandni Chowk metro station (Delhi)"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "CHTP": {
+   "articles": [
+    "Chhatarpur metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "CIPK": {
+   "articles": [
+    "Brigadier Hoshiyar Singh metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "CL": {
+   "articles": [
+    "Civil Lines metro station (Delhi)"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "CTST": {
+   "articles": [
+    "Central Secretariat metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "CWBR": {
+   "articles": [
+    "Chawri Bazar metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   },
+   "depth_m": 25.0
+  },
+  "DACY": {
+   "articles": [
+    "Delhi Aerocity metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "DBMR": {
+   "articles": [
+    "Dabri Mor - Janakpuri South metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "DLIC": {
+   "articles": [
+    "Delhi Cantonment metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "DLIG": {
+   "articles": [
+    "Delhi Gate metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "DM": {
+   "articles": [
+    "Dwarka Mor metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "DNBT": {
+   "articles": [
+    "Dhansa Bus Stand metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "DSE": {
+   "articles": [
+    "Dwarka Sector 11 metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "DSET": {
+   "articles": [
+    "Dwarka Sector 8 metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "DSFN": {
+   "articles": [
+    "Dwarka Sector 14 metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "DSHP": {
+   "articles": [
+    "Dashrath Puri metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "DSN": {
+   "articles": [
+    "Dwarka Sector 9 metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "DST": {
+   "articles": [
+    "Dwarka Sector 10 metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "DSTN": {
+   "articles": [
+    "Dwarka Sector 13 metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "DSTO": {
+   "articles": [
+    "Dwarka Sector 21 metro station"
+   ],
+   "platforms": {},
+   "depth_m": 7.07
+  },
+  "DSW": {
+   "articles": [
+    "Dwarka Sector 12 metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "EANR": {
+   "articles": [
+    "East Azad Nagar metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "ESIH": {
+   "articles": [
+    "ESI - Basaidarapur metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "GE": {
+   "articles": [
+    "Guru Dronacharya metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "GEC": {
+   "articles": [
+    "Golf Course metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "GHEM": {
+   "articles": [
+    "Ghevra metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "GKEI": {
+   "articles": [
+    "Greater Kailash metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "GKPR": {
+   "articles": [
+    "Gokulpuri metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "GNPK": {
+   "articles": [
+    "Green Park metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "HDNR": {
+   "articles": [
+    "Hindon River metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "HKS": {
+   "articles": [
+    "Hauz Khas metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   },
+   "depth_m": 29.0
+  },
+  "HNOK": {
+   "articles": [
+    "Harkesh Nagar Okhla metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "IDPT": {
+   "articles": [
+    "Indraprastha metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "IFOC": {
+   "articles": [
+    "IFFCO Chowk metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "IGDA": {
+   "articles": [
+    "Terminal 1-IGI Airport metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "IICC": {
+   "articles": [
+    "Yashobhoomi Dwarka Sector - 25 metro station"
+   ],
+   "platforms": {},
+   "depth_m": 17.0
+  },
+  "IIT": {
+   "articles": [
+    "IIT Delhi metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "ILOK": {
+   "articles": [
+    "Inderlok metro station"
+   ],
+   "platforms": {
+    "LN1": "side",
+    "LN5": "island"
+   }
+  },
+  "INA": {
+   "articles": [
+    "Dilli Haat - INA metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "IPE": {
+   "articles": [
+    "IP Extension metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "ITO": {
+   "articles": [
+    "ITO metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "IWNR": {
+   "articles": [
+    "Sukhdev Vihar metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "JANR": {
+   "articles": [
+    "Jamia Millia Islamia metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "JB": {
+   "articles": [
+    "Jor Bagh metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "JFRB": {
+   "articles": [
+    "Jaffrabad metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "JGPA": {
+   "articles": [
+    "Jangpura metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "JGPI": {
+   "articles": [
+    "Jahangirpuri metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "JIEE": {
+   "articles": [
+    "Johri Enclave metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "JLA8": {
+   "articles": [
+    "Jasola Vihar Shaheen Bagh metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "JLML": {
+   "articles": [
+    "Jhilmil metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "JLNS": {
+   "articles": [
+    "Jawaharlal Nehru Stadium metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "JNPH": {
+   "articles": [
+    "Janpath metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "JPE": {
+   "articles": [
+    "Janakpuri East metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "JPW": {
+   "articles": [
+    "Janakpuri West metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "JW": {
+   "articles": [
+    "Jhandewalan metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "KB": {
+   "articles": [
+    "Karol Bagh metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "KE": {
+   "articles": [
+    "Kohat Enclave metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "KG": {
+   "articles": [
+    "Kashmere Gate metro station"
+   ],
+   "platforms": {
+    "LN2": "island"
+   }
+  },
+  "KHCY": {
+   "articles": [
+    "Kailash Colony metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "KHNA": {
+   "articles": [
+    "Krishna Nagar metro station (Delhi)"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "KIKJ": {
+   "articles": [
+    "Kalindi Kunj metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "KJMD": {
+   "articles": [
+    "Kalkaji Mandir metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   },
+   "depth_m": 17.0
+  },
+  "KKDA": {
+   "articles": [
+    "Karkarduma metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "KKDC": {
+   "articles": [
+    "Karkarduma Court metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "KNR": {
+   "articles": [
+    "Kirti Nagar metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "KPEN": {
+   "articles": [
+    "Krishna Park Extension metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "KSHI": {
+   "articles": [
+    "Kaushambi metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "LKM": {
+   "articles": [
+    "Lok Kalyan Marg metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "LLQA": {
+   "articles": [
+    "Lal Qila metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "MAPR": {
+   "articles": [
+    "Madipur metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "MDHS": {
+   "articles": [
+    "Mandi House metro station"
+   ],
+   "platforms": {
+    "LN3": "side",
+    "LN4": "side",
+    "LN6": "island"
+   }
+  },
+  "MDTW": {
+   "articles": [
+    "Model Town metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "METE": {
+   "articles": [
+    "Mohan Estate metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "MGRO": {
+   "articles": [
+    "MG Road metro station (Gurgaon)"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "MIAA": {
+   "articles": [
+    "Mundka Industrial Area metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "MIEE": {
+   "articles": [
+    "Pandit Shree Ram Sharma metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "MIRK": {
+   "articles": [
+    "Munirka metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "MKPR": {
+   "articles": [
+    "Majlis Park metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "MLCD": {
+   "articles": [
+    "Moolchand metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "MN": {
+   "articles": [
+    "Moti Nagar metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "MNGM": {
+   "articles": [
+    "Mohan Nagar metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "MPK": {
+   "articles": [
+    "Mansarovar Park metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "MUDK": {
+   "articles": [
+    "Mundka metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "MUPR": {
+   "articles": [
+    "Maujpur - Babarpur metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "MVNR": {
+   "articles": [
+    "Malviya Nagar metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "MYPI": {
+   "articles": [
+    "Mayapuri metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "NAGR": {
+   "articles": [
+    "New Ashok Nagar RRTS station",
+    "New Ashok Nagar metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "NAVR": {
+   "articles": [
+    "Naraina Vihar metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "NBAA": {
+   "articles": [
+    "Shaheed Sthal metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "NCC": {
+   "articles": [
+    "Noida City Centre metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "NECC": {
+   "articles": [
+    "Noida Electronic City metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "NFGH": {
+   "articles": [
+    "Najafgarh metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   },
+   "depth_m": 21.0
+  },
+  "NIZM": {
+   "articles": [
+    "Sarai Kale Khan - Nizamuddin metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "NNGI": {
+   "articles": [
+    "Nangli metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "NNOI": {
+   "articles": [
+    "Nangloi metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "NP": {
+   "articles": [
+    "Nehru Place metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "NRSN": {
+   "articles": [
+    "Nangloi Railway Station metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "NSET": {
+   "articles": [
+    "Noida Sector 18 metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "NSFT": {
+   "articles": [
+    "Noida Sector 15 metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "NSHP": {
+   "articles": [
+    "Netaji Subhash Place metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "NSST": {
+   "articles": [
+    "Noida Sector 16 metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "NUEE": {
+   "articles": [
+    "Nehru Enclave metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "NV": {
+   "articles": [
+    "Nirman Vihar metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "NWD": {
+   "articles": [
+    "Nawada metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "OKBS": {
+   "articles": [
+    "Okhla Bird Sanctuary metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "OVA": {
+   "articles": [
+    "Okhla Vihar metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "PAGI": {
+   "articles": [
+    "Peera Garhi metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "PALM": {
+   "articles": [
+    "Palam metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "PBGA": {
+   "articles": [
+    "Punjabi Bagh metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "PBGH": {
+   "articles": [
+    "Pul Bangash metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "PBGW": {
+   "articles": [
+    "Punjabi Bagh West metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "PN": {
+   "articles": [
+    "Patel Nagar metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "PRA": {
+   "articles": [
+    "Pratap Nagar metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "PSPK": {
+   "articles": [
+    "Panchsheel Park metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "PTCK": {
+   "articles": [
+    "Patel Chowk metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "PTMD": {
+   "articles": [
+    "Supreme Court metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "PTP": {
+   "articles": [
+    "Madhuban Chowk metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "PVE": {
+   "articles": [
+    "Paschim Vihar East metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "QM": {
+   "articles": [
+    "Qutab Minar metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "RCK": {
+   "articles": [
+    "Rajiv Chowk metro station"
+   ],
+   "platforms": {
+    "LN2": "island",
+    "LN3": "side",
+    "LN4": "side"
+   }
+  },
+  "RDPK": {
+   "articles": [
+    "Rajdhani Park metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "RG": {
+   "articles": [
+    "Rajouri Garden metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "RHE": {
+   "articles": [
+    "Rohini East metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "RI": {
+   "articles": [
+    "Rithala metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "RISE": {
+   "articles": [
+    "Rohini Sector 18, 19 metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "RJBH": {
+   "articles": [
+    "Raj Bagh metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "RKAM": {
+   "articles": [
+    "Ramakrishna Ashram Marg metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "RKPM": {
+   "articles": [
+    "R. K. Puram metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "RN": {
+   "articles": [
+    "Ramesh Nagar metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "RP": {
+   "articles": [
+    "Rajendra Place metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "SABR": {
+   "articles": [
+    "Sadar Bazar Cantonment metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "SAKP": {
+   "articles": [
+    "Shakurpur metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "SAKT": {
+   "articles": [
+    "Saket metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "SFTN": {
+   "articles": [
+    "Noida Sector 51 metro station",
+    "Noida Sector 52 metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "SHD": {
+   "articles": [
+    "Shahdara metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "SHDN": {
+   "articles": [
+    "Shahid Nagar metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "SHPK": {
+   "articles": [
+    "Shastri Park metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "SHT": {
+   "articles": [
+    "Shastri Nagar metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "SHVP": {
+   "articles": [
+    "Shivaji Park metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "SJSU": {
+   "articles": [
+    "Shivaji Stadium metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "SKRP": {
+   "articles": [
+    "Sikanderpur metro station"
+   ],
+   "platforms": {
+    "LN11": "side"
+   }
+  },
+  "SLAP": {
+   "articles": [
+    "Seelampur metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "SLTP": {
+   "articles": [
+    "Sultanpur metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "SMBG": {
+   "articles": [
+    "Shalimar Bagh metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   },
+   "depth_m": 16.0
+  },
+  "SMPK": {
+   "articles": [
+    "Shyam Park metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "SMSM": {
+   "articles": [
+    "Surajmal Stadium metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "SOEN": {
+   "articles": [
+    "South Extension metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   },
+   "depth_m": 20.0
+  },
+  "SOJI": {
+   "articles": [
+    "Sarojini Nagar metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "SP": {
+   "articles": [
+    "Shadipur metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "SPBI": {
+   "articles": [
+    "Samaypur Badli metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "SRSM": {
+   "articles": [
+    "Satguru Ram Singh Marg metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "SSON": {
+   "articles": [
+    "Noida Sector 61 metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "SSTN": {
+   "articles": [
+    "Noida Sector 62 metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "STFN": {
+   "articles": [
+    "Noida Sector 34 metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "SVMB": {
+   "articles": [
+    "Sir Vishweshwaraiah Moti Bagh metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "TG": {
+   "articles": [
+    "Tagore Garden metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "TKBR": {
+   "articles": [
+    "Tikri Border metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "TKLM": {
+   "articles": [
+    "Tikri Kalan metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "TKPR": {
+   "articles": [
+    "Trilokpuri Sanjay Lake metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "TN": {
+   "articles": [
+    "Tilak Nagar metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "TZI": {
+   "articles": [
+    "Tis Hazari metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "UDB": {
+   "articles": [
+    "Seva Teerth metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "UNE": {
+   "articles": [
+    "Uttam Nagar East metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "UNRG": {
+   "articles": [
+    "Udyog Nagar metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "UNW": {
+   "articles": [
+    "Uttam Nagar West metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "VASI": {
+   "articles": [
+    "Vaishali metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "VENT": {
+   "articles": [
+    "East Vinod Nagar - Mayur Vihar-II metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "VNNR": {
+   "articles": [
+    "Mandawali - West Vinod Nagar metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "VNPR": {
+   "articles": [
+    "Vinobapuri metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "VS": {
+   "articles": [
+    "Vidhan Sabha metro station"
+   ],
+   "platforms": {
+    "*": "side"
+   }
+  },
+  "VTVR": {
+   "articles": [
+    "Vasant Vihar metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  },
+  "YB": {
+   "articles": [
+    "Yamuna Bank metro station"
+   ],
+   "platforms": {
+    "*": "island"
+   }
+  }
+ },
+ "outlines": [
+  {
+   "code": "AVIT",
+   "ring": [
+    [
+     77.3149582,
+     28.6472223
+    ],
+    [
+     77.3122859,
+     28.6452228
+    ],
+    [
+     77.3127109,
+     28.6448145
+    ],
+    [
+     77.3160965,
+     28.644967
+    ],
+    [
+     77.3165219,
+     28.6461989
+    ],
+    [
+     77.316799,
+     28.6468585
+    ],
+    [
+     77.3153162,
+     28.6473428
+    ],
+    [
+     77.3167241,
+     28.6484646
+    ],
+    [
+     77.3168409,
+     28.6485335
+    ],
+    [
+     77.3170053,
+     28.6485012
+    ],
+    [
+     77.317401,
+     28.6483754
+    ],
+    [
+     77.3177883,
+     28.6482522
+    ],
+    [
+     77.3178134,
+     28.6483422
+    ],
+    [
+     77.317494,
+     28.6484449
+    ],
+    [
+     77.3175162,
+     28.6485312
+    ],
+    [
+     77.3169269,
+     28.6486959
+    ],
+    [
+     77.3169122,
+     28.6486994
+    ],
+    [
+     77.3168957,
+     28.6486994
+    ],
+    [
+     77.3168753,
+     28.6486935
+    ],
+    [
+     77.3168578,
+     28.6486852
+    ],
+    [
+     77.3149582,
+     28.6472223
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "RHE",
+   "ring": [
+    [
+     77.1266793,
+     28.707133
+    ],
+    [
+     77.1266359,
+     28.7070854
+    ],
+    [
+     77.1266001,
+     28.707046
+    ],
+    [
+     77.1262583,
+     28.7072853
+    ],
+    [
+     77.1262154,
+     28.7072382
+    ],
+    [
+     77.1261677,
+     28.7072715
+    ],
+    [
+     77.1259967,
+     28.7070837
+    ],
+    [
+     77.1259118,
+     28.7071432
+    ],
+    [
+     77.1260082,
+     28.7072491
+    ],
+    [
+     77.1259855,
+     28.707265
+    ],
+    [
+     77.1260596,
+     28.7073465
+    ],
+    [
+     77.1253853,
+     28.7078185
+    ],
+    [
+     77.1254253,
+     28.7078624
+    ],
+    [
+     77.1250737,
+     28.7081085
+    ],
+    [
+     77.1251121,
+     28.7081507
+    ],
+    [
+     77.1251544,
+     28.7081973
+    ],
+    [
+     77.1251879,
+     28.708234
+    ],
+    [
+     77.1255383,
+     28.7079887
+    ],
+    [
+     77.1255796,
+     28.7080341
+    ],
+    [
+     77.1256376,
+     28.7079935
+    ],
+    [
+     77.1256573,
+     28.7080151
+    ],
+    [
+     77.1257541,
+     28.7079473
+    ],
+    [
+     77.1257333,
+     28.7079245
+    ],
+    [
+     77.125963,
+     28.7077638
+    ],
+    [
+     77.1259745,
+     28.7077765
+    ],
+    [
+     77.1260194,
+     28.7077451
+    ],
+    [
+     77.1260052,
+     28.7077295
+    ],
+    [
+     77.1262523,
+     28.7075565
+    ],
+    [
+     77.1262771,
+     28.7075838
+    ],
+    [
+     77.1263041,
+     28.7075649
+    ],
+    [
+     77.1263636,
+     28.7076303
+    ],
+    [
+     77.1262666,
+     28.7076982
+    ],
+    [
+     77.1261666,
+     28.7077682
+    ],
+    [
+     77.1261917,
+     28.7077958
+    ],
+    [
+     77.1262206,
+     28.7078276
+    ],
+    [
+     77.1263182,
+     28.7077592
+    ],
+    [
+     77.1264346,
+     28.7076777
+    ],
+    [
+     77.1264444,
+     28.7076885
+    ],
+    [
+     77.126489,
+     28.7076573
+    ],
+    [
+     77.1263673,
+     28.7075235
+    ],
+    [
+     77.1263858,
+     28.7075105
+    ],
+    [
+     77.1263651,
+     28.7074879
+    ],
+    [
+     77.1264125,
+     28.7074548
+    ],
+    [
+     77.1263748,
+     28.7074133
+    ],
+    [
+     77.1267166,
+     28.707174
+    ],
+    [
+     77.1266793,
+     28.707133
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "MUDK",
+   "ring": [
+    [
+     77.0298437,
+     28.6825432
+    ],
+    [
+     77.0298413,
+     28.6823797
+    ],
+    [
+     77.0301565,
+     28.6823588
+    ],
+    [
+     77.0301565,
+     28.6822477
+    ],
+    [
+     77.0309065,
+     28.6822477
+    ],
+    [
+     77.0309065,
+     28.6823378
+    ],
+    [
+     77.031248,
+     28.6823378
+    ],
+    [
+     77.0312432,
+     28.682539
+    ],
+    [
+     77.0298437,
+     28.6825432
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "SKRP",
+   "ring": [
+    [
+     77.0926842,
+     28.4813748
+    ],
+    [
+     77.0926523,
+     28.4814779
+    ],
+    [
+     77.0925904,
+     28.4814624
+    ],
+    [
+     77.0925704,
+     28.4815242
+    ],
+    [
+     77.0928865,
+     28.4815969
+    ],
+    [
+     77.0928921,
+     28.4815717
+    ],
+    [
+     77.0928992,
+     28.48154
+    ],
+    [
+     77.0927169,
+     28.481494
+    ],
+    [
+     77.0927489,
+     28.4813905
+    ],
+    [
+     77.0931893,
+     28.4814979
+    ],
+    [
+     77.0932733,
+     28.4815179
+    ],
+    [
+     77.0932974,
+     28.4815238
+    ],
+    [
+     77.0933152,
+     28.4814673
+    ],
+    [
+     77.0938898,
+     28.4816057
+    ],
+    [
+     77.0939286,
+     28.4814812
+    ],
+    [
+     77.0933723,
+     28.4813413
+    ],
+    [
+     77.0934165,
+     28.4812256
+    ],
+    [
+     77.0933751,
+     28.4812155
+    ],
+    [
+     77.0932822,
+     28.4811929
+    ],
+    [
+     77.0928364,
+     28.4810846
+    ],
+    [
+     77.0928776,
+     28.4809598
+    ],
+    [
+     77.0930798,
+     28.4810133
+    ],
+    [
+     77.0930885,
+     28.4809755
+    ],
+    [
+     77.0931046,
+     28.480941
+    ],
+    [
+     77.0927711,
+     28.4808528
+    ],
+    [
+     77.0927468,
+     28.4809239
+    ],
+    [
+     77.092732,
+     28.4809201
+    ],
+    [
+     77.0926894,
+     28.4810489
+    ],
+    [
+     77.0926547,
+     28.4810405
+    ],
+    [
+     77.0926155,
+     28.4811649
+    ],
+    [
+     77.0920912,
+     28.4810386
+    ],
+    [
+     77.0920524,
+     28.4811631
+    ],
+    [
+     77.0925764,
+     28.4812893
+    ],
+    [
+     77.0925591,
+     28.4813444
+    ],
+    [
+     77.0926842,
+     28.4813748
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "KJMD",
+   "ring": [
+    [
+     77.2588571,
+     28.5496165
+    ],
+    [
+     77.2589008,
+     28.549641
+    ],
+    [
+     77.2587119,
+     28.5498937
+    ],
+    [
+     77.2586889,
+     28.5499261
+    ],
+    [
+     77.2586652,
+     28.5499595
+    ],
+    [
+     77.2585962,
+     28.5500566
+    ],
+    [
+     77.2587499,
+     28.5501424
+    ],
+    [
+     77.2589639,
+     28.5498559
+    ],
+    [
+     77.2590428,
+     28.5498395
+    ],
+    [
+     77.2591093,
+     28.549803
+    ],
+    [
+     77.259307,
+     28.5495684
+    ],
+    [
+     77.2593553,
+     28.5495112
+    ],
+    [
+     77.2595414,
+     28.5492903
+    ],
+    [
+     77.2594811,
+     28.5492502
+    ],
+    [
+     77.2595912,
+     28.5491279
+    ],
+    [
+     77.2594687,
+     28.5490257
+    ],
+    [
+     77.2593435,
+     28.5491337
+    ],
+    [
+     77.2593036,
+     28.5491058
+    ],
+    [
+     77.2588571,
+     28.5496165
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "NP",
+   "ring": [
+    [
+     77.2510364,
+     28.5515225
+    ],
+    [
+     77.2510344,
+     28.551371
+    ],
+    [
+     77.2513543,
+     28.5513674
+    ],
+    [
+     77.2513543,
+     28.5513363
+    ],
+    [
+     77.251402,
+     28.5513345
+    ],
+    [
+     77.2514041,
+     28.5512962
+    ],
+    [
+     77.2514257,
+     28.5512962
+    ],
+    [
+     77.251755,
+     28.5512962
+    ],
+    [
+     77.2517884,
+     28.5512962
+    ],
+    [
+     77.2521415,
+     28.5513071
+    ],
+    [
+     77.2521478,
+     28.5513655
+    ],
+    [
+     77.2524573,
+     28.5513838
+    ],
+    [
+     77.2524407,
+     28.5515462
+    ],
+    [
+     77.2521623,
+     28.5515316
+    ],
+    [
+     77.2521582,
+     28.5515863
+    ],
+    [
+     77.2517423,
+     28.5515736
+    ],
+    [
+     77.2513709,
+     28.5515735
+    ],
+    [
+     77.2513646,
+     28.5515188
+    ],
+    [
+     77.2510364,
+     28.5515225
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "DSTO",
+   "ring": [
+    [
+     77.0573549,
+     28.5513379
+    ],
+    [
+     77.0576683,
+     28.5511484
+    ],
+    [
+     77.0592158,
+     28.5530141
+    ],
+    [
+     77.0589143,
+     28.5532103
+    ],
+    [
+     77.0585689,
+     28.5528219
+    ],
+    [
+     77.0583716,
+     28.552764
+    ],
+    [
+     77.0581832,
+     28.5526798
+    ],
+    [
+     77.0580618,
+     28.552592
+    ],
+    [
+     77.0579387,
+     28.552503
+    ],
+    [
+     77.0578807,
+     28.5524247
+    ],
+    [
+     77.0577609,
+     28.5522636
+    ],
+    [
+     77.057678,
+     28.5519965
+    ],
+    [
+     77.0576783,
+     28.5517302
+    ],
+    [
+     77.0573549,
+     28.5513379
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "DW",
+   "ring": [
+    [
+     77.0226809,
+     28.614094
+    ],
+    [
+     77.023135,
+     28.6156115
+    ],
+    [
+     77.0227471,
+     28.615704
+    ],
+    [
+     77.0225861,
+     28.6152435
+    ],
+    [
+     77.0224331,
+     28.6147565
+    ],
+    [
+     77.0222754,
+     28.6141896
+    ],
+    [
+     77.0226809,
+     28.614094
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "DSFN",
+   "ring": [
+    [
+     77.0252625,
+     28.6027849
+    ],
+    [
+     77.0255568,
+     28.6024724
+    ],
+    [
+     77.0255203,
+     28.6024386
+    ],
+    [
+     77.0255742,
+     28.6023919
+    ],
+    [
+     77.0258512,
+     28.6021515
+    ],
+    [
+     77.0262033,
+     28.6018728
+    ],
+    [
+     77.0262456,
+     28.6018947
+    ],
+    [
+     77.0266304,
+     28.6016279
+    ],
+    [
+     77.0266862,
+     28.6016515
+    ],
+    [
+     77.0267362,
+     28.6016954
+    ],
+    [
+     77.0267496,
+     28.6017478
+    ],
+    [
+     77.0263649,
+     28.6020468
+    ],
+    [
+     77.0263976,
+     28.6020788
+    ],
+    [
+     77.0260513,
+     28.6023542
+    ],
+    [
+     77.0258031,
+     28.6025635
+    ],
+    [
+     77.0257569,
+     28.6026025
+    ],
+    [
+     77.0257165,
+     28.6025805
+    ],
+    [
+     77.0253991,
+     28.6028981
+    ],
+    [
+     77.0253471,
+     28.6028829
+    ],
+    [
+     77.0253048,
+     28.6028457
+    ],
+    [
+     77.0252625,
+     28.6027849
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "SKRP",
+   "ring": [
+    [
+     77.0947428,
+     28.4812833
+    ],
+    [
+     77.0945309,
+     28.4813776
+    ],
+    [
+     77.0942841,
+     28.4813823
+    ],
+    [
+     77.0942588,
+     28.4813076
+    ],
+    [
+     77.0942515,
+     28.4812861
+    ],
+    [
+     77.0941718,
+     28.4810504
+    ],
+    [
+     77.0941315,
+     28.4809314
+    ],
+    [
+     77.0940132,
+     28.480569
+    ],
+    [
+     77.0940572,
+     28.4805588
+    ],
+    [
+     77.0944906,
+     28.4804582
+    ],
+    [
+     77.0946653,
+     28.4810296
+    ],
+    [
+     77.0947428,
+     28.4812833
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "UNE",
+   "ring": [
+    [
+     77.0644086,
+     28.6243746
+    ],
+    [
+     77.0643337,
+     28.6245238
+    ],
+    [
+     77.0648557,
+     28.6247256
+    ],
+    [
+     77.0648315,
+     28.6247739
+    ],
+    [
+     77.0650261,
+     28.6248492
+    ],
+    [
+     77.0649668,
+     28.6249674
+    ],
+    [
+     77.0652862,
+     28.6250909
+    ],
+    [
+     77.0653446,
+     28.6249745
+    ],
+    [
+     77.0655004,
+     28.6250347
+    ],
+    [
+     77.0655215,
+     28.6249927
+    ],
+    [
+     77.0660836,
+     28.62521
+    ],
+    [
+     77.066156,
+     28.6250657
+    ],
+    [
+     77.0656012,
+     28.6248512
+    ],
+    [
+     77.0656229,
+     28.6248081
+    ],
+    [
+     77.0654838,
+     28.6247544
+    ],
+    [
+     77.065539,
+     28.6246444
+    ],
+    [
+     77.0651853,
+     28.6245077
+    ],
+    [
+     77.0651333,
+     28.6246113
+    ],
+    [
+     77.0649562,
+     28.6245428
+    ],
+    [
+     77.064938,
+     28.6245793
+    ],
+    [
+     77.0644086,
+     28.6243746
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "KNR",
+   "ring": [
+    [
+     77.1518354,
+     28.6549875
+    ],
+    [
+     77.1515926,
+     28.6551331
+    ],
+    [
+     77.1513958,
+     28.6548804
+    ],
+    [
+     77.1512689,
+     28.6549566
+    ],
+    [
+     77.1509387,
+     28.6545325
+    ],
+    [
+     77.1511066,
+     28.6544319
+    ],
+    [
+     77.1507888,
+     28.6540238
+    ],
+    [
+     77.1509361,
+     28.6539355
+    ],
+    [
+     77.1515104,
+     28.6546731
+    ],
+    [
+     77.1515651,
+     28.6546403
+    ],
+    [
+     77.1518354,
+     28.6549875
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "KNR",
+   "ring": [
+    [
+     77.1499657,
+     28.6563458
+    ],
+    [
+     77.1514755,
+     28.6554314
+    ],
+    [
+     77.1513458,
+     28.6552729
+    ],
+    [
+     77.1498545,
+     28.6561873
+    ],
+    [
+     77.1499657,
+     28.6563458
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "KHCY",
+   "ring": [
+    [
+     77.2418691,
+     28.5551633
+    ],
+    [
+     77.241896,
+     28.555145
+    ],
+    [
+     77.2419108,
+     28.5551357
+    ],
+    [
+     77.2420102,
+     28.555073
+    ],
+    [
+     77.2418749,
+     28.5549166
+    ],
+    [
+     77.2418519,
+     28.55489
+    ],
+    [
+     77.2418217,
+     28.554855
+    ],
+    [
+     77.2416395,
+     28.5549738
+    ],
+    [
+     77.2418691,
+     28.5551633
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "MMJR",
+   "ring": [
+    [
+     77.3083294,
+     28.4481154
+    ],
+    [
+     77.308345,
+     28.4478497
+    ],
+    [
+     77.3080329,
+     28.4478356
+    ],
+    [
+     77.3080149,
+     28.4481421
+    ],
+    [
+     77.3079634,
+     28.4481398
+    ],
+    [
+     77.3079585,
+     28.4482233
+    ],
+    [
+     77.3079289,
+     28.4487267
+    ],
+    [
+     77.3079258,
+     28.44878
+    ],
+    [
+     77.307941,
+     28.4487806
+    ],
+    [
+     77.3079216,
+     28.4491119
+    ],
+    [
+     77.3082194,
+     28.4491254
+    ],
+    [
+     77.3082327,
+     28.4488976
+    ],
+    [
+     77.3082906,
+     28.4489002
+    ],
+    [
+     77.3083154,
+     28.4484784
+    ],
+    [
+     77.3086454,
+     28.4484934
+    ],
+    [
+     77.3086667,
+     28.4481307
+    ],
+    [
+     77.3083294,
+     28.4481154
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "VW",
+   "ring": [
+    [
+     77.2142488,
+     28.6949601
+    ],
+    [
+     77.2143003,
+     28.6949437
+    ],
+    [
+     77.214909,
+     28.6947241
+    ],
+    [
+     77.2149579,
+     28.6947059
+    ],
+    [
+     77.2149692,
+     28.6946768
+    ],
+    [
+     77.2149416,
+     28.6946532
+    ],
+    [
+     77.2148906,
+     28.6946145
+    ],
+    [
+     77.2148308,
+     28.6945828
+    ],
+    [
+     77.2147897,
+     28.694561
+    ],
+    [
+     77.2146842,
+     28.6945422
+    ],
+    [
+     77.2145764,
+     28.6945561
+    ],
+    [
+     77.2144989,
+     28.6945713
+    ],
+    [
+     77.2144726,
+     28.6945806
+    ],
+    [
+     77.2144608,
+     28.6945834
+    ],
+    [
+     77.2143612,
+     28.6946499
+    ],
+    [
+     77.2143337,
+     28.6946699
+    ],
+    [
+     77.2142871,
+     28.6947217
+    ],
+    [
+     77.2142612,
+     28.6947859
+    ],
+    [
+     77.2142575,
+     28.6947944
+    ],
+    [
+     77.2142348,
+     28.6948761
+    ],
+    [
+     77.2142346,
+     28.6949259
+    ],
+    [
+     77.2142359,
+     28.6949477
+    ],
+    [
+     77.2142488,
+     28.6949601
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "PTCK",
+   "ring": [
+    [
+     77.2145288,
+     28.6235494
+    ],
+    [
+     77.2146617,
+     28.623476
+    ],
+    [
+     77.2144534,
+     28.6231854
+    ],
+    [
+     77.2143205,
+     28.6232588
+    ],
+    [
+     77.2145288,
+     28.6235494
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "JAMD",
+   "ring": [
+    [
+     77.236971,
+     28.6507532
+    ],
+    [
+     77.2372103,
+     28.6508865
+    ],
+    [
+     77.2383813,
+     28.6492671
+    ],
+    [
+     77.238142,
+     28.6491339
+    ],
+    [
+     77.236971,
+     28.6507532
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "LN",
+   "ring": [
+    [
+     77.2770099,
+     28.63069
+    ],
+    [
+     77.2771274,
+     28.6305539
+    ],
+    [
+     77.2770447,
+     28.6304989
+    ],
+    [
+     77.2769444,
+     28.6306151
+    ],
+    [
+     77.2769424,
+     28.6306175
+    ],
+    [
+     77.2769273,
+     28.630635
+    ],
+    [
+     77.2769407,
+     28.6306439
+    ],
+    [
+     77.2770099,
+     28.63069
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "CHTP",
+   "ring": [
+    [
+     77.1752146,
+     28.5070157
+    ],
+    [
+     77.1752956,
+     28.506965
+    ],
+    [
+     77.1752411,
+     28.5068958
+    ],
+    [
+     77.1753144,
+     28.5068527
+    ],
+    [
+     77.1752527,
+     28.5067743
+    ],
+    [
+     77.1752024,
+     28.5068021
+    ],
+    [
+     77.1752266,
+     28.5068309
+    ],
+    [
+     77.1752,
+     28.5068502
+    ],
+    [
+     77.1748714,
+     28.506451
+    ],
+    [
+     77.1748028,
+     28.5064927
+    ],
+    [
+     77.1744743,
+     28.5060753
+    ],
+    [
+     77.1743475,
+     28.5061524
+    ],
+    [
+     77.174676,
+     28.5065698
+    ],
+    [
+     77.1746416,
+     28.5065907
+    ],
+    [
+     77.174707,
+     28.5066738
+    ],
+    [
+     77.1745499,
+     28.5067642
+    ],
+    [
+     77.1746098,
+     28.5068451
+    ],
+    [
+     77.1747658,
+     28.5067486
+    ],
+    [
+     77.1750533,
+     28.5071137
+    ],
+    [
+     77.1750878,
+     28.5070927
+    ],
+    [
+     77.1754167,
+     28.5075106
+    ],
+    [
+     77.1755435,
+     28.5074336
+    ],
+    [
+     77.1752146,
+     28.5070157
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "DSE",
+   "ring": [
+    [
+     77.0485957,
+     28.586913
+    ],
+    [
+     77.0486938,
+     28.5870402
+    ],
+    [
+     77.0490814,
+     28.5868064
+    ],
+    [
+     77.0491188,
+     28.5868269
+    ],
+    [
+     77.0491787,
+     28.586787
+    ],
+    [
+     77.049852,
+     28.5863389
+    ],
+    [
+     77.0498473,
+     28.5863061
+    ],
+    [
+     77.0502022,
+     28.5860314
+    ],
+    [
+     77.0501041,
+     28.5859084
+    ],
+    [
+     77.0497212,
+     28.5861626
+    ],
+    [
+     77.0496932,
+     28.5861339
+    ],
+    [
+     77.0490139,
+     28.5865813
+    ],
+    [
+     77.048946,
+     28.586626
+    ],
+    [
+     77.0489787,
+     28.5866711
+    ],
+    [
+     77.0485957,
+     28.586913
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "NDI",
+   "ring": [
+    [
+     77.2236353,
+     28.6431012
+    ],
+    [
+     77.223756,
+     28.6430965
+    ],
+    [
+     77.2237252,
+     28.6421255
+    ],
+    [
+     77.2235897,
+     28.6421279
+    ],
+    [
+     77.2233889,
+     28.6423789
+    ],
+    [
+     77.2233738,
+     28.6424042
+    ],
+    [
+     77.2233712,
+     28.6424468
+    ],
+    [
+     77.2234194,
+     28.6428635
+    ],
+    [
+     77.2234328,
+     28.6429035
+    ],
+    [
+     77.223465,
+     28.6429482
+    ],
+    [
+     77.2236353,
+     28.6431012
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "NDI",
+   "ring": [
+    [
+     77.223093,
+     28.6430911
+    ],
+    [
+     77.2230645,
+     28.6427508
+    ],
+    [
+     77.2232711,
+     28.6427375
+    ],
+    [
+     77.2233679,
+     28.6427313
+    ],
+    [
+     77.2234142,
+     28.6432851
+    ],
+    [
+     77.2232493,
+     28.6432957
+    ],
+    [
+     77.2231946,
+     28.6432992
+    ],
+    [
+     77.2231768,
+     28.6430857
+    ],
+    [
+     77.223093,
+     28.6430911
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "KG",
+   "ring": [
+    [
+     77.2278044,
+     28.6665341
+    ],
+    [
+     77.2276515,
+     28.6666447
+    ],
+    [
+     77.2275308,
+     28.6666424
+    ],
+    [
+     77.2275343,
+     28.6667707
+    ],
+    [
+     77.2275361,
+     28.6668377
+    ],
+    [
+     77.2275817,
+     28.6671601
+    ],
+    [
+     77.2278714,
+     28.6671625
+    ],
+    [
+     77.2281423,
+     28.6670778
+    ],
+    [
+     77.2283649,
+     28.6670801
+    ],
+    [
+     77.2285759,
+     28.6671312
+    ],
+    [
+     77.228601,
+     28.6670773
+    ],
+    [
+     77.2289218,
+     28.6663875
+    ],
+    [
+     77.2285158,
+     28.6662645
+    ],
+    [
+     77.2281094,
+     28.666198
+    ],
+    [
+     77.2279961,
+     28.6662989
+    ],
+    [
+     77.2278826,
+     28.6664841
+    ],
+    [
+     77.2278044,
+     28.6665341
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "DKV",
+   "ring": [
+    [
+     77.1608028,
+     28.5916635
+    ],
+    [
+     77.1622952,
+     28.5922761
+    ],
+    [
+     77.1624313,
+     28.59203
+    ],
+    [
+     77.162347,
+     28.5919948
+    ],
+    [
+     77.1623248,
+     28.5920366
+    ],
+    [
+     77.1619358,
+     28.591877
+    ],
+    [
+     77.1609173,
+     28.5914518
+    ],
+    [
+     77.1608028,
+     28.5916635
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "GAT",
+   "ring": [
+    [
+     77.0890219,
+     28.4976396
+    ],
+    [
+     77.0888316,
+     28.4977757
+    ],
+    [
+     77.0890701,
+     28.4980327
+    ],
+    [
+     77.0894163,
+     28.4984075
+    ],
+    [
+     77.0896067,
+     28.4982714
+    ],
+    [
+     77.08942,
+     28.4980657
+    ],
+    [
+     77.0892307,
+     28.4978571
+    ],
+    [
+     77.0891648,
+     28.4977885
+    ],
+    [
+     77.0890219,
+     28.4976396
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "DL2",
+   "ring": [
+    [
+     77.093053,
+     28.4879551
+    ],
+    [
+     77.0929161,
+     28.4877859
+    ],
+    [
+     77.0933507,
+     28.4875142
+    ],
+    [
+     77.0933141,
+     28.4874699
+    ],
+    [
+     77.0931893,
+     28.4873148
+    ],
+    [
+     77.0927547,
+     28.4875865
+    ],
+    [
+     77.0925818,
+     28.4873728
+    ],
+    [
+     77.0925139,
+     28.4874152
+    ],
+    [
+     77.0926868,
+     28.487629
+    ],
+    [
+     77.0925671,
+     28.4877038
+    ],
+    [
+     77.092683,
+     28.4878477
+    ],
+    [
+     77.0927284,
+     28.4879032
+    ],
+    [
+     77.0928482,
+     28.4878284
+    ],
+    [
+     77.0929851,
+     28.4879975
+    ],
+    [
+     77.093053,
+     28.4879551
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "ASDM",
+   "ring": [
+    [
+     77.2789897,
+     28.6186755
+    ],
+    [
+     77.2791867,
+     28.618408
+    ],
+    [
+     77.2792224,
+     28.6183595
+    ],
+    [
+     77.2792747,
+     28.6183892
+    ],
+    [
+     77.2794723,
+     28.6181209
+    ],
+    [
+     77.2795616,
+     28.6179996
+    ],
+    [
+     77.2797939,
+     28.6176843
+    ],
+    [
+     77.2797368,
+     28.6176519
+    ],
+    [
+     77.2798652,
+     28.6174776
+    ],
+    [
+     77.2800115,
+     28.6172789
+    ],
+    [
+     77.2798556,
+     28.6171905
+    ],
+    [
+     77.2795727,
+     28.6175746
+    ],
+    [
+     77.2795182,
+     28.6175437
+    ],
+    [
+     77.2790078,
+     28.6182367
+    ],
+    [
+     77.2790698,
+     28.6182719
+    ],
+    [
+     77.2788365,
+     28.6185886
+    ],
+    [
+     77.2789897,
+     28.6186755
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "BAPB",
+   "ring": [
+    [
+     77.3029596,
+     28.4938923
+    ],
+    [
+     77.3027967,
+     28.4938601
+    ],
+    [
+     77.3028573,
+     28.4936231
+    ],
+    [
+     77.3027811,
+     28.4936081
+    ],
+    [
+     77.3029765,
+     28.4928436
+    ],
+    [
+     77.3030377,
+     28.4928557
+    ],
+    [
+     77.3030971,
+     28.4926235
+    ],
+    [
+     77.3032773,
+     28.492659
+    ],
+    [
+     77.3032142,
+     28.4929057
+    ],
+    [
+     77.3032794,
+     28.4929185
+    ],
+    [
+     77.3030866,
+     28.493673
+    ],
+    [
+     77.3030191,
+     28.4936597
+    ],
+    [
+     77.3029596,
+     28.4938923
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "BAPB",
+   "ring": [
+    [
+     77.3039186,
+     28.4912396
+    ],
+    [
+     77.3038886,
+     28.4912341
+    ],
+    [
+     77.3038511,
+     28.4912247
+    ],
+    [
+     77.3037905,
+     28.4912161
+    ],
+    [
+     77.3027496,
+     28.4955919
+    ],
+    [
+     77.3028777,
+     28.4956154
+    ],
+    [
+     77.3029464,
+     28.4953264
+    ],
+    [
+     77.3039186,
+     28.4912396
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "OKNS",
+   "ring": [
+    [
+     77.264602,
+     28.5541307
+    ],
+    [
+     77.2646637,
+     28.5541637
+    ],
+    [
+     77.2646986,
+     28.554133
+    ],
+    [
+     77.264716,
+     28.5541519
+    ],
+    [
+     77.2647787,
+     28.5541637
+    ],
+    [
+     77.2648218,
+     28.5541718
+    ],
+    [
+     77.2648783,
+     28.5541825
+    ],
+    [
+     77.2650151,
+     28.5542402
+    ],
+    [
+     77.2650956,
+     28.5543675
+    ],
+    [
+     77.2652484,
+     28.5546195
+    ],
+    [
+     77.2652404,
+     28.5546973
+    ],
+    [
+     77.265453,
+     28.5548822
+    ],
+    [
+     77.2653829,
+     28.5549465
+    ],
+    [
+     77.265337,
+     28.5549882
+    ],
+    [
+     77.2651385,
+     28.5548251
+    ],
+    [
+     77.2651076,
+     28.5548363
+    ],
+    [
+     77.2650352,
+     28.5547939
+    ],
+    [
+     77.2650138,
+     28.5548021
+    ],
+    [
+     77.2647938,
+     28.5546078
+    ],
+    [
+     77.2646047,
+     28.5544169
+    ],
+    [
+     77.2646087,
+     28.5543781
+    ],
+    [
+     77.2644612,
+     28.5542379
+    ],
+    [
+     77.2643016,
+     28.5541001
+    ],
+    [
+     77.2644156,
+     28.5539952
+    ],
+    [
+     77.264602,
+     28.5541307
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "AVIT",
+   "ring": [
+    [
+     77.316497,
+     28.6467469
+    ],
+    [
+     77.3168623,
+     28.6465497
+    ],
+    [
+     77.3167839,
+     28.6464379
+    ],
+    [
+     77.316428,
+     28.64663
+    ],
+    [
+     77.3163563,
+     28.6465089
+    ],
+    [
+     77.3159741,
+     28.6466834
+    ],
+    [
+     77.3159123,
+     28.6465791
+    ],
+    [
+     77.3158435,
+     28.6466106
+    ],
+    [
+     77.3157289,
+     28.6464174
+    ],
+    [
+     77.3148942,
+     28.6468005
+    ],
+    [
+     77.3149256,
+     28.6468463
+    ],
+    [
+     77.3146078,
+     28.6469887
+    ],
+    [
+     77.3147017,
+     28.6471441
+    ],
+    [
+     77.3150222,
+     28.647004
+    ],
+    [
+     77.3150537,
+     28.6470625
+    ],
+    [
+     77.3151978,
+     28.6469928
+    ],
+    [
+     77.3152879,
+     28.6471455
+    ],
+    [
+     77.315132,
+     28.6472086
+    ],
+    [
+     77.3151957,
+     28.6473314
+    ],
+    [
+     77.3155923,
+     28.647173
+    ],
+    [
+     77.3156566,
+     28.6473089
+    ],
+    [
+     77.316594,
+     28.6469099
+    ],
+    [
+     77.3165245,
+     28.646791
+    ],
+    [
+     77.316497,
+     28.6467469
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "TKDS",
+   "ring": [
+    [
+     77.2993773,
+     28.5021088
+    ],
+    [
+     77.2994935,
+     28.5024012
+    ],
+    [
+     77.2996196,
+     28.5026851
+    ],
+    [
+     77.2995443,
+     28.5027162
+    ],
+    [
+     77.2996589,
+     28.5030107
+    ],
+    [
+     77.2995706,
+     28.5030384
+    ],
+    [
+     77.299493,
+     28.5030646
+    ],
+    [
+     77.2994065,
+     28.5028774
+    ],
+    [
+     77.2992273,
+     28.5028657
+    ],
+    [
+     77.2992012,
+     28.5028018
+    ],
+    [
+     77.2992706,
+     28.5027071
+    ],
+    [
+     77.2991364,
+     28.5023526
+    ],
+    [
+     77.2989846,
+     28.5022978
+    ],
+    [
+     77.2989511,
+     28.5021845
+    ],
+    [
+     77.2990544,
+     28.5021522
+    ],
+    [
+     77.2990237,
+     28.5018731
+    ],
+    [
+     77.2991744,
+     28.5018236
+    ],
+    [
+     77.2993002,
+     28.5021232
+    ],
+    [
+     77.2993773,
+     28.5021088
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "DDSC",
+   "ring": [
+    [
+     77.1693455,
+     28.5896816
+    ],
+    [
+     77.1694502,
+     28.5897366
+    ],
+    [
+     77.1697288,
+     28.5893278
+    ],
+    [
+     77.1697638,
+     28.5893461
+    ],
+    [
+     77.1697492,
+     28.5893675
+    ],
+    [
+     77.169807,
+     28.5893979
+    ],
+    [
+     77.1698704,
+     28.5893049
+    ],
+    [
+     77.1698395,
+     28.5892886
+    ],
+    [
+     77.1697677,
+     28.5892505
+    ],
+    [
+     77.1697226,
+     28.5892268
+    ],
+    [
+     77.1698029,
+     28.589109
+    ],
+    [
+     77.1697508,
+     28.5890816
+    ],
+    [
+     77.1699024,
+     28.5888591
+    ],
+    [
+     77.169744,
+     28.5887759
+    ],
+    [
+     77.1696073,
+     28.5889767
+    ],
+    [
+     77.1695114,
+     28.5889264
+    ],
+    [
+     77.1691305,
+     28.5894856
+    ],
+    [
+     77.1689233,
+     28.5893768
+    ],
+    [
+     77.1688826,
+     28.5894366
+    ],
+    [
+     77.1691627,
+     28.5895837
+    ],
+    [
+     77.1689708,
+     28.5898653
+    ],
+    [
+     77.1691545,
+     28.5899618
+    ],
+    [
+     77.1693455,
+     28.5896816
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "MVE",
+   "ring": [
+    [
+     77.2950658,
+     28.5934323
+    ],
+    [
+     77.2949777,
+     28.5933974
+    ],
+    [
+     77.2941811,
+     28.5949506
+    ],
+    [
+     77.2942692,
+     28.5949855
+    ],
+    [
+     77.2950658,
+     28.5934323
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "SHPK",
+   "ring": [
+    [
+     77.2504085,
+     28.6683021
+    ],
+    [
+     77.2505102,
+     28.6682685
+    ],
+    [
+     77.2505175,
+     28.6682855
+    ],
+    [
+     77.2506939,
+     28.6682271
+    ],
+    [
+     77.250702,
+     28.6682459
+    ],
+    [
+     77.2507163,
+     28.6682994
+    ],
+    [
+     77.2507427,
+     28.6683405
+    ],
+    [
+     77.2506643,
+     28.6683594
+    ],
+    [
+     77.2498899,
+     28.6686228
+    ],
+    [
+     77.2498507,
+     28.6685316
+    ],
+    [
+     77.2499263,
+     28.6685066
+    ],
+    [
+     77.2499094,
+     28.6684673
+    ],
+    [
+     77.2500622,
+     28.6684168
+    ],
+    [
+     77.2500516,
+     28.6683716
+    ],
+    [
+     77.2500536,
+     28.6683382
+    ],
+    [
+     77.2500634,
+     28.6683058
+    ],
+    [
+     77.2500805,
+     28.6682758
+    ],
+    [
+     77.2501041,
+     28.6682495
+    ],
+    [
+     77.2501335,
+     28.6682281
+    ],
+    [
+     77.2501692,
+     28.6682116
+    ],
+    [
+     77.2502081,
+     28.6682023
+    ],
+    [
+     77.2502484,
+     28.6682005
+    ],
+    [
+     77.2502882,
+     28.6682064
+    ],
+    [
+     77.2503255,
+     28.6682198
+    ],
+    [
+     77.2503588,
+     28.6682398
+    ],
+    [
+     77.2503912,
+     28.6682718
+    ],
+    [
+     77.2504085,
+     28.6683021
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "STVR",
+   "ring": [
+    [
+     77.2878623,
+     28.5291107
+    ],
+    [
+     77.2880846,
+     28.5292341
+    ],
+    [
+     77.2882676,
+     28.5289795
+    ],
+    [
+     77.2883027,
+     28.528999
+    ],
+    [
+     77.2883654,
+     28.5289118
+    ],
+    [
+     77.2887027,
+     28.5284428
+    ],
+    [
+     77.2886579,
+     28.528418
+    ],
+    [
+     77.2888377,
+     28.5281681
+    ],
+    [
+     77.2886303,
+     28.528053
+    ],
+    [
+     77.2884435,
+     28.5283126
+    ],
+    [
+     77.2883957,
+     28.5282861
+    ],
+    [
+     77.2880164,
+     28.5288177
+    ],
+    [
+     77.2880564,
+     28.5288367
+    ],
+    [
+     77.2878623,
+     28.5291107
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "PTVR",
+   "ring": [
+    [
+     77.2946613,
+     28.6409363
+    ],
+    [
+     77.2945359,
+     28.6410604
+    ],
+    [
+     77.2949931,
+     28.6414161
+    ],
+    [
+     77.2949454,
+     28.6414633
+    ],
+    [
+     77.295479,
+     28.6418784
+    ],
+    [
+     77.2955345,
+     28.6418336
+    ],
+    [
+     77.2959662,
+     28.642171
+    ],
+    [
+     77.2960909,
+     28.6420481
+    ],
+    [
+     77.2956512,
+     28.6417044
+    ],
+    [
+     77.2956794,
+     28.6416823
+    ],
+    [
+     77.2951216,
+     28.6412427
+    ],
+    [
+     77.2950896,
+     28.6412739
+    ],
+    [
+     77.2946613,
+     28.6409363
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "DSG",
+   "ring": [
+    [
+     77.3205027,
+     28.6759351
+    ],
+    [
+     77.3205032,
+     28.6759147
+    ],
+    [
+     77.3205045,
+     28.6758581
+    ],
+    [
+     77.320506,
+     28.6757955
+    ],
+    [
+     77.3210541,
+     28.6758057
+    ],
+    [
+     77.3210562,
+     28.67572
+    ],
+    [
+     77.3218361,
+     28.6757345
+    ],
+    [
+     77.3218349,
+     28.6757844
+    ],
+    [
+     77.3223904,
+     28.6757948
+    ],
+    [
+     77.3223864,
+     28.6759595
+    ],
+    [
+     77.3218364,
+     28.6759493
+    ],
+    [
+     77.3218349,
+     28.6760122
+    ],
+    [
+     77.3210586,
+     28.6759977
+    ],
+    [
+     77.3210599,
+     28.6759454
+    ],
+    [
+     77.3205027,
+     28.6759351
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "SRAI",
+   "ring": [
+    [
+     77.3049136,
+     28.4787209
+    ],
+    [
+     77.3046313,
+     28.4787022
+    ],
+    [
+     77.3047389,
+     28.4774471
+    ],
+    [
+     77.3050212,
+     28.4774658
+    ],
+    [
+     77.3050021,
+     28.4776886
+    ],
+    [
+     77.3049136,
+     28.4787209
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "JLA",
+   "ring": [
+    [
+     77.2830326,
+     28.5387696
+    ],
+    [
+     77.2828497,
+     28.5386858
+    ],
+    [
+     77.2829986,
+     28.5384347
+    ],
+    [
+     77.2829034,
+     28.5383911
+    ],
+    [
+     77.2831906,
+     28.5379068
+    ],
+    [
+     77.2832312,
+     28.5378384
+    ],
+    [
+     77.2832852,
+     28.5377474
+    ],
+    [
+     77.2833829,
+     28.5377921
+    ],
+    [
+     77.2835073,
+     28.5375824
+    ],
+    [
+     77.2836843,
+     28.5376635
+    ],
+    [
+     77.2835441,
+     28.5378999
+    ],
+    [
+     77.2836062,
+     28.5379284
+    ],
+    [
+     77.2832664,
+     28.5385012
+    ],
+    [
+     77.2832077,
+     28.5384743
+    ],
+    [
+     77.2831916,
+     28.5385014
+    ],
+    [
+     77.2830326,
+     28.5387696
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "MVP1",
+   "ring": [
+    [
+     77.2900229,
+     28.6033799
+    ],
+    [
+     77.2900587,
+     28.6033943
+    ],
+    [
+     77.2913264,
+     28.6039027
+    ],
+    [
+     77.2914122,
+     28.603719
+    ],
+    [
+     77.2904493,
+     28.6033093
+    ],
+    [
+     77.2904386,
+     28.6032209
+    ],
+    [
+     77.2901636,
+     28.6031103
+    ],
+    [
+     77.2900229,
+     28.6033799
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "ECMJ",
+   "ring": [
+    [
+     77.3148242,
+     28.3694586
+    ],
+    [
+     77.3151147,
+     28.3694764
+    ],
+    [
+     77.315096,
+     28.3697122
+    ],
+    [
+     77.3151407,
+     28.3697149
+    ],
+    [
+     77.3150784,
+     28.3705025
+    ],
+    [
+     77.3150315,
+     28.3704996
+    ],
+    [
+     77.3150129,
+     28.3707349
+    ],
+    [
+     77.3147218,
+     28.3707171
+    ],
+    [
+     77.3147431,
+     28.3704488
+    ],
+    [
+     77.3147472,
+     28.3703966
+    ],
+    [
+     77.3147088,
+     28.3703943
+    ],
+    [
+     77.314759,
+     28.3697602
+    ],
+    [
+     77.3148001,
+     28.3697627
+    ],
+    [
+     77.3148242,
+     28.3694586
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "NCBC",
+   "ring": [
+    [
+     77.3160485,
+     28.3552973
+    ],
+    [
+     77.31633,
+     28.3553152
+    ],
+    [
+     77.3163523,
+     28.3550449
+    ],
+    [
+     77.3163976,
+     28.3550478
+    ],
+    [
+     77.3164547,
+     28.3543544
+    ],
+    [
+     77.3164103,
+     28.3543515
+    ],
+    [
+     77.3164331,
+     28.3540744
+    ],
+    [
+     77.3161574,
+     28.3540568
+    ],
+    [
+     77.316135,
+     28.3543284
+    ],
+    [
+     77.3160937,
+     28.3543258
+    ],
+    [
+     77.3160401,
+     28.3549774
+    ],
+    [
+     77.3160747,
+     28.3549796
+    ],
+    [
+     77.3160485,
+     28.3552973
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "NCAJ",
+   "ring": [
+    [
+     77.312259,
+     28.3970251
+    ],
+    [
+     77.3125492,
+     28.3970443
+    ],
+    [
+     77.3125291,
+     28.3972791
+    ],
+    [
+     77.3125769,
+     28.3972822
+    ],
+    [
+     77.3125098,
+     28.3980693
+    ],
+    [
+     77.3124661,
+     28.3980664
+    ],
+    [
+     77.3124459,
+     28.3983024
+    ],
+    [
+     77.3121547,
+     28.3982831
+    ],
+    [
+     77.312182,
+     28.3979637
+    ],
+    [
+     77.3121409,
+     28.397961
+    ],
+    [
+     77.3121454,
+     28.3979083
+    ],
+    [
+     77.312188,
+     28.3974085
+    ],
+    [
+     77.3121949,
+     28.3973273
+    ],
+    [
+     77.312233,
+     28.3973298
+    ],
+    [
+     77.312259,
+     28.3970251
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "BACH",
+   "ring": [
+    [
+     77.3133371,
+     28.3853123
+    ],
+    [
+     77.3136274,
+     28.385331
+    ],
+    [
+     77.3136078,
+     28.3855661
+    ],
+    [
+     77.3136546,
+     28.3855692
+    ],
+    [
+     77.3135891,
+     28.3863564
+    ],
+    [
+     77.3135443,
+     28.3863535
+    ],
+    [
+     77.3135246,
+     28.3865893
+    ],
+    [
+     77.3132335,
+     28.3865705
+    ],
+    [
+     77.3132601,
+     28.3862507
+    ],
+    [
+     77.3132198,
+     28.3862481
+    ],
+    [
+     77.3132244,
+     28.386193
+    ],
+    [
+     77.3132658,
+     28.3856955
+    ],
+    [
+     77.3132726,
+     28.3856143
+    ],
+    [
+     77.3133118,
+     28.3856168
+    ],
+    [
+     77.3133371,
+     28.3853123
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "STTA",
+   "ring": [
+    [
+     77.3092031,
+     28.4386221
+    ],
+    [
+     77.3091611,
+     28.4386192
+    ],
+    [
+     77.3091409,
+     28.438851
+    ],
+    [
+     77.3088722,
+     28.4388322
+    ],
+    [
+     77.3088915,
+     28.4385043
+    ],
+    [
+     77.3088477,
+     28.4385014
+    ],
+    [
+     77.3088522,
+     28.4384506
+    ],
+    [
+     77.3088953,
+     28.4379582
+    ],
+    [
+     77.3089023,
+     28.4378774
+    ],
+    [
+     77.3089315,
+     28.4378794
+    ],
+    [
+     77.3089768,
+     28.4375743
+    ],
+    [
+     77.3092581,
+     28.4375886
+    ],
+    [
+     77.3092366,
+     28.4378353
+    ],
+    [
+     77.3092717,
+     28.4378377
+    ],
+    [
+     77.3092031,
+     28.4386221
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "OFDB",
+   "ring": [
+    [
+     77.3113309,
+     28.4102029
+    ],
+    [
+     77.3115519,
+     28.4102206
+    ],
+    [
+     77.3115216,
+     28.4105144
+    ],
+    [
+     77.3115827,
+     28.4105193
+    ],
+    [
+     77.3116086,
+     28.4105213
+    ],
+    [
+     77.31154,
+     28.4111863
+    ],
+    [
+     77.3115273,
+     28.4111852
+    ],
+    [
+     77.3114883,
+     28.4111822
+    ],
+    [
+     77.3114595,
+     28.4114624
+    ],
+    [
+     77.3112031,
+     28.411442
+    ],
+    [
+     77.3112903,
+     28.4105977
+    ],
+    [
+     77.3113309,
+     28.4102029
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "NHPC",
+   "ring": [
+    [
+     77.3073036,
+     28.4570553
+    ],
+    [
+     77.3075938,
+     28.4570745
+    ],
+    [
+     77.3075737,
+     28.4573092
+    ],
+    [
+     77.3076215,
+     28.4573123
+    ],
+    [
+     77.3075544,
+     28.4580989
+    ],
+    [
+     77.3075107,
+     28.458096
+    ],
+    [
+     77.3074905,
+     28.4583319
+    ],
+    [
+     77.3071993,
+     28.4583127
+    ],
+    [
+     77.3072266,
+     28.4579934
+    ],
+    [
+     77.3071855,
+     28.4579907
+    ],
+    [
+     77.30719,
+     28.457938
+    ],
+    [
+     77.3072326,
+     28.4574385
+    ],
+    [
+     77.3072396,
+     28.4573574
+    ],
+    [
+     77.3072776,
+     28.4573599
+    ],
+    [
+     77.3073036,
+     28.4570553
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "MDTW",
+   "ring": [
+    [
+     77.192776,
+     28.7031505
+    ],
+    [
+     77.1928441,
+     28.7032881
+    ],
+    [
+     77.1933569,
+     28.7030926
+    ],
+    [
+     77.1934069,
+     28.7031258
+    ],
+    [
+     77.1939165,
+     28.7029318
+    ],
+    [
+     77.1940669,
+     28.7028745
+    ],
+    [
+     77.1940721,
+     28.7028291
+    ],
+    [
+     77.1946007,
+     28.7026211
+    ],
+    [
+     77.1945234,
+     28.7024699
+    ],
+    [
+     77.1940127,
+     28.7026751
+    ],
+    [
+     77.1939582,
+     28.7026584
+    ],
+    [
+     77.1938018,
+     28.7027194
+    ],
+    [
+     77.1932971,
+     28.7029163
+    ],
+    [
+     77.1932963,
+     28.7029591
+    ],
+    [
+     77.1930596,
+     28.7030462
+    ],
+    [
+     77.192776,
+     28.7031505
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "RCK",
+   "ring": [
+    [
+     77.2187483,
+     28.6327191
+    ],
+    [
+     77.2182763,
+     28.6325961
+    ],
+    [
+     77.2182662,
+     28.6325673
+    ],
+    [
+     77.2183896,
+     28.6323195
+    ],
+    [
+     77.2183333,
+     28.6323019
+    ],
+    [
+     77.2182206,
+     28.6325555
+    ],
+    [
+     77.218171,
+     28.6325802
+    ],
+    [
+     77.218059,
+     28.6325608
+    ],
+    [
+     77.2180536,
+     28.6325938
+    ],
+    [
+     77.2181596,
+     28.6326114
+    ],
+    [
+     77.2181945,
+     28.6326538
+    ],
+    [
+     77.2182132,
+     28.6329163
+    ],
+    [
+     77.2182669,
+     28.6329139
+    ],
+    [
+     77.2182508,
+     28.6326385
+    ],
+    [
+     77.2187745,
+     28.6327809
+    ],
+    [
+     77.218741,
+     28.6328716
+    ],
+    [
+     77.2185827,
+     28.6329481
+    ],
+    [
+     77.2187161,
+     28.6331235
+    ],
+    [
+     77.2186679,
+     28.6331494
+    ],
+    [
+     77.2186826,
+     28.633167
+    ],
+    [
+     77.2182803,
+     28.6333824
+    ],
+    [
+     77.2183916,
+     28.6335519
+    ],
+    [
+     77.2185351,
+     28.6334731
+    ],
+    [
+     77.2185726,
+     28.6335213
+    ],
+    [
+     77.2188596,
+     28.6333636
+    ],
+    [
+     77.2189414,
+     28.6334825
+    ],
+    [
+     77.2189964,
+     28.6334531
+    ],
+    [
+     77.2190635,
+     28.6335496
+    ],
+    [
+     77.2190528,
+     28.6335714
+    ],
+    [
+     77.2190615,
+     28.6335778
+    ],
+    [
+     77.219038,
+     28.6336602
+    ],
+    [
+     77.2190541,
+     28.6336902
+    ],
+    [
+     77.2190132,
+     28.6337862
+    ],
+    [
+     77.2189649,
+     28.6338656
+    ],
+    [
+     77.2190199,
+     28.6338898
+    ],
+    [
+     77.2190682,
+     28.633805
+    ],
+    [
+     77.2191145,
+     28.6337091
+    ],
+    [
+     77.2191466,
+     28.633692
+    ],
+    [
+     77.2191708,
+     28.6337002
+    ],
+    [
+     77.2192284,
+     28.6335731
+    ],
+    [
+     77.2192868,
+     28.6335884
+    ],
+    [
+     77.2192472,
+     28.6336755
+    ],
+    [
+     77.2194269,
+     28.6337344
+    ],
+    [
+     77.2194538,
+     28.6336649
+    ],
+    [
+     77.2194028,
+     28.6336508
+    ],
+    [
+     77.2194175,
+     28.6336084
+    ],
+    [
+     77.2192995,
+     28.6335719
+    ],
+    [
+     77.2192767,
+     28.6335684
+    ],
+    [
+     77.2193592,
+     28.6333818
+    ],
+    [
+     77.219382,
+     28.6333883
+    ],
+    [
+     77.2194041,
+     28.6333883
+    ],
+    [
+     77.2194222,
+     28.6333771
+    ],
+    [
+     77.2195087,
+     28.6336897
+    ],
+    [
+     77.2195517,
+     28.6338697
+    ],
+    [
+     77.2198038,
+     28.6338238
+    ],
+    [
+     77.2197676,
+     28.6337026
+    ],
+    [
+     77.2200787,
+     28.6336437
+    ],
+    [
+     77.2200029,
+     28.6333765
+    ],
+    [
+     77.2200707,
+     28.6332088
+    ],
+    [
+     77.2201062,
+     28.63322
+    ],
+    [
+     77.220135,
+     28.6332094
+    ],
+    [
+     77.2205742,
+     28.6332747
+    ],
+    [
+     77.2205803,
+     28.6332259
+    ],
+    [
+     77.2201585,
+     28.6331611
+    ],
+    [
+     77.2201464,
+     28.6331299
+    ],
+    [
+     77.220123,
+     28.6331246
+    ],
+    [
+     77.2203764,
+     28.6328645
+    ],
+    [
+     77.2204609,
+     28.6328127
+    ],
+    [
+     77.2203483,
+     28.6326585
+    ],
+    [
+     77.2203925,
+     28.6326385
+    ],
+    [
+     77.2205937,
+     28.6324337
+    ],
+    [
+     77.2204757,
+     28.6322689
+    ],
+    [
+     77.2200063,
+     28.6325161
+    ],
+    [
+     77.2199245,
+     28.6324043
+    ],
+    [
+     77.2198118,
+     28.6324584
+    ],
+    [
+     77.2197273,
+     28.6323407
+    ],
+    [
+     77.2195972,
+     28.6323077
+    ],
+    [
+     77.2195798,
+     28.6323348
+    ],
+    [
+     77.2195382,
+     28.632323
+    ],
+    [
+     77.2194497,
+     28.632522
+    ],
+    [
+     77.2194082,
+     28.6325078
+    ],
+    [
+     77.2193639,
+     28.6325232
+    ],
+    [
+     77.2191668,
+     28.632077
+    ],
+    [
+     77.2189884,
+     28.6317168
+    ],
+    [
+     77.2187175,
+     28.6318192
+    ],
+    [
+     77.2189119,
+     28.6321688
+    ],
+    [
+     77.2187953,
+     28.6321971
+    ],
+    [
+     77.2186665,
+     28.6323854
+    ],
+    [
+     77.2187403,
+     28.632509
+    ],
+    [
+     77.2185941,
+     28.6325526
+    ],
+    [
+     77.2186464,
+     28.6326656
+    ],
+    [
+     77.2187175,
+     28.6326385
+    ],
+    [
+     77.2187403,
+     28.6326809
+    ],
+    [
+     77.2188033,
+     28.632662
+    ],
+    [
+     77.2187855,
+     28.6327121
+    ],
+    [
+     77.2187534,
+     28.6327053
+    ],
+    [
+     77.2187483,
+     28.6327191
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "MKPR",
+   "ring": [
+    [
+     77.1819431,
+     28.7248285
+    ],
+    [
+     77.1822063,
+     28.7248139
+    ],
+    [
+     77.1821151,
+     28.7235531
+    ],
+    [
+     77.1818519,
+     28.7235678
+    ],
+    [
+     77.1819431,
+     28.7248285
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "DW",
+   "ring": [
+    [
+     77.0222273,
+     28.6152777
+    ],
+    [
+     77.0222557,
+     28.6155282
+    ],
+    [
+     77.022228,
+     28.6155311
+    ],
+    [
+     77.0222612,
+     28.6159421
+    ],
+    [
+     77.0222719,
+     28.6163086
+    ],
+    [
+     77.0223,
+     28.6163085
+    ],
+    [
+     77.0223011,
+     28.6165544
+    ],
+    [
+     77.0225213,
+     28.6165615
+    ],
+    [
+     77.0225317,
+     28.6163083
+    ],
+    [
+     77.0225598,
+     28.6163095
+    ],
+    [
+     77.0225495,
+     28.6159681
+    ],
+    [
+     77.0225191,
+     28.6155113
+    ],
+    [
+     77.0224853,
+     28.6155127
+    ],
+    [
+     77.0224576,
+     28.6152601
+    ],
+    [
+     77.0222273,
+     28.6152777
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "SPBI",
+   "ring": [
+    [
+     77.1377,
+     28.7454218
+    ],
+    [
+     77.137508,
+     28.7452847
+    ],
+    [
+     77.1387177,
+     28.7439819
+    ],
+    [
+     77.1389097,
+     28.7441189
+    ],
+    [
+     77.1377,
+     28.7454218
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "BCGN",
+   "ring": [
+    [
+     77.333548,
+     28.5645138
+    ],
+    [
+     77.3336946,
+     28.56463
+    ],
+    [
+     77.3340688,
+     28.5642646
+    ],
+    [
+     77.3341213,
+     28.5643
+    ],
+    [
+     77.334365,
+     28.5640637
+    ],
+    [
+     77.3345977,
+     28.5638385
+    ],
+    [
+     77.3346224,
+     28.5638123
+    ],
+    [
+     77.3346017,
+     28.5637973
+    ],
+    [
+     77.33499,
+     28.5633836
+    ],
+    [
+     77.3348513,
+     28.5632832
+    ],
+    [
+     77.3345057,
+     28.5636156
+    ],
+    [
+     77.3342073,
+     28.5634859
+    ],
+    [
+     77.3341983,
+     28.5634955
+    ],
+    [
+     77.3340766,
+     28.5634148
+    ],
+    [
+     77.3340451,
+     28.5634506
+    ],
+    [
+     77.3340068,
+     28.5634229
+    ],
+    [
+     77.3336258,
+     28.5638288
+    ],
+    [
+     77.33357,
+     28.5638883
+    ],
+    [
+     77.3336547,
+     28.5639497
+    ],
+    [
+     77.3332222,
+     28.5644105
+    ],
+    [
+     77.3333472,
+     28.564501
+    ],
+    [
+     77.3337191,
+     28.5641047
+    ],
+    [
+     77.3338561,
+     28.5642039
+    ],
+    [
+     77.33388,
+     28.5641785
+    ],
+    [
+     77.3338862,
+     28.5641857
+    ],
+    [
+     77.333548,
+     28.5645138
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "OKBS",
+   "ring": [
+    [
+     77.3221314,
+     28.5532554
+    ],
+    [
+     77.3218246,
+     28.5530137
+    ],
+    [
+     77.3211282,
+     28.552465
+    ],
+    [
+     77.3209955,
+     28.5526005
+    ],
+    [
+     77.3210404,
+     28.5526333
+    ],
+    [
+     77.3210196,
+     28.5526676
+    ],
+    [
+     77.3212275,
+     28.5528478
+    ],
+    [
+     77.3212114,
+     28.5528655
+    ],
+    [
+     77.321941,
+     28.5533782
+    ],
+    [
+     77.321987,
+     28.5533277
+    ],
+    [
+     77.3220415,
+     28.5533603
+    ],
+    [
+     77.3221314,
+     28.5532554
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "RI",
+   "ring": [
+    [
+     77.1064246,
+     28.7213503
+    ],
+    [
+     77.1067421,
+     28.721025
+    ],
+    [
+     77.1066876,
+     28.7209816
+    ],
+    [
+     77.1073434,
+     28.7203611
+    ],
+    [
+     77.1073887,
+     28.7204026
+    ],
+    [
+     77.1077432,
+     28.7201173
+    ],
+    [
+     77.1078798,
+     28.7202422
+    ],
+    [
+     77.1075393,
+     28.7205342
+    ],
+    [
+     77.1075856,
+     28.720576
+    ],
+    [
+     77.1075371,
+     28.7206213
+    ],
+    [
+     77.1074773,
+     28.7206785
+    ],
+    [
+     77.1069427,
+     28.7211798
+    ],
+    [
+     77.1068906,
+     28.7211364
+    ],
+    [
+     77.1067798,
+     28.72125
+    ],
+    [
+     77.1065731,
+     28.7214617
+    ],
+    [
+     77.1064246,
+     28.7213503
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "RHW",
+   "ring": [
+    [
+     77.1145897,
+     28.7153721
+    ],
+    [
+     77.1149231,
+     28.7151407
+    ],
+    [
+     77.1148769,
+     28.7150895
+    ],
+    [
+     77.1157055,
+     28.7145144
+    ],
+    [
+     77.1157506,
+     28.7145644
+    ],
+    [
+     77.1161099,
+     28.7143149
+    ],
+    [
+     77.1162282,
+     28.7144459
+    ],
+    [
+     77.1158779,
+     28.7146891
+    ],
+    [
+     77.1159201,
+     28.7147359
+    ],
+    [
+     77.1158438,
+     28.7147889
+    ],
+    [
+     77.115796,
+     28.7148221
+    ],
+    [
+     77.1150746,
+     28.7153233
+    ],
+    [
+     77.1150352,
+     28.7152796
+    ],
+    [
+     77.1147101,
+     28.7155055
+    ],
+    [
+     77.1145897,
+     28.7153721
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "NBAA",
+   "ring": [
+    [
+     77.4164868,
+     28.6707405
+    ],
+    [
+     77.4166643,
+     28.6706731
+    ],
+    [
+     77.4165027,
+     28.6703268
+    ],
+    [
+     77.4164312,
+     28.6703617
+    ],
+    [
+     77.4163074,
+     28.6701633
+    ],
+    [
+     77.4160789,
+     28.6697969
+    ],
+    [
+     77.4158193,
+     28.6698736
+    ],
+    [
+     77.4159252,
+     28.6702036
+    ],
+    [
+     77.416161,
+     28.6701176
+    ],
+    [
+     77.4164868,
+     28.6707405
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "VENT",
+   "ring": [
+    [
+     77.3060652,
+     28.6198989
+    ],
+    [
+     77.3060933,
+     28.6200349
+    ],
+    [
+     77.3057485,
+     28.6201381
+    ],
+    [
+     77.3057564,
+     28.6201744
+    ],
+    [
+     77.3056516,
+     28.620204
+    ],
+    [
+     77.3056459,
+     28.6201886
+    ],
+    [
+     77.3050709,
+     28.620297
+    ],
+    [
+     77.3050682,
+     28.6203412
+    ],
+    [
+     77.3049563,
+     28.62036
+    ],
+    [
+     77.3048836,
+     28.6203822
+    ],
+    [
+     77.3047467,
+     28.6204239
+    ],
+    [
+     77.3046911,
+     28.6204427
+    ],
+    [
+     77.3046737,
+     28.6203971
+    ],
+    [
+     77.3048527,
+     28.6203254
+    ],
+    [
+     77.3048458,
+     28.6203107
+    ],
+    [
+     77.3048426,
+     28.6203006
+    ],
+    [
+     77.3046743,
+     28.6203144
+    ],
+    [
+     77.3046387,
+     28.6201558
+    ],
+    [
+     77.3046713,
+     28.6201466
+    ],
+    [
+     77.3048418,
+     28.6200988
+    ],
+    [
+     77.3049746,
+     28.6200663
+    ],
+    [
+     77.3049662,
+     28.6200279
+    ],
+    [
+     77.3049777,
+     28.6199123
+    ],
+    [
+     77.3050337,
+     28.6197641
+    ],
+    [
+     77.3050221,
+     28.6197564
+    ],
+    [
+     77.3050515,
+     28.6196788
+    ],
+    [
+     77.3051228,
+     28.6196994
+    ],
+    [
+     77.3054409,
+     28.6197837
+    ],
+    [
+     77.305419,
+     28.6198517
+    ],
+    [
+     77.3050916,
+     28.619778
+    ],
+    [
+     77.3050313,
+     28.6199342
+    ],
+    [
+     77.305054,
+     28.6200053
+    ],
+    [
+     77.3052301,
+     28.619959
+    ],
+    [
+     77.3054122,
+     28.6199232
+    ],
+    [
+     77.3056972,
+     28.619895
+    ],
+    [
+     77.3057154,
+     28.6199316
+    ],
+    [
+     77.3060652,
+     28.6198989
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "VW",
+   "ring": [
+    [
+     77.2152068,
+     28.6951969
+    ],
+    [
+     77.2151472,
+     28.6952164
+    ],
+    [
+     77.2145477,
+     28.6954357
+    ],
+    [
+     77.2145238,
+     28.6954442
+    ],
+    [
+     77.2144991,
+     28.6954531
+    ],
+    [
+     77.2144869,
+     28.695482
+    ],
+    [
+     77.2145049,
+     28.6954962
+    ],
+    [
+     77.2145149,
+     28.6955055
+    ],
+    [
+     77.2145654,
+     28.6955435
+    ],
+    [
+     77.2146673,
+     28.6955978
+    ],
+    [
+     77.2147725,
+     28.6956152
+    ],
+    [
+     77.2148808,
+     28.6956014
+    ],
+    [
+     77.2149961,
+     28.6955742
+    ],
+    [
+     77.2150952,
+     28.6955071
+    ],
+    [
+     77.2151687,
+     28.6954352
+    ],
+    [
+     77.2151989,
+     28.6953627
+    ],
+    [
+     77.215221,
+     28.6952808
+    ],
+    [
+     77.2152212,
+     28.6952626
+    ],
+    [
+     77.2152215,
+     28.6952308
+    ],
+    [
+     77.2152197,
+     28.6952092
+    ],
+    [
+     77.2152068,
+     28.6951969
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "S53",
+   "ring": [
+    [
+     77.0999412,
+     28.4466732
+    ],
+    [
+     77.1001365,
+     28.4457451
+    ],
+    [
+     77.1002454,
+     28.4457628
+    ],
+    [
+     77.100112,
+     28.4463968
+    ],
+    [
+     77.1002832,
+     28.4464246
+    ],
+    [
+     77.1003445,
+     28.446133
+    ],
+    [
+     77.1004011,
+     28.4461254
+    ],
+    [
+     77.1005476,
+     28.4461492
+    ],
+    [
+     77.1004778,
+     28.4464813
+    ],
+    [
+     77.1006982,
+     28.4465171
+    ],
+    [
+     77.100722,
+     28.446404
+    ],
+    [
+     77.1008258,
+     28.4464209
+    ],
+    [
+     77.1007721,
+     28.4466761
+    ],
+    [
+     77.100758,
+     28.4465956
+    ],
+    [
+     77.1006533,
+     28.4470933
+    ],
+    [
+     77.1005614,
+     28.4470783
+    ],
+    [
+     77.100631,
+     28.4467477
+    ],
+    [
+     77.1004831,
+     28.4467236
+    ],
+    [
+     77.1004636,
+     28.4468162
+    ],
+    [
+     77.1004201,
+     28.4468091
+    ],
+    [
+     77.1003139,
+     28.4468235
+    ],
+    [
+     77.1001868,
+     28.4468028
+    ],
+    [
+     77.1001784,
+     28.4467542
+    ],
+    [
+     77.1001271,
+     28.4467459
+    ],
+    [
+     77.1001479,
+     28.4466469
+    ],
+    [
+     77.1000286,
+     28.4466275
+    ],
+    [
+     77.1000164,
+     28.4466855
+    ],
+    [
+     77.0999412,
+     28.4466732
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "RJBH",
+   "ring": [
+    [
+     77.3463241,
+     28.677397
+    ],
+    [
+     77.3465412,
+     28.6773978
+    ],
+    [
+     77.346525,
+     28.6771881
+    ],
+    [
+     77.346314,
+     28.6771835
+    ],
+    [
+     77.3463241,
+     28.677397
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "KB",
+   "ring": [
+    [
+     77.1875506,
+     28.6439049
+    ],
+    [
+     77.189373,
+     28.6441685
+    ],
+    [
+     77.1893947,
+     28.6440526
+    ],
+    [
+     77.1875723,
+     28.6437894
+    ],
+    [
+     77.1875506,
+     28.6439049
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "MLCD",
+   "ring": [
+    [
+     77.2343591,
+     28.5645813
+    ],
+    [
+     77.2343482,
+     28.5642636
+    ],
+    [
+     77.2343838,
+     28.5642624
+    ],
+    [
+     77.2343915,
+     28.563623
+    ],
+    [
+     77.2343425,
+     28.5636218
+    ],
+    [
+     77.2343661,
+     28.5633097
+    ],
+    [
+     77.2342097,
+     28.5632926
+    ],
+    [
+     77.2341908,
+     28.5636273
+    ],
+    [
+     77.2341386,
+     28.563626
+    ],
+    [
+     77.2341325,
+     28.5638175
+    ],
+    [
+     77.2340259,
+     28.5638149
+    ],
+    [
+     77.2338453,
+     28.5638135
+    ],
+    [
+     77.2338436,
+     28.5639842
+    ],
+    [
+     77.2338672,
+     28.5639844
+    ],
+    [
+     77.2338664,
+     28.5641059
+    ],
+    [
+     77.2339126,
+     28.5641062
+    ],
+    [
+     77.2339122,
+     28.5641758
+    ],
+    [
+     77.2341236,
+     28.5641771
+    ],
+    [
+     77.2341238,
+     28.5642638
+    ],
+    [
+     77.2341845,
+     28.5642641
+    ],
+    [
+     77.2341978,
+     28.5645807
+    ],
+    [
+     77.2343591,
+     28.5645813
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "TKPR",
+   "ring": [
+    [
+     77.3088599,
+     28.6140046
+    ],
+    [
+     77.3090359,
+     28.6139722
+    ],
+    [
+     77.3089871,
+     28.6137343
+    ],
+    [
+     77.3091322,
+     28.6137206
+    ],
+    [
+     77.3090766,
+     28.6133639
+    ],
+    [
+     77.3091567,
+     28.6133378
+    ],
+    [
+     77.3091349,
+     28.6132556
+    ],
+    [
+     77.3090403,
+     28.6132749
+    ],
+    [
+     77.3089719,
+     28.6130217
+    ],
+    [
+     77.3088589,
+     28.6130446
+    ],
+    [
+     77.3087806,
+     28.6127539
+    ],
+    [
+     77.3085556,
+     28.6127889
+    ],
+    [
+     77.3085969,
+     28.6130865
+    ],
+    [
+     77.3084646,
+     28.6131417
+    ],
+    [
+     77.308534,
+     28.6135574
+    ],
+    [
+     77.3086629,
+     28.613544
+    ],
+    [
+     77.3087516,
+     28.613784
+    ],
+    [
+     77.3087904,
+     28.613775
+    ],
+    [
+     77.3088599,
+     28.6140046
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "MVPO",
+   "ring": [
+    [
+     77.2992797,
+     28.6061062
+    ],
+    [
+     77.2993471,
+     28.6059576
+    ],
+    [
+     77.299065,
+     28.6058589
+    ],
+    [
+     77.2990812,
+     28.6058231
+    ],
+    [
+     77.298211,
+     28.6055192
+    ],
+    [
+     77.2979706,
+     28.6054392
+    ],
+    [
+     77.2979546,
+     28.6054763
+    ],
+    [
+     77.2982483,
+     28.6055735
+    ],
+    [
+     77.2982409,
+     28.6055943
+    ],
+    [
+     77.2979581,
+     28.6055278
+    ],
+    [
+     77.297886,
+     28.6056753
+    ],
+    [
+     77.2982285,
+     28.6058121
+    ],
+    [
+     77.2982068,
+     28.6058676
+    ],
+    [
+     77.2976565,
+     28.6056977
+    ],
+    [
+     77.297636,
+     28.605747
+    ],
+    [
+     77.2979989,
+     28.6058521
+    ],
+    [
+     77.2979893,
+     28.6058722
+    ],
+    [
+     77.2980529,
+     28.6058903
+    ],
+    [
+     77.2980621,
+     28.6058673
+    ],
+    [
+     77.298303,
+     28.6059392
+    ],
+    [
+     77.298329,
+     28.6058719
+    ],
+    [
+     77.2988958,
+     28.6060397
+    ],
+    [
+     77.2989119,
+     28.6059978
+    ],
+    [
+     77.2992797,
+     28.6061062
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "NIZM",
+   "ring": [
+    [
+     77.2575637,
+     28.5898018
+    ],
+    [
+     77.2576841,
+     28.589835
+    ],
+    [
+     77.2577435,
+     28.5898497
+    ],
+    [
+     77.2578088,
+     28.5898658
+    ],
+    [
+     77.2578736,
+     28.5898827
+    ],
+    [
+     77.2579266,
+     28.5898966
+    ],
+    [
+     77.2579801,
+     28.5899105
+    ],
+    [
+     77.2580839,
+     28.5899376
+    ],
+    [
+     77.2587385,
+     28.5880053
+    ],
+    [
+     77.2586382,
+     28.5879789
+    ],
+    [
+     77.258581,
+     28.5879638
+    ],
+    [
+     77.2585209,
+     28.587948
+    ],
+    [
+     77.2584588,
+     28.5879322
+    ],
+    [
+     77.2583812,
+     28.587912
+    ],
+    [
+     77.2583212,
+     28.5878963
+    ],
+    [
+     77.2582179,
+     28.5878693
+    ],
+    [
+     77.2581446,
+     28.5880857
+    ],
+    [
+     77.2575637,
+     28.5898018
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "VASI",
+   "ring": [
+    [
+     77.3387703,
+     28.6493894
+    ],
+    [
+     77.3387854,
+     28.6493712
+    ],
+    [
+     77.3388028,
+     28.6493496
+    ],
+    [
+     77.3388308,
+     28.649313
+    ],
+    [
+     77.3388463,
+     28.6492926
+    ],
+    [
+     77.3388583,
+     28.6492769
+    ],
+    [
+     77.3404515,
+     28.6502137
+    ],
+    [
+     77.3404383,
+     28.6502311
+    ],
+    [
+     77.3404242,
+     28.6502495
+    ],
+    [
+     77.3403934,
+     28.6502899
+    ],
+    [
+     77.3403763,
+     28.650312
+    ],
+    [
+     77.340361,
+     28.6503318
+    ],
+    [
+     77.3395993,
+     28.6498751
+    ],
+    [
+     77.3387703,
+     28.6493894
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "SFTN",
+   "ring": [
+    [
+     77.3716569,
+     28.5862724
+    ],
+    [
+     77.3716706,
+     28.5862513
+    ],
+    [
+     77.3717274,
+     28.5861644
+    ],
+    [
+     77.3717422,
+     28.5861418
+    ],
+    [
+     77.3725162,
+     28.5865315
+    ],
+    [
+     77.3725612,
+     28.5864626
+    ],
+    [
+     77.3727418,
+     28.5865535
+    ],
+    [
+     77.3732582,
+     28.5868136
+    ],
+    [
+     77.3732144,
+     28.5868806
+    ],
+    [
+     77.3733983,
+     28.5869732
+    ],
+    [
+     77.3733822,
+     28.5869978
+    ],
+    [
+     77.373324,
+     28.587087
+    ],
+    [
+     77.3733106,
+     28.5871075
+    ],
+    [
+     77.3731426,
+     28.5870229
+    ],
+    [
+     77.3731087,
+     28.5870747
+    ],
+    [
+     77.3725711,
+     28.5868039
+    ],
+    [
+     77.3723969,
+     28.5867161
+    ],
+    [
+     77.3724319,
+     28.5866626
+    ],
+    [
+     77.3716569,
+     28.5862724
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "EANR",
+   "ring": [
+    [
+     77.2843263,
+     28.665148
+    ],
+    [
+     77.2847228,
+     28.6653365
+    ],
+    [
+     77.2852847,
+     28.6645071
+    ],
+    [
+     77.2851473,
+     28.6644386
+    ],
+    [
+     77.2848598,
+     28.6643107
+    ],
+    [
+     77.2843263,
+     28.665148
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "SHT",
+   "ring": [
+    [
+     77.1827082,
+     28.6700734
+    ],
+    [
+     77.1827033,
+     28.6698783
+    ],
+    [
+     77.1821397,
+     28.6699049
+    ],
+    [
+     77.1821358,
+     28.66987
+    ],
+    [
+     77.1813772,
+     28.6699381
+    ],
+    [
+     77.1813823,
+     28.6699735
+    ],
+    [
+     77.1808208,
+     28.6700573
+    ],
+    [
+     77.1808537,
+     28.670249
+    ],
+    [
+     77.1814046,
+     28.670164
+    ],
+    [
+     77.1814091,
+     28.6702027
+    ],
+    [
+     77.1820436,
+     28.6701488
+    ],
+    [
+     77.1821585,
+     28.670139
+    ],
+    [
+     77.1821591,
+     28.6701006
+    ],
+    [
+     77.1827082,
+     28.6700734
+    ]
+   ],
+   "height": null
+  },
+  {
+   "code": "RP",
+   "ring": [
+    [
+     77.1777644,
+     28.6427058
+    ],
+    [
+     77.1777721,
+     28.6426616
+    ],
+    [
+     77.1777782,
+     28.6426262
+    ],
+    [
+     77.178045,
+     28.6426661
+    ],
+    [
+     77.1780559,
+     28.6426057
+    ],
+    [
+     77.1778801,
+     28.6425827
+    ],
+    [
+     77.1778931,
+     28.6425319
+    ],
+    [
+     77.1775676,
+     28.6424723
+    ],
+    [
+     77.1772728,
+     28.6424224
+    ],
+    [
+     77.1768715,
+     28.6423638
+    ],
+    [
+     77.1769009,
+     28.6422002
+    ],
+    [
+     77.1773127,
+     28.6422649
+    ],
+    [
+     77.1775977,
+     28.6423112
+    ],
+    [
+     77.1779222,
+     28.6423692
+    ],
+    [
+     77.1779343,
+     28.6423226
+    ],
+    [
+     77.1782792,
+     28.6423797
+    ],
+    [
+     77.1786078,
+     28.6424222
+    ],
+    [
+     77.1785993,
+     28.6424731
+    ],
+    [
+     77.1787704,
+     28.6424955
+    ],
+    [
+     77.1787401,
+     28.6426464
+    ],
+    [
+     77.1785695,
+     28.6426253
+    ],
+    [
+     77.1785592,
+     28.6426715
+    ],
+    [
+     77.1783885,
+     28.6426487
+    ],
+    [
+     77.1783695,
+     28.6427366
+    ],
+    [
+     77.1785212,
+     28.6427578
+    ],
+    [
+     77.178513,
+     28.6427894
+    ],
+    [
+     77.178508,
+     28.6428086
+    ],
+    [
+     77.1777644,
+     28.6427058
+    ]
+   ],
+   "height": null
+  }
+ ]
+}

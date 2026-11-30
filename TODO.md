@@ -44,11 +44,12 @@ The task list for the next rounds. `[x]` is done, `[ ]` is open. Batch 1 is done
 
 ## Stations and structures
 
-- [ ] Island or side platforms from DMRC's platform list (which platform serves which direction).
-- [ ] Real station building outlines where OSM maps them (66 stations).
-- [ ] Real depths and heights where published (Hauz Khas, Chawri Bazar and others) instead of the
-  12 m viaduct and 16 m tunnel everywhere.
-- [ ] Portal frames or long spans where one line crosses over another, instead of a gap in the
+- [x] Island or side platforms from DMRC's platform list (which platform serves which direction).
+  DMRC's list does not say; Wikipedia's infobox does, for 187 stations.
+- [x] Real station building outlines where OSM maps them (66 stations), as each one's tap area.
+- [x] Real depths and heights where published (Hauz Khas, Chawri Bazar and others) instead of the
+  12 m viaduct and 16 m tunnel everywhere. Depths for 9 stations; no heights are published.
+- [x] Portal frames or long spans where one line crosses over another, instead of a gap in the
   piers.
 
 ## Features for riders

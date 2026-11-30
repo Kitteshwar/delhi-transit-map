@@ -68,6 +68,16 @@ test('interchange links: a raised walkway is a glazed bridge on columns, a tower
   near(tower.pane.boundingBox.min.z, 0, 1e-5); near(tower.roof.boundingBox.min.z, 12 + 3.7, 1e-5);
 });
 
+test('an island platform lies between the tracks, edged both sides; side platforms outside them', () => {
+  const sections = [[0, 0], [100, 0], [200, 0]], ys = g => g.boundingBox;
+  const island = stationGeometry(sections, { m: 5.7, g: 5.7, h: 12, under: false, island: true });
+  near(ys(island.platform).min.y, 1.7, 1e-5); near(ys(island.platform).max.y, 9.7, 1e-5);  // 1.7 m from each track
+  assert.ok(ys(island.edge).min.y < 2.3 && ys(island.edge).max.y > 9.1);
+  assert.equal(island.glass, undefined);  // no side screens: both faces are platform edges
+  const side = stationGeometry(sections, { m: 5.7, g: 5.7, h: 12, under: false });
+  assert.ok(ys(side.platform).min.y < 0 && ys(side.platform).max.y > 11.4);
+});
+
 test('the tap area of a station covers its platforms and roof, past each end, above the roof or at the street', () => {
   const sections = [[0, 0], [100, 0], [200, 0]];  // along x, the other track 5 m to the left
   const raised = footprint(sections, { m: 2.5, g: 2.5, h: 12, under: false });

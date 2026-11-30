@@ -13,14 +13,18 @@ const M_PER_DEG = 6371008.8 * Math.PI / 180;
 
 // Rail height above the street (negative in tunnel) every STEP metres along a track, from its structure runs
 // ([s_start, s_end, 'tunnel' | 'elevated' | 'at_grade']), and whether each sample is in tunnel.
-// bumps: {s, dz} from crossings(), where the track rises over or dips under another line.
-export function heights(structure, length, bumps = []) {
+// bumps: {s, dz} from crossings(), where the track rises over or dips under another line. depths:
+// {s, d} for a station in tunnel whose rail is d metres down: the track runs at that depth through
+// it and DEPTH_ZONE_M either side, so the slope to the usual depth starts past the platform.
+const DEPTH_ZONE_M = 350;
+export function heights(structure, length, bumps = [], depths = []) {
   const n = Math.floor(length / STEP) + 1, raw = new Float64Array(n), tunnel = new Array(n);
   let r = 0;
   for (let i = 0; i < n; i++) {
     while (r < structure.length - 1 && structure[r][1] < i * STEP) r++;
     const kind = structure.length ? structure[r][2] : 'at_grade';
     raw[i] = kind === 'elevated' ? DECK_M : kind === 'tunnel' ? -DEPTH_M : 0;
+    if (kind === 'tunnel') for (const p of depths) if (Math.abs(i * STEP - p.s) <= DEPTH_ZONE_M) raw[i] = Math.min(raw[i], -p.d);
     tunnel[i] = kind === 'tunnel';
     let up = 0, down = 0;  // one rise and one dip at most: each direction of a crossing line is a bump
     for (const b of bumps) if (Math.abs(i * STEP - b.s) <= CROSS_M) { up = Math.max(up, b.dz); down = Math.min(down, b.dz); }
@@ -174,15 +178,24 @@ export function ringSeam(coords, s, first, lap) {
 }
 
 // Viaduct piers under one track wherever the rail is raised, every 30 m, where clear(at, top) (see
-// pierClear) lets one stand. The deck is drawn by the three.js layer, which slopes it smoothly:
-// extrusions are flat, so a deck built from them steps.
+// pierClear) lets one stand. Where it does not, because another line passes underneath, a portal
+// frame straddles that line: a leg each side, on the nearest clear ground across the track within
+// PORTAL_M, and a beam between them under the deck. A line crossing square on has no clear ground
+// across (it runs that way), so the deck just spans it to the next pier. The deck is drawn by the
+// three.js layer, which slopes it smoothly: extrusions are flat, so a deck built from them steps.
+const PORTAL_M = 25;
 export function viaduct(coords, s, H, clear = () => true) {
   const out = [], L = s[s.length - 1];
   for (let a = 0; a + 1.5 <= L; a += 30) {
-    const h = heightAt(H, a + 0.75);
-    if (h - 1.2 >= 0.5 && clear(slice(coords, s, a + 0.75, a + 0.75)[0], h - 1.2)) {  // deck underside clears the street
-      out.push(box(ribbon(slice(coords, s, a, a + 1.5), 0.9), 0, h - 1.2, { part: 'pier' }));
-    }
+    const h = heightAt(H, a + 0.75), top = h - 1.2, piece = slice(coords, s, a, a + 1.5);
+    if (top < 0.5) continue;  // deck underside at the street: no pier
+    if (clear(slice(coords, s, a + 0.75, a + 0.75)[0], top)) { out.push(box(ribbon(piece, 0.9), 0, top, { part: 'pier' })); continue; }
+    const across = off => ribbon(piece, 0.01, off).slice(0, 1)[0];  // a point off metres to the track's left
+    const leg = side => { for (let o = 1; o <= PORTAL_M; o += 0.5) if (clear(across(side * o), top)) return side * o; return null; };
+    const left = leg(1), right = leg(-1);
+    if (left === null || right === null) continue;
+    out.push(box(ribbon(piece, 0.9, left), 0, top, { part: 'pier' }), box(ribbon(piece, 0.9, right), 0, top, { part: 'pier' }),
+             box(ribbon(piece, (left - right) / 2 + 0.9, (left + right) / 2), top - 1.4, top, { part: 'pier' }));
   }
   return out.filter(Boolean);
 }
@@ -234,16 +247,46 @@ export function trackSections(coords, s, H, step) {
 // the platform; `m`, metres left of that track to the middle between the two tracks; `g`, half
 // the distance between them (at least 2.3 m); `h`, the rail height; `under`, in tunnel. rev is the
 // other direction's stop node [lon, lat], or null. Side platforms, as at most DMRC stations.
+// The track's direction at distance d (unit [east, north]) and how far point p ([lon, lat]) is to its
+// left there, in metres (negative: to its right).
+export function leftOf(coords, s, d, p) {
+  const L = s[s.length - 1], around = slice(coords, s, Math.max(d - 5, 0), Math.min(d + 5, L));
+  const a = around[0], b = around[around.length - 1], kx = M_PER_DEG * Math.cos(a[1] * Math.PI / 180);
+  const dx = (b[0] - a[0]) * kx, dy = (b[1] - a[1]) * M_PER_DEG, n = Math.hypot(dx, dy) || 1;
+  return { dir: [dx / n, dy / n], left: p ? ((p[0] - a[0]) * kx * -dy + (p[1] - a[1]) * M_PER_DEG * dx) / n : 0 };
+}
+
+// The track with stretches moved sideways: shifts [{a, b, by}] move it `by` metres to its left (negative:
+// right) from a to b, easing in and out over SPLAY_M either side, resampled every 10 m there. Where OSM
+// draws the two tracks of an island platform station 4-6 m apart, too close for the platform, each is
+// moved out to ISLAND_G from the middle. Distances keep their measure, so stops still line up.
+export const ISLAND_G = 5.7;  // half the gap between the tracks: an 8 m platform, 1.7 m from each track's centre
+const SPLAY_M = 150;
+export function splay(coords, s, shifts) {
+  if (!shifts.length) return { coords, s };
+  const L = s[s.length - 1], ease = x => x * x * (3 - 2 * x);
+  const off = d => shifts.reduce((o, { a, b, by }) => o + by * (d >= a && d <= b ? 1 : d < a ? ease(Math.max(0, 1 - (a - d) / SPLAY_M)) : ease(Math.max(0, 1 - (d - b) / SPLAY_M))), 0);
+  const near = d => shifts.some(({ a, b }) => d >= a - SPLAY_M && d <= b + SPLAY_M);
+  const ds = new Set(s.filter(d => !near(d)));
+  for (const { a, b } of shifts) for (let d = Math.max(a - SPLAY_M, 0); d <= Math.min(b + SPLAY_M, L); d += 10) ds.add(d);
+  const out = [...ds].sort((x, y) => x - y);
+  return {
+    s: out,
+    coords: out.map(d => {
+      const [p] = slice(coords, s, d, d), o = off(d);
+      if (!o) return p;
+      const { dir } = leftOf(coords, s, d, null), kx = M_PER_DEG * Math.cos(p[1] * Math.PI / 180);
+      return [p[0] - dir[1] * o / kx, p[1] + dir[0] * o / M_PER_DEG];
+    }),
+  };
+}
+
 export function stationShape(stop, coords, s, H, rev) {
   const L = s[s.length - 1];
   const from = Math.max(stop.platform ? stop.platform.s_start : stop.s - TRAIN_M / 2, 0);
   const to = Math.min(stop.platform ? stop.platform.s_end : stop.s + TRAIN_M / 2, L);
-  const around = slice(coords, s, Math.max(stop.s - 5, 0), Math.min(stop.s + 5, L));
-  const a = around[0], b = around[around.length - 1];
-  const kx = M_PER_DEG * Math.cos(a[1] * Math.PI / 180);
-  const dx = (b[0] - a[0]) * kx, dy = (b[1] - a[1]) * M_PER_DEG, n = Math.hypot(dx, dy) || 1;
   // How far the other track is to the left of this one (negative: to the right).
-  const lat = rev ? ((rev[0] - a[0]) * kx * -dy + (rev[1] - a[1]) * M_PER_DEG * dx) / n : 0;
+  const { dir: [dx, dy], left: lat } = leftOf(coords, s, stop.s, rev);
   const sections = [];
   for (let d = from; d < to; d += 10) sections.push(slice(coords, s, d, d)[0]);
   sections.push(slice(coords, s, to, to)[0]);

@@ -186,7 +186,7 @@
 </div>
 <script type="module">
 import { plan, trainFront, doorsAt, nextDepartures, tripSpan, ringTurns, secs, slice, trainLength, DWELL } from './motion.js';
-import { heights, crossings, viaduct, pierClear, interchangeLink, entranceLink, stationShape, carPoses, trackSections, smooth, ringSeam } from './scene.js';
+import { heights, crossings, viaduct, pierClear, interchangeLink, entranceLink, stationShape, leftOf, splay, ISLAND_G, carPoses, trackSections, smooth, ringSeam } from './scene.js';
 import { findStations } from './search.js';
 import { project, timeAt, matchTrain, onTrack, nearestStation, toFront } from './live.js';
 import { trainLayer } from './train3d.js';
@@ -237,8 +237,8 @@ async function getJson(url) {
 // One entry per line, pattern and direction (track, heights, trip plan, departures), plus the static scene.
 // Every line with a timetable is drawn; schedule key "LN5:1" is LN5's second pattern.
 async function load() {
-  const [schedule, consists, network, entrances] = await Promise.all(
-    ['../data/schedule.json', '../config/consists.json', '../data/network.json', '../data/entrances.json'].map(getJson));
+  const [schedule, consists, network, entrances, facts] = await Promise.all(
+    ['../data/schedule.json', '../config/consists.json', '../data/network.json', '../data/entrances.json', '../data/stations.json'].map(getJson));
   const info = Object.fromEntries(network.lines.map(l => [l.code, l]));
   const codes = [...new Set(Object.keys(schedule.lines).map(k => k.split(':')[0]))];
   const tracks = await Promise.all(codes.map(c => getJson(`../data/track/${c}.geojson`)));
@@ -253,23 +253,39 @@ async function load() {
     const stopsOf = (pattern, dir) => lineFc.features
       .filter(f => f.properties.kind === 'stop' && f.properties.pattern === pattern && f.properties.direction === dir)
       .sort((a, b) => a.properties.seq - b.properties.seq);
-    for (const t of lineFc.features.filter(f => f.properties.kind === 'track')) {
+    // Wikipedia's platform type and depth for a station of this line, where it gives them.
+    const fact = st => facts.stations[st.code] || {};
+    const island = st => ((fact(st).platforms || {})[code.replace('EXTN', '')] || (fact(st).platforms || {})['*']) === 'island';
+    const run = lineFc.features.filter(f => f.properties.kind === 'track' && schedule.lines[f.properties.pattern ? `${code}:${f.properties.pattern}` : code]);
+    const partner = t => run.find(o => o.properties.pattern === t.properties.pattern && o.properties.direction !== t.properties.direction);
+    const otherAt = (t, st) => {  // the other direction's track at its stop for station st, or null
+      const o = partner(t), os = o && stopsOf(t.properties.pattern, o.properties.direction).find(f => f.properties.code === st.code);
+      return os ? slice(o.geometry.coordinates, o.properties.s, os.properties.s, os.properties.s)[0] : null;
+    };
+    for (const t of run) ({ coords: t.geometry.coordinates, s: t.properties.s } = smooth(t.geometry.coordinates, t.properties.s));
+    // Island platforms where OSM draws the tracks too close for one: both tracks part round it.
+    const shifts = run.map(t => stopsOf(t.properties.pattern, t.properties.direction).map(f => f.properties).filter(island).flatMap(st => {
+      const p = otherAt(t, st), lat = p ? leftOf(t.geometry.coordinates, t.properties.s, st.s, p).left : 0, g = Math.abs(lat) / 2;
+      if (!p || g >= ISLAND_G || g > 20) return [];  // already far enough apart, or not its pair
+      const a = st.platform ? st.platform.s_start : st.s - trainLength(cars) / 2, b = st.platform ? st.platform.s_end : st.s + trainLength(cars) / 2;
+      return [{ a, b, by: -Math.sign(lat || 1) * (ISLAND_G - g) }];
+    }));
+    run.forEach((t, k) => ({ coords: t.geometry.coordinates, s: t.properties.s } = splay(t.geometry.coordinates, t.properties.s, shifts[k])));
+    for (const t of run) {
       const { direction: dir, pattern } = t.properties;
       const times = schedule.lines[pattern ? `${code}:${pattern}` : code];
-      if (!times) continue;
-      ({ coords: t.geometry.coordinates, s: t.properties.s } = smooth(t.geometry.coordinates, t.properties.s));
       const coords = t.geometry.coordinates, s = t.properties.s;
       t.properties.color = color;
-      const H = heights(t.properties.structure, t.properties.length_m, bumps.get(t));
       const stops = stopsOf(pattern, dir).map(f => f.properties), p = plan(stops, t.properties.hops, t.properties.length_m, cars);
+      const H = heights(t.properties.structure, t.properties.length_m, bumps.get(t),
+        stops.filter(st => fact(st).depth_m).map(st => ({ s: st.s, d: fact(st).depth_m })));
       const deps = Object.fromEntries(DAYS.map(day => [day, times[day][dir].map(secs)]));
       const trips = Object.fromEntries(DAYS.map(day => [day, times[day][`${dir}_stops`] || null]));  // [first, last] stop per train
       // A ring (first station again at the end) runs continuously: see ringTurns and carPoses.
       const ring = stops[0].code === stops[stops.length - 1].code;
-      // The other direction's stop at each station, and which side the doors open there: the side of
-      // the platform, away from the other track (1 left, as on Delhi's left-running lines).
-      const other = new Map(stopsOf(pattern, dir === 'forward' ? 'reverse' : 'forward').map(f => [f.properties.code, f.geometry.coordinates]));
-      const doorSide = stops.map(st => stationShape(st, coords, s, H, other.get(st.code) || null).m > 0 ? -1 : 1);
+      // Which side the doors open at each station: the platform's, away from the other track for side
+      // platforms, towards it for an island (1 left, as on Delhi's left-running lines).
+      const doorSide = stops.map(st => ((stationShape(st, coords, s, H, otherAt(t, st)).m > 0) !== island(st) ? -1 : 1));
       dirs.push({
         code, coords, s, H, cars, color, thirdRail, p, deps, trips, stops, doorSide, lineName: info[code].color_name, delays: new Map(),
         turns: ring ? Object.fromEntries(DAYS.map(day => [day, ringTurns(p, deps[day])])) : null,
@@ -281,7 +297,7 @@ async function load() {
         // Once per station and colour: Yamuna Bank is on LN3 and LN4, Maujpur on LN7 and its extension.
         const key = `${color} ${st.properties.code}`;
         if (built.has(key)) continue;
-        const shape = Object.assign(stationShape(st.properties, coords, s, H, other.get(st.properties.code) || null), { color });
+        const shape = Object.assign(stationShape(st.properties, coords, s, H, otherAt(t, st.properties)), { color, island: island(st.properties) });
         built.set(key, shape);
         stations.push(shape);
         // One search entry per station code, with every line through it.
@@ -293,6 +309,17 @@ async function load() {
       }
     }
   });
+  // OSM's outline of a station building or area, where mapped, for the line's station whose platform
+  // middle it holds, else the nearest of that code's.
+  const holds = (ring, [x, y]) => ring.reduce((inn, [x1, y1], i) => { const [x2, y2] = ring[(i + 1) % ring.length];
+    return (y1 > y) !== (y2 > y) && x < x1 + (y - y1) * (x2 - x1) / (y2 - y1) ? !inn : inn; }, false);
+  for (const o of facts.outlines) {
+    const mine = stations.filter(st => st.code === o.code), mid = st => st.sections[st.sections.length >> 1];
+    const dist = st => { const [x, y] = mid(st), n = o.ring.length - 1;
+      return Math.hypot(x - o.ring.slice(0, n).reduce((a, p) => a + p[0], 0) / n, y - o.ring.slice(0, n).reduce((a, p) => a + p[1], 0) / n); };
+    const st = mine.find(st => holds(o.ring, mid(st))) || mine.sort((a, b) => dist(a) - dist(b))[0];
+    if (st && (!st.outline || holds(o.ring, mid(st)))) st.outline = o.ring;
+  }
   // Piers once every track is known: none where another line passes underneath.
   const clear = pierClear(spines);
   for (const d of dirs) scene.push(...viaduct(d.coords, d.s, d.H, clear));
