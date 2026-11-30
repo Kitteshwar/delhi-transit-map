@@ -222,7 +222,22 @@ const setMinimised = min => {
   $('toggle').setAttribute('aria-label', min ? 'Show the whole panel' : 'Minimise the panel');
   $('toggle').title = min ? 'Maximise' : 'Minimise';
 };
-$('toggle').addEventListener('click', () => { setMinimised(!$('panel').classList.contains('min')); layout(); });
+// On a phone the sheet slides up out of its bar when opened and back down into it when closed.
+function slide(min) {
+  const p = $('panel'), still = calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (p.getAnimations().length) return;  // already sliding
+  if (!phone() || still) return setMinimised(min);
+  const ease = { duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)' };
+  if (!min) {
+    const from = p.offsetHeight;
+    setMinimised(false);
+    p.animate([{ transform: `translateY(${p.offsetHeight - from}px)` }, { transform: 'none' }], ease);
+    return;
+  }
+  const down = p.animate([{ transform: 'none' }, { transform: `translateY(${$('full').offsetHeight}px)` }], { ...ease, easing: 'ease-in', fill: 'forwards' });
+  down.finished.then(() => { setMinimised(true); down.cancel(); layout(); });
+}
+$('toggle').addEventListener('click', () => { slide(!$('panel').classList.contains('min')); layout(); });
 const phone = () => matchMedia('(max-width: 600px)').matches;
 function layout() {
   const open = !$('panel').classList.contains('min'), h = $('panel').offsetHeight;
