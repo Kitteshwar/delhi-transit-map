@@ -48,6 +48,18 @@ published timetable exists, so train positions are modelled.
   raised stations by a glazed foot bridge, others by a covered way along the street or a passage
   underground; the real passages are not mapped), and
   the station's popup gives DMRC's walking time for each change.
+- **Up close**: wheels turn with the train's speed and cars lean into curves. From zoom 16.5,
+  passengers gather on the platforms (more in the 08:00-10:00 and 17:00-20:00 peaks, a guessed
+  shape of the day) and board while the doors are open.
+- **Night**: after sunset by the map's clock (worked out for Delhi and the date), the basemap dims
+  and car windows, lamps and concourses light up.
+- **Sound**: with Sound on, a followed train plays the door chime and the doors-closing
+  announcement at 1x and 10x.
+- **Panel**: a rail on the left on desktop, a sheet you pull up on phones. Each line in the legend
+  is a strip map with its running trains as dots, one way above the line and the other below.
+- **Display settings**: Reduce motion pauses the clock and jumps the camera instead of flying it
+  (on by default when the system asks for reduced motion). High contrast darkens the light line
+  colours. Tab to the map to move it with the keyboard.
 - **Where to tap**: every station has a route-map stop and its name; from close in, an outline in
   its line's colour round its platforms and roof marks the area a tap opens. Under the pointer, and
   while its card is open, the outline fills in.

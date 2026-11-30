@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../web/vendor/three.module.min.js';
-import { carGeometries, LEAVES, DOOR_OPEN_M, sweep, runs, PROFILES, pantographGeometry, overheadLines, MAST, noseGeometry, carDetail, hasPantograph, simplify, sleeperSpots, stationGeometry, linkGeometry, footprint, inside } from '../web/train3d.js';
+import { carGeometries, LEAVES, DOOR_OPEN_M, WHEEL, WHEEL_MARK, WHEELS_AT, PERSON, sweep, runs, PROFILES, pantographGeometry, overheadLines, MAST, noseGeometry, carDetail, hasPantograph, simplify, sleeperSpots, stationGeometry, linkGeometry, footprint, inside } from '../web/train3d.js';
 import { CAR_M, GAP_M } from '../web/motion.js';
 import { CAR_W } from '../web/scene.js';
 
@@ -87,6 +87,20 @@ test('the tap area of a station covers its platforms and roof, past each end, ab
   near(Math.max(...ys), 2.5 + 2.5 + 6.2 + 1.5); near(Math.min(...ys), 2.5 - 2.5 - 6.2 - 1.5);
   assert.equal(footprint(sections, { m: 0, g: 2.3, h: -16, under: true }).z, 0.3);
   assert.ok(inside(raised.ring, 100, 0) && inside(raised.ring, 202, 10) && !inside(raised.ring, 205, 0) && !inside(raised.ring, 100, 13));
+});
+
+test('eight wheels a car, on the rails under the bogies, each turning about its own axle', () => {
+  assert.equal(WHEELS_AT.length, 8);
+  for (const [x, y] of WHEELS_AT) assert.ok(Math.abs(Math.abs(y) - 0.873) < 1e-9 && Math.abs(x) < CAR_M / 2);
+  for (const g of [WHEEL, WHEEL_MARK]) {
+    const { min, max } = g.boundingBox;
+    near(min.x + max.x, 0, 1e-5); near(min.z + max.z, 0, 1e-5); near(min.y + max.y, 0, 1e-5);  // centred on the axle
+  }
+  near(WHEEL.boundingBox.max.z, 0.43, 1e-5);
+  assert.ok(WHEEL_MARK.boundingBox.max.y > WHEEL.boundingBox.max.y, 'the cross shows on both faces');
+  assert.ok(carGeometries().middle.dark.boundingBox.min.z > 0.3, 'no wheels left in the underframe');
+  const p = PERSON.boundingBox;
+  near(p.min.z, 0, 1e-5); assert.ok(p.max.z > 1.4 && p.max.z < 1.6);
 });
 
 test('the cab nose is closed, faces outwards and leans back above the windscreen foot', () => {

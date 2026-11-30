@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { profile, along, plan, trainFront, doorsAt, DOOR_S, nextDepartures, tripSpan, ringTurns, secs, trainLength, DWELL, CAR_M, GAP_M } from '../web/motion.js';
+import { profile, along, plan, trainFront, doorsAt, DOOR_S, nextDepartures, tripSpan, ringTurns, nightAt, arrivals, waiting, secs, trainLength, DWELL, CAR_M, GAP_M } from '../web/motion.js';
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} != ${b}`);
 
@@ -68,6 +68,24 @@ test('a short trip is shown from a dwell before its first stop to a dwell after 
   assert.equal(trainFront(p, until, from, until), p.front[2]);  // at its last, doors still open
   assert.equal(doorsAt(p, until - 10, from, until).stop, 2);
   assert.equal(trainFront(p, until + 1, from, until), null);
+});
+
+test('night falls after sunset and lifts after sunrise, earlier in winter', () => {
+  const winter = new Date(2026, 11, 21), summer = new Date(2026, 5, 21);
+  assert.equal(nightAt(12 * 3600, winter), 0); assert.equal(nightAt(23 * 3600, winter), 1); assert.equal(nightAt(3 * 3600, summer), 1);
+  assert.equal(nightAt(18 * 3600 + 1800, winter), 1);  // dark by 18:30 in December (sunset about 17:30)
+  assert.ok(nightAt(18 * 3600 + 1800, summer) < 0.1);  // still light in June (sunset about 19:20)
+  assert.equal(nightAt(25 * 3600, winter), nightAt(3600, winter));  // the night after counts on
+});
+
+test('passengers gather between trains, more in the peaks, and board while a train stands', () => {
+  assert.ok(arrivals(9 * 3600) > 2 * arrivals(13 * 3600) && arrivals(18 * 3600) > 2 * arrivals(13 * 3600));
+  assert.equal(waiting(9 * 3600, 9 * 3600), 0);
+  assert.equal(waiting(9 * 3600, 9 * 3600 - 180), Math.round(0.12 * 180));
+  assert.equal(waiting(9 * 3600, 9 * 3600 - 3000), 60);  // a platform holds 60 here
+  const before = waiting(9 * 3600, 9 * 3600 - 180 - DWELL);
+  assert.equal(waiting(9 * 3600, 9 * 3600 - 180 - DWELL, DWELL), before);  // just in: none on board yet
+  assert.equal(waiting(9 * 3600, 9 * 3600 - 180 - DWELL, 1), 0);  // about to leave: all on board
 });
 
 test('on a ring the train back at the start takes the next departure, if it leaves before the one behind', () => {

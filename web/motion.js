@@ -131,3 +131,34 @@ export function secs(hms) {
   const [h, m, x = 0] = hms.split(':').map(Number);
   return h * 3600 + m * 60 + x;
 }
+// How dark it is in Delhi at t seconds after midnight IST on `date` (0 day, 1 night), with half an
+// hour of dusk and dawn either side of sunset and sunrise, from the sun's declination that day.
+export function nightAt(t, date = new Date()) {
+  const day = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 86400000);
+  const dec = 23.44 * Math.PI / 180 * Math.sin(2 * Math.PI * (284 + day) / 365), lat = 28.6 * Math.PI / 180;
+  const half = Math.acos(-Math.tan(lat) * Math.tan(dec)) / Math.PI * 12 * 3600;  // half the day, seconds
+  const noon = 12 * 3600 + 22 * 60;  // solar noon in IST: Delhi is 5.3 degrees west of IST's meridian
+  const x = ((t % 86400) + 86400) % 86400, rise = noon - half, set = noon + half, dusk = 1800;
+  const light = Math.min(Math.max((x - rise + dusk) / (2 * dusk), 0), 1) * Math.min(Math.max((set + dusk - x) / (2 * dusk), 0), 1);
+  return 1 - light;
+}
+
+// Passengers arriving at one platform each second at time of day t: busiest in the 08-10 and 17-20
+// peaks. A guess at the shape of the day, not DMRC's counts.
+const RATE = [[18000, 0.01], [27000, 0.12], [36000, 0.12], [43200, 0.05], [61200, 0.05], [64800, 0.12], [72000, 0.12], [79200, 0.03], [90000, 0]];
+export function arrivals(t) {
+  for (let i = 1; i < RATE.length; i++) {
+    const [t0, r0] = RATE[i - 1], [t1, r1] = RATE[i];
+    if (t <= t1) return t < t0 ? r0 : r0 + (r1 - r0) * (t - t0) / (t1 - t0);
+  }
+  return 0;
+}
+
+// How many wait on a platform at t: those arrived since the last train left (`since`, its time), up to
+// `most`; while a train stands there (`left`, seconds before it leaves), they board through the dwell.
+export function waiting(t, since, left = null, most = 60) {
+  const gathered = at => Math.min(most, Math.max(0, Math.round(arrivals(at) * (at - since))));
+  if (left === null) return gathered(t);
+  const arrived = t - (DWELL - left), boarded = Math.min(Math.max((DWELL - left - 2) / (DWELL - 6), 0), 1);
+  return Math.round(gathered(arrived) * (1 - boarded));
+}

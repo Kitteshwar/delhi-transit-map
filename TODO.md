@@ -37,10 +37,12 @@ The task list for the next rounds. `[x]` is done, `[ ]` is open. Batch 1 is done
 
 ## Trains and animation
 
-- [ ] Passengers on platforms, busier in the peaks, boarding when the doors open.
-- [ ] Night: lit car windows and lamps, a dimmed basemap after sunset, by the map's clock.
-- [ ] Optional sound for a followed train: door chime and the doors-closing announcement.
-- [ ] Close-up motion: wheels turning, bodies leaning slightly on curves.
+- [x] Passengers on platforms, busier in the peaks, boarding when the doors open.
+  The peaks are a guessed shape of the day, not DMRC's counts. Shown from zoom 16.5.
+- [x] Night: lit car windows and lamps, a dimmed basemap after sunset, by the map's clock.
+- [x] Optional sound for a followed train: door chime and the doors-closing announcement.
+  Played at 1x and 10x only, after a click (browsers block sound until then).
+- [x] Close-up motion: wheels turning, bodies leaning slightly on curves.
 
 ## Stations and structures
 
@@ -61,9 +63,9 @@ The task list for the next rounds. `[x]` is done, `[ ]` is open. Batch 1 is done
 
 ## Design
 
-- [ ] Panel as a bottom sheet on phones and a side rail on desktop, the search box always there.
-- [ ] Each line in the legend as a strip map with its running trains as moving dots.
-- [ ] Keyboard camera control, a reduced-motion setting that pauses the animation, and a
+- [x] Panel as a bottom sheet on phones and a side rail on desktop, the search box always there.
+- [x] Each line in the legend as a strip map with its running trains as moving dots.
+- [x] Keyboard camera control, a reduced-motion setting that pauses the animation, and a
   high-contrast line palette.
 
 ## Hosting, speed and upkeep

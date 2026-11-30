@@ -154,9 +154,21 @@ export function carPoses(coords, s, front, H, cars = CARS, wrap = null) {
     if (mid - CAR_M / 2 < 0) continue;
     const a = mid - BOGIE_M, b = mid + BOGIE_M;
     poses.push({ rear: slice(coords, s, a, a)[0], front: slice(coords, s, b, b)[0], zRear: heightAt(H, a), zFront: heightAt(H, b),
-                 car: j, cars, lead: j === 0, last: j === cars - 1 });
+                 car: j, cars, lead: j === 0, last: j === cars - 1, s: mid, roll: lean(coords, s, a, b) });
   }
   return poses;
+}
+
+// How far a car between a and b leans into the curve there, radians about its length (negative: to
+// its left): the track's cant, 4.3 degrees (DMRC's 125 mm on broad gauge) on a 400 m curve and
+// less on gentler ones, none on the straight.
+const CANT = 0.075;
+export function lean(coords, s, a, b) {
+  const heading = d => { const [p, q] = [slice(coords, s, d - 2, d - 2)[0], slice(coords, s, d + 2, d + 2)[0]];
+    return Math.atan2((q[1] - p[1]) * M_PER_DEG, (q[0] - p[0]) * M_PER_DEG * Math.cos(p[1] * Math.PI / 180)); };
+  let turn = heading(b) - heading(a);
+  turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+  return -Math.max(-CANT, Math.min(CANT, turn / (b - a) * 400 * CANT));
 }
 
 // Where a ring's track meets itself. OSM draws a ring as one route from its first station round to

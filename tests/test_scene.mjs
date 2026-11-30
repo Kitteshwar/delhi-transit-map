@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { heights, crossings, LEVEL_M, heightAt, inTunnel, ribbon, carPoses, trackSections, viaduct, pierClear, interchangeLink, entranceLink, splay, leftOf, ISLAND_G, STACK_M, LIFT_OUT_M, stationShape, smooth, ringSeam, DECK_M, DEPTH_M, RAMP_M, STEP, CAR_W } from '../web/scene.js';
+import { heights, crossings, LEVEL_M, heightAt, inTunnel, ribbon, carPoses, trackSections, viaduct, pierClear, interchangeLink, entranceLink, splay, lean, leftOf, ISLAND_G, STACK_M, LIFT_OUT_M, stationShape, smooth, ringSeam, DECK_M, DEPTH_M, RAMP_M, STEP, CAR_W } from '../web/scene.js';
 import { CAR_M, GAP_M, BOGIE_M, TRAIN_M, plan, slice } from '../web/motion.js';
 
 const M = 6371008.8 * Math.PI / 180, KX = M * Math.cos(28.6 * Math.PI / 180);
@@ -191,6 +191,18 @@ test('splay moves a stretch of track sideways, easing in and out, and keeps dist
   assert.equal(s[s.length - 1], 3000);
   assert.deepEqual(splay(TRACK, S, []), { coords: TRACK, s: S });
   assert.ok(ISLAND_G - 1.7 >= 4, 'an island platform of at least 8 m');
+});
+
+test('a car leans into a curve, up to 4.3 degrees, and not at all on the straight', () => {
+  near(lean(TRACK, S, 1000, 1015), 0, 1e-9);
+  // A quarter circle of 200 m radius to the left (anticlockwise), as [lon, lat] every degree.
+  const arc = Array.from({ length: 91 }, (_, i) => at(200 * Math.sin(i * Math.PI / 180), 200 - 200 * Math.cos(i * Math.PI / 180)));
+  const arcS = arc.map((_, i) => 200 * i * Math.PI / 180);
+  near(lean(arc, arcS, 100, 115), -0.075, 1e-6);  // left: its left side down, the cant's full 0.075 rad
+  const right = arc.map(([x, y]) => [x, 2 * 28.6 - y]);
+  near(lean(right, arcS, 100, 115), 0.075, 1e-6);
+  const wide = Array.from({ length: 91 }, (_, i) => at(800 * Math.sin(i * Math.PI / 360), 800 - 800 * Math.cos(i * Math.PI / 360)));
+  near(lean(wide, wide.map((_, i) => 800 * i * Math.PI / 360), 100, 115), -0.075 * 400 / 800, 5e-3);  // half on an 800 m curve (drawn in 7 m pieces)
 });
 
 test('station layout: along the platform, between both tracks, at rail height or underground', () => {

@@ -33,6 +33,7 @@ const NOSE_L = BODY_HALF - NOSE_X;
 const WINDOWS = [[-9.85, 1.3], [-6.5, 1.75], [-4.5, 1.75], [-1, 1.75], [1, 1.75], [4.5, 1.75], [6.5, 1.75], [9.85, 1.3]];  // [x, width]
 export const LOD_ZOOM = 15;  // below this every car is drawn as one simple box
 export const DETAIL_PX = 14; // closer in, a car shorter than this on screen is drawn simply too
+export const PEOPLE_ZOOM = 16.5; // closer in, passengers wait on the platforms
 export const DOT_ZOOM = 14.5; // further out a 22 m car is a pixel or two: each train is drawn as a dot too
 const MAX_TRAINS = 1000;      // trains on the map at once; the timetable peaks at about 330
 // The motor cars next to each end car carry a pantograph: cars 1 and 6 of 8, counted from the front.
@@ -242,6 +243,16 @@ const wheel = (x, y) => {
   return g;
 };
 
+// The wheels, turned by trainLayer as the car runs: where each is in the car frame, and one wheel at
+// the origin with a lighter cross on both faces, so the turning shows close up.
+export const WHEELS_AT = [-BOGIE_M, BOGIE_M].flatMap(x => [x - 1.1, x + 1.1]).flatMap(x => [[x, GAUGE_HALF], [x, -GAUGE_HALF]]);
+const WHEEL_R = 0.43;
+export const WHEEL = merge([wheel(0, 0)].map(g => g.translate(0, 0, -WHEEL_R)));
+export const WHEEL_MARK = merge([box(0.72, 0.15, 0.08, 0, 0, 0), box(0.08, 0.15, 0.72, 0, 0, 0)]);
+
+// A person waiting on a platform, standing at the origin: body and head.
+export const PERSON = merge([box(0.42, 0.28, 1.15, 0, 0, 0.575), box(0.22, 0.22, 0.25, 0, 0, 1.3)]);
+
 // The logo r metres across as triangles, each corner placed by at(across, up) in metres from its centre.
 const logo = (r, at) => LOGO_TRIS.map(tri => tri.map(i => at(LOGO_POINTS[i][0] * r, LOGO_POINTS[i][1] * r)));
 
@@ -353,7 +364,6 @@ export function carGeometries() {
       dark: merge([
         box(9.5, 2.3, 0.6, 0, 0, 0.72),                                            // underframe equipment
         ...[-BOGIE_M, BOGIE_M].map(x => box(2.9, 2.0, 0.35, x, 0, 0.6)),           // bogie frames
-        ...[-BOGIE_M, BOGIE_M].flatMap(x => [x - 1.1, x + 1.1]).flatMap(x => [wheel(x, GAUGE_HALF), wheel(x, -GAUGE_HALF)]),
         box(1.0, 2.3, 2.4, -HALF - 0.45, 0, 2.2),                                  // gangway to the car behind
         ...(cab ? [box(0.5, 0.3, 0.25, BODY_HALF - 0.2, 0, 0.85)] : []),           // coupler
       ]),
@@ -555,6 +565,8 @@ export function trainLayer(map, origin) {
   // layer is drawn a step nearer the camera than the one it lies on instead.
   const onTop = (material, layer) => Object.assign(material, { polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -4 * layer });
   const lamp = layer => onTop(new THREE.MeshBasicMaterial({ color: 0xffffff }), layer);  // lit or not by instance colour
+  const wheels = new THREE.InstancedMesh(WHEEL, mat(0x303338, { roughness: 0.85 }), MAX_CARS * WHEELS_AT.length);
+  const marks = new THREE.InstancedMesh(WHEEL_MARK, mat(0x9ba1a8, { roughness: 0.6 }), MAX_CARS * WHEELS_AT.length);
   const MATERIALS = {
     body: mat(0xd3d8de, { metalness: 0.35, roughness: 0.35 }), doors: onTop(mat(0xc3c9d0, { metalness: 0.3, roughness: 0.4 }), 1),
     glass: onTop(mat(0x18202b, { metalness: 0.3, roughness: 0.15 }), 2), band: onTop(mat(0xffffff), 3), pinstripe: onTop(mat(0xffffff), 3),
@@ -571,6 +583,8 @@ export function trainLayer(map, origin) {
   };
   for (const kind of ['middle', 'cab']) for (const [part, geometry] of Object.entries(g[kind])) add(`${kind}.${part}`, geometry, MATERIALS[part]);
   g.leaves.forEach((leaf, k) => { add(`leaf${k}.doors`, leaf.doors, MATERIALS.doors); add(`leaf${k}.glass`, leaf.glass, MATERIALS.glass); });
+  meshes.wheels = wheels; meshes.marks = marks;
+  for (const w of [wheels, marks]) { w.frustumCulled = false; w.count = 0; }
   add('low', g.low, new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.25, roughness: 0.45 }));
   add('pantographs', pantographGeometry(), new THREE.MeshStandardMaterial({ color: 0x2b2d30, metalness: 0.4, roughness: 0.5 }));
   // Per-car colours: lamps lit or not, and the band and stripe in the line's colour.
@@ -589,7 +603,8 @@ export function trainLayer(map, origin) {
   // Everything but the cars, which are placed relative to `eye` themselves (see render).
   const scene = new THREE.Scene(), camera = new THREE.Camera(), world = new THREE.Group(), eye = new THREE.Vector2();
   scene.add(world);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a8a, 2.2));
+  const sky = new THREE.HemisphereLight(0xffffff, 0x8a8a8a, 2.2);
+  scene.add(sky);
   const sun = new THREE.DirectionalLight(0xffffff, 2.0);
   sun.position.set(-0.6, -1, 1.6);
   scene.add(sun, ...Object.values(meshes));
@@ -628,6 +643,31 @@ export function trainLayer(map, origin) {
   };
   const m = new THREE.Matrix4();
   const statics = {}, stations = [], marked = { key: null, mesh: null };
+  // Passengers: up to MAX_PEOPLE on screen, each at one of a platform's fixed spots, in a clothes colour.
+  const MAX_PEOPLE = 6000, CLOTHES = [0x2f4b7c, 0xc0282c, 0xf2f2f2, 0x6b4f3a, 0x3d7a4a, 0xe7a33e, 0x8a5a9e, 0x22262b].map(c => new THREE.Color(c));
+  const people = new THREE.InstancedMesh(PERSON, new THREE.MeshStandardMaterial({ roughness: 0.8 }), MAX_PEOPLE);
+  people.setColorAt(0, CLOTHES[0]);
+  people.count = 0; people.frustumCulled = false;
+  world.add(people);
+  const spotCache = new Map();
+  const spotsFor = (shape, side) => {
+    const key = `${shape.code} ${shape.color} ${side}`;
+    if (spotCache.has(key)) return spotCache.get(key);
+    let seed = [...key].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const sec = shape.sections.map(toLocal), { m, g, h } = shape, out = [];
+    // Across the platform, metres left of the forward track: the island's half or the side platform.
+    const half = Math.min(g - 1.7, 6), [u0, u1] = shape.island ? [m + side * 0.4, m + side * (half - 0.7)]
+      : [m + side * (g + 3.4 - 1.75 + 0.8), m + side * (g + 3.4 + 1.75 - 0.5)];
+    for (let i = 0; i < 60; i++) {
+      const f = 0.12 + 0.76 * rnd(), x = f * (sec.length - 1), j = Math.min(Math.floor(x), sec.length - 2), r = x - j;
+      const [a, b] = [sec[j], sec[j + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l;
+      const u = u0 + (u1 - u0) * rnd(), px = a[0] + (b[0] - a[0]) * r + nx * u, py = a[1] + (b[1] - a[1]) * r + ny * u;
+      out.push({ m: new THREE.Matrix4().makeRotationZ(rnd() * 6.28).setPosition(px, py, h + 1.1), c: CLOTHES[Math.floor(rnd() * CLOTHES.length)] });
+    }
+    spotCache.set(key, out);
+    return out;
+  };
   let renderer, lastView = null;
   const addStatic = (name, geometry, material, pieces) => {
     const mesh = new THREE.InstancedMesh(geometry, material, Math.max(pieces.length, 1));
@@ -643,7 +683,7 @@ export function trainLayer(map, origin) {
     if (mesh.count < mesh.instanceMatrix.count) mesh.setMatrixAt(mesh.count++, matrix);
   };
   // Fill the car meshes for this frame: all as boxes when vp is null, else only those in its view.
-  const slid = new THREE.Matrix4(), slide = new THREE.Matrix4();
+  const slid = new THREE.Matrix4(), slide = new THREE.Matrix4(), spun = new THREE.Matrix4(), wheelAt = new THREE.Matrix4(), turn = new THREE.Matrix4();
   const drawCars = (vp, width, height) => {
     for (const mesh of Object.values(meshes)) mesh.count = 0;
     const tint = (mesh, colour) => { mesh.setColorAt(mesh.count, colour); put(mesh, c.r); };
@@ -670,6 +710,10 @@ export function trainLayer(map, origin) {
         if (c.lead) put(meshes['cab.ladies'], c.r);
       }
       if (c.panto) put(meshes.pantographs, c.r);
+      for (const [x, y] of WHEELS_AT) {  // each wheel turned by the distance run
+        spun.multiplyMatrices(c.r, wheelAt.makeTranslation(x, y, WHEEL_R).multiply(turn.makeRotationY(c.spin)));
+        put(wheels, spun); put(marks, spun);
+      }
     }
     // Upload only the instances in use: the whole buffers (room for MAX_CARS in each of 30 meshes)
     // are 8 MB, too much to send to the GPU every frame at a 120 Hz refresh.
@@ -742,6 +786,7 @@ export function trainLayer(map, origin) {
       camera.projectionMatrix = lastView.clone().multiply(new THREE.Matrix4().makeTranslation(eye.x, eye.y, 0));
       drawTrack(zoom);
       drawCars(zoom >= LOD_ZOOM ? lastView : null, gl.drawingBufferWidth, gl.drawingBufferHeight);
+      people.visible = zoom >= PEOPLE_ZOOM;
       drawDots(zoom);
       renderer.resetState();
       renderer.render(scene, camera);
@@ -893,6 +938,32 @@ export function trainLayer(map, origin) {
       }
       map.triggerRepaint();
     },
+    // How dark it is (0 day, 1 night): the light falls, car windows and station glass light up.
+    setNight(n) {
+      sky.intensity = 2.2 - 1.5 * n; sun.intensity = 2.0 - 1.7 * n;
+      for (const m of [MATERIALS.glass, ...(statics['station.window'] ? [statics['station.window'].material] : []),
+                       ...(statics['station.pane'] ? [statics['station.pane'].material] : [])]) {
+        m.emissive.set(0xffe2a0); m.emissiveIntensity = 0.85 * n;
+      }
+      if (statics['station.platform']) { statics['station.platform'].material.emissive.set(0xfff1d6); statics['station.platform'].material.emissiveIntensity = 0.35 * n; }
+      map.triggerRepaint();
+    },
+    // People waiting: [{shape, side, n}], n on the forward (side -1 of m) or other platform of a
+    // scenesjs stationShape. Drawn from close in only.
+    setPassengers(list) {
+      let k = 0;
+      for (const { shape, side, n } of list) {
+        const spots = spotsFor(shape, side);
+        for (let i = 0; i < Math.min(n, spots.length) && k < MAX_PEOPLE; i++, k++) {
+          people.setMatrixAt(k, spots[i].m);
+          people.setColorAt(k, spots[i].c);
+        }
+      }
+      people.count = k;
+      people.instanceMatrix.needsUpdate = true;
+      if (people.instanceColor) people.instanceColor.needsUpdate = true;
+      map.triggerRepaint();
+    },
     // The `train` of the car drawn nearest the screen point (x, y) in CSS pixels, within `radius`,
     // or null. As pick, from the view the map last drew.
     pickTrain(x, y, radius = 16) {
@@ -910,18 +981,19 @@ export function trainLayer(map, origin) {
     // poses from scene.js carPoses: one per car, in any order. Drawn at the next render, which
     // picks each car's detail for the camera then.
     setCars(poses) {
+      const roll = new THREE.Matrix4();
       placed = poses.map((p, i) => {
         const c = (pool[i] ||= { m: new THREE.Matrix4(), r: new THREE.Matrix4(), a: new THREE.Vector3(), b: new THREE.Vector3() });
         const flip = p.last && !p.lead;  // the last car is turned round so its cab faces backwards
         const [ra, fa, zr, zf] = flip ? [p.front, p.rear, p.zFront, p.zRear] : [p.rear, p.front, p.zRear, p.zFront];
         const la = toLocal(ra), lb = toLocal(fa);
-        place(c.m, la, lb, zr + RAIL_TOP, zf + RAIL_TOP);
+        place(c.m, la, lb, zr + RAIL_TOP, zf + RAIL_TOP).multiply(roll.makeRotationX((flip ? -1 : 1) * (p.roll || 0)));
         c.a.set(la[0], la[1], zr + RAIL_TOP);
         c.b.set(lb[0], lb[1], zf + RAIL_TOP);
         // Doors open on the platform side, p.side of the way the train runs (1 left), the car's own
         // other side when it is turned round.
         Object.assign(c, { train: p.train ?? null, lead: p.lead, last: p.last, panto: !p.thirdRail && hasPantograph(p.car, p.cars), livery: livery(p.color || '#3b76c0'),
-                           open: p.open || 0, doorSide: (flip ? -1 : 1) * (p.side || 1) });
+                           open: p.open || 0, doorSide: (flip ? -1 : 1) * (p.side || 1), spin: (flip ? -1 : 1) * (p.s || 0) / WHEEL_R });
         return c;
       });
       map.triggerRepaint();
