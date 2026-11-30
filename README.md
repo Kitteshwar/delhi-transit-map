@@ -13,9 +13,18 @@ published timetable exists, so train positions are modelled.
   Metro Gurugram included. Noida's Aqua Line is run by NMRC and not included.
 - **Trains on DMRC's timetable**: every departure comes from DMRC's journey planner, the same
   next-train times its app shows. Each train accelerates and brakes at 1 m/s², waits 25 s at each
-  station and keeps to DMRC's station-to-station times. Pink Line trains go round the ring
-  continuously. A time slider, 1x to 300x speed, weekday, Saturday and Sunday timetables, and a
-  Now button.
+  station and keeps to DMRC's station-to-station times. Trains that DMRC starts or turns back part
+  way along (Yellow Line trains from Vishwavidyalaya, Red Line ones from Dilshad Garden) do the
+  same on the map, and the station card says where such a train ends. Pink Line trains go round
+  the ring continuously. A time slider, 1x to 300x speed, weekday, Saturday and Sunday timetables,
+  and a Now button.
+- **A first look**: the map opens on the whole network and flies into Rajiv Chowk, with one line
+  saying what it shows. Trains running now is the panel's big number. Play the day runs 05:00 to
+  01:00 in a minute over the whole network.
+- **Share a view**: the address carries the time, day, camera and the open station or followed
+  train, so a copied link (Copy a link to this view) opens the same view.
+- **Line status**: a line DMRC does not report as running normally says so in the legend, with
+  the date the data was fetched (the browser cannot ask DMRC itself: its API refuses other sites).
 - **The line in 3D**: viaducts 12 m up with piers, tunnels 16 m down seen through the map, lines that
   cross at the same level 10 m over or under each other (in the order OSM's layer tags give), ramps
   between them, broad-gauge rails on sleepers, overhead wires and masts, and a third rail for Rapid
@@ -77,7 +86,7 @@ flowchart LR
 | OpenStreetMap, through Overpass | Station entrances (railway=subway_entrance) and their gate numbers | `data/entrances.json` | 2026-11-26 |
 | OpenFreeMap (OpenMapTiles schema, OSM data) | Building outlines and heights, loaded live | not stored | live |
 | DMRC press releases, Wikipedia | Coaches per train, third-rail power on Rapid Metro | `config/consists.json` (sources inside) | 2026-11 |
-| DMRC's journey planner (undocumented) | Every departure from each line's first and middle stations, for 28 Nov 2026 | `data/schedule.json` | 2026-11-27 |
+| DMRC's journey planner (undocumented) | Every departure, and where each train starts and ends, for 28 Nov 2026 | `data/schedule.json` | 2026-11-30 |
 | DMRC press releases, then estimates | The fallback timetable, for a direction the planner gives no trains for | `config/headways.json` (sources inside) | 2026-11 |
 
 Viaduct height, tunnel depth, platform and car sizes are typical values, not surveyed.
@@ -86,19 +95,19 @@ Viaduct height, tunnel depth, platform and car sizes are typical values, not sur
 
 | Line | Code | Stations | Length (km) | Viaduct | Tunnel | At grade | Coaches | Power | End to end (min) | Headway 08-10 (s) | Most trains at once |
 |---|---|--:|--:|--:|--:|--:|--:|---|--:|--:|--:|
-| Red Line | LN1 | 29 | 33.6 | 28.8 | 0.2 | 4.5 | 8 | 25 kV overhead | 58 | 210 | 35 |
-| Yellow Line | LN2 | 37 | 47.8 | 24.4 | 23.2 | 0.2 | 8 | 25 kV overhead | 83 | 174 | 59 |
-| Blue Line | LN3 | 50 | 55.6 | 50.4 | 3.4 | 1.9 | 8 | 25 kV overhead | 107 | 171 | 77 |
-| Blue Line | LN4 | 8 | 8.4 | 7.8 | 0.0 | 0.6 | 8 | 25 kV overhead | 17 | 342 | 7 |
-| Green Line | LN5 | 22 | 24.8 | 24.8 | 0.0 | 0.0 | 4 | 25 kV overhead | 45 | 250 | 24 |
-| Violet Line | LN6 | 34 | 44.9 | 30.8 | 14.1 | 0.0 | 6 | 25 kV overhead | 78 | 204 | 46 |
-| Pink Line | LN7 | 43 | 67.7 | 48.2 | 18.1 | 1.4 | 6 | 25 kV overhead | 117\* | 195 | 52 |
+| Red Line | LN1 | 29 | 33.6 | 28.8 | 0.2 | 4.5 | 8 | 25 kV overhead | 58 | 147 | 30 |
+| Yellow Line | LN2 | 37 | 47.8 | 24.4 | 23.2 | 0.2 | 8 | 25 kV overhead | 83 | 135 | 56 |
+| Blue Line | LN3 | 50 | 55.6 | 50.4 | 3.4 | 1.9 | 8 | 25 kV overhead | 107 | 171 | 70 |
+| Blue Line | LN4 | 8 | 8.4 | 7.8 | 0.0 | 0.6 | 8 | 25 kV overhead | 17 | 342 | 8 |
+| Green Line | LN5 | 22 | 24.8 | 24.8 | 0.0 | 0.0 | 4 | 25 kV overhead | 45 | 227 | 21 |
+| Violet Line | LN6 | 34 | 44.9 | 30.8 | 14.1 | 0.0 | 6 | 25 kV overhead | 78 | 204 | 40 |
+| Pink Line | LN7 | 43 | 67.7 | 48.2 | 18.1 | 1.4 | 6 | 25 kV overhead | 117\* | 209 | 52 |
 | Pink (Ext.) | LN7EXTN | 4 | 4.2 | 4.2 | 0.0 | 0.0 | 6 | 25 kV overhead | 6 | 350 | 4 |
-| Magenta Line | LN8 | 26 | 38.2 | 13.9 | 24.0 | 0.4 | 6 | 25 kV overhead | 74\* | 320 | 29 |
+| Magenta Line | LN8 | 26 | 38.2 | 13.9 | 24.0 | 0.4 | 6 | 25 kV overhead | 74\* | 243 | 28 |
 | Magenta (Ext.) | LN8EXTN | 7 | 9.4 | 9.4 | 0.0 | 0.0 | 6 | 25 kV overhead | 11\* | 320 | 5 |
 | Grey Line | LN9 | 4 | 4.9 | 2.6 | 2.1 | 0.2 | 6 | 25 kV overhead | 11 | 450 | 4 |
 | Airport Express | LN10 | 7 | 23.7 | 7.6 | 16.1 | 0.0 | 6 | 25 kV overhead | 21 | 600 | 6 |
-| Rapid Metro | LN11 | 11 | 12.1 | 12.1 | 0.0 | 0.0 | 3 | 750 V third rail | 21 | 360 | 6 |
+| Rapid Metro | LN11 | 11 | 12.1 | 12.1 | 0.0 | 0.0 | 3 | 750 V third rail | 21 | 360 | 7 |
 
 - **Stations** are counted by DMRC code. Interchanges count once per line. The map has
   254 different stations.
@@ -108,10 +117,11 @@ Viaduct height, tunnel depth, platform and car sizes are typical values, not sur
   adds 2 stations and 1.4 km.
 - **End to end** adds up DMRC's station-to-station times, one dwell each. \* One hop's DMRC time
   is implausible (2 s or 720 s), so it is replaced by its length at the line's median speed.
-- **Headway 08-10** is the median gap between trains leaving the first station between 08:00 and
-  10:00, and **most trains at once** the most on the line at one time in the day, both from DMRC's
-  timetable. They add up to 354 trains, close to DMRC's fleet of about 350 (DMRC, Nov 2024). The
-  Pink Line counts each lap as one trip.
+- **Headway 08-10** is the median gap between trains past the line's middle station between 08:00
+  and 10:00 in the forward direction, and **most trains at once** the most on the line at one time
+  in the day, both from DMRC's timetable with short trips as short. They add up to 331 trains,
+  under DMRC's fleet of about 350 (DMRC, Nov 2024), which leaves spares. The Pink Line counts each
+  lap as one trip.
 
 ## Run it locally
 
@@ -300,11 +310,19 @@ of day (`station_route/A/B/least-distance/YYYY-MM-DDTHH:MM:SS.000`), DMRC's jour
 answers with the next train's departure from A (`new_start_time`). For each line, pattern and
 direction it asks for a trip from the first station to the next at 04:00, then one second after
 each departure it gets, until the planner gives none: about 9,000 questions in all, cached in
-`.cache/dmrc`, two at a time. Some trains start part way along (Yellow Line trains from
-Jahangirpuri), so the same is done at each direction's middle station, and a train there that no
-terminal departure accounts for is added, run back to the terminal by the hop times. The planner
-gave the same times on a Friday and a Sunday, so one day's are used for all three day types. A
-direction the planner gives no trains for keeps its estimate; `sources` in the output says which.
+`.cache/dmrc`, two at a time.
+
+Some trains start or end part way along. So the same is done at each direction's middle station
+and its last but one, and each train is followed from one to the next by the hop times. A train
+that does not turn up where expected is asked about: a trip from A to B at its own departure from
+A comes back with it only if it goes on to B, and a trip from an earlier station C to B arrives
+with it only if it calls at C, so halving the stretch finds its last and first stop. Where any
+train of a direction runs short, `<direction>_stops` lists `[first, last]` stop index per train.
+About 11,000 more questions. Loops and rings (Rapid Metro, the Pink Line) are run end to end.
+
+The planner gave the same times on a Tuesday, Friday, Saturday and Sunday (five lines, at 05:00,
+08:00, 13:00 and 22:00), so one day's are used for all three day types. A direction the planner
+gives no trains for keeps its estimate; `sources` in the output says which.
 
 ```
 python3 fetch_dmrc_timetable.py --date 2026-11-28

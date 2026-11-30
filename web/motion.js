@@ -76,11 +76,18 @@ export function doorsAt(p, tau, from = -DWELL, until = p.total + DWELL) {
 }
 
 // The next n trains to leave stop i (not the last) at or after time t: {k, at} with k the departure's
-// index and `at` when it leaves, from departures (seconds) and late(k), seconds a live correction
-// runs departure k late.
-export function nextDepartures(p, departures, i, t, n = 3, late = () => 0) {
+// index and `at` when it leaves, from departures (seconds), late(k), seconds a live correction runs
+// departure k late, and calls(k), whether train k leaves stop i at all.
+export function nextDepartures(p, departures, i, t, n = 3, late = () => 0, calls = () => true) {
   return departures.map((d, k) => ({ k, at: d + late(k) + p.legs[i].start }))
-    .filter(x => x.at >= t).sort((a, b) => a.at - b.at).slice(0, n);
+    .filter(x => x.at >= t && calls(x.k)).sort((a, b) => a.at - b.at).slice(0, n);
+}
+
+// For a train that leaves stop s first and reaches stop e last (stop indexes of plan p), the from and
+// until that trainFront and doorsAt take: shown a dwell before it leaves s, gone a dwell after it
+// reaches e, as at the ends of the line.
+export function tripSpan(p, s, e) {
+  return [s ? p.legs[s].start - DWELL : -DWELL, e < p.legs.length ? p.legs[e].start : p.total + DWELL];
 }
 
 // On a ring, the train back at its first station after a lap takes the next departure from there,
@@ -102,10 +109,6 @@ export function ringTurns(p, departures) {
   return { stay, held };
 }
 
-// Trains between leaving the first station and reaching the last, as headways.py counts them.
-export function running(p, departures, t) {
-  return departures.filter(d => t >= d && t < d + p.total).length;
-}
 
 function point(coords, s, d) {
   let lo = 0, hi = s.length - 1;

@@ -18,19 +18,22 @@ The task list for the next rounds. `[x]` is done, `[ ]` is open. Batch 1 is done
 - [x] **DMRC's own timetable.** From DMRC's journey planner, which gives the next train's
   departure for a trip at a time of day, as DMRC's app does: `fetch_dmrc_timetable.py`. Every
   direction of every line; the map's next trains at Kashmere Gate come within 30 s of DMRC's.
-- [ ] Check whether the planner ever gives different times for Saturday and Sunday (it gave the
-  same for a Friday and a Sunday), and fetch each day type if it does.
-- [ ] Short trips (trains turning back part way) are run end to end; the planner could tell where
-  each starts and ends.
-- [ ] Use DMRC's line status ("Normal Service") to mark a disrupted line on the legend.
+- [x] Check whether the planner ever gives different times for Saturday and Sunday (it gave the
+  same for a Friday and a Sunday), and fetch each day type if it does. It gives the same on a
+  Tuesday, Friday, Saturday and Sunday; one day is used for all three.
+- [x] Short trips (trains turning back part way) are run end to end; the planner could tell where
+  each starts and ends. Each train now runs from its first stop to its last.
+- [x] Use DMRC's line status ("Normal Service") to mark a disrupted line on the legend. As of the
+  data fetch: DMRC's API answers only its own site, so the browser cannot ask it live. Fresh
+  statuses need the data refreshed (the monthly Action below, or more often).
 
 ## Story and first impression
 
-- [ ] Opening moment: fly in from the whole network to one station as the clock starts, with one
+- [x] Opening moment: fly in from the whole network to one station as the clock starts, with one
   sentence over the map.
-- [ ] Trains running now as the panel's big number, beside the clock.
-- [ ] "Play the day": 05:00 to 01:00 in about a minute, the camera panning along a line.
-- [ ] Share a view: time, day, camera and the followed train or station in the URL.
+- [x] Trains running now as the panel's big number, beside the clock.
+- [x] "Play the day": 05:00 to 01:00 in about a minute, the camera panning along a line.
+- [x] Share a view: time, day, camera and the followed train or station in the URL.
 
 ## Trains and animation
 

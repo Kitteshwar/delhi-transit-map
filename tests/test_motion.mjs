@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { profile, along, plan, trainFront, doorsAt, DOOR_S, nextDepartures, ringTurns, running, secs, trainLength, DWELL, CAR_M, GAP_M } from '../web/motion.js';
+import { profile, along, plan, trainFront, doorsAt, DOOR_S, nextDepartures, tripSpan, ringTurns, secs, trainLength, DWELL, CAR_M, GAP_M } from '../web/motion.js';
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} != ${b}`);
 
@@ -54,6 +54,20 @@ test('the next trains to leave a stop, a live correction included', () => {
   assert.deepEqual(nextDepartures(p, deps, 0, 1300, 2), [{ k: 1, at: 1300 }, { k: 2, at: 1600 }]);
   assert.deepEqual(nextDepartures(p, deps, 1, 1350, 1, k => (k === 1 ? 400 : 0)), [{ k: 2, at: 1700 }]);  // k 1 now at 1800
   assert.deepEqual(nextDepartures(p, deps, 1, 2100), []);
+  assert.deepEqual(nextDepartures(p, deps, 1, 1350, 2, () => 0, k => k !== 2), [{ k: 1, at: 1400 }, { k: 3, at: 2000 }]);  // 2 does not call
+});
+
+test('a short trip is shown from a dwell before its first stop to a dwell after its last', () => {
+  const stops = [0, 1, 2, 3].map(i => ({ code: 'ABCD'[i], s: 1000 * i, platform: null }));
+  const p = plan(stops, [0, 1, 2].map(i => ({ from: 'ABCD'[i], to: 'ABCD'[i + 1], seconds: 100 })), 4000);
+  assert.deepEqual(tripSpan(p, 0, 3), [-DWELL, p.total + DWELL]);  // end to end, as trainFront's defaults
+  const [from, until] = tripSpan(p, 1, 2);
+  assert.deepEqual([from, until], [100 - DWELL, 200]);
+  assert.equal(trainFront(p, from - 1, from, until), null);
+  assert.equal(trainFront(p, from, from, until), p.front[1]);  // waiting at its first stop
+  assert.equal(trainFront(p, until, from, until), p.front[2]);  // at its last, doors still open
+  assert.equal(doorsAt(p, until - 10, from, until).stop, 2);
+  assert.equal(trainFront(p, until + 1, from, until), null);
 });
 
 test('on a ring the train back at the start takes the next departure, if it leaves before the one behind', () => {
@@ -85,7 +99,7 @@ test('the coach count sets the train length and where it stops at an unmapped pl
 // The page and headways.py must agree on how many trains run at once.
 test('real Blue Line data: most trains at once on the timetable, and every hop is on time', () => {
   const schedule = JSON.parse(readFileSync(new URL('../data/schedule.json', import.meta.url)));
-  const expected = { LN3: 77, LN4: 7 };  // most at once on DMRC's timetable (fetch_dmrc_timetable.py), weekday
+  const expected = { LN3: 70, LN4: 8 };  // most at once on DMRC's timetable (fetch_dmrc_timetable.py), short trips as short, weekday
   for (const code of ['LN3', 'LN4']) {
     const fc = JSON.parse(readFileSync(new URL(`../data/track/${code}.geojson`, import.meta.url)));
     const dirs = fc.features.filter(f => f.properties.kind === 'track').map(t => {
@@ -94,10 +108,11 @@ test('real Blue Line data: most trains at once on the timetable, and every hop i
         .map(f => f.properties).sort((a, b) => a.seq - b.seq);
       const p = plan(stops, t.properties.hops, t.properties.length_m);
       p.legs.forEach((leg, i) => assert.ok(leg.run.ta + leg.run.tc + leg.run.tb <= t.properties.hops[i].seconds - DWELL + 1e-6));
-      return { p, deps: schedule.lines[code].weekday[dir].map(secs) };
+      const ext = schedule.lines[code].weekday[`${dir}_stops`];  // [first, last] stop per train, where some run short
+      return { p, deps: schedule.lines[code].weekday[dir].map(secs), span: k => (ext ? tripSpan(p, ...ext[k]) : []) };
     });
     let most = 0;
-    for (let t = 5 * 3600; t <= 25 * 3600; t += 1) most = Math.max(most, dirs.reduce((n, d) => n + running(d.p, d.deps, t), 0));
+    for (let t = 4 * 3600; t <= 25 * 3600; t += 30) most = Math.max(most, dirs.reduce((n, d) => n + d.deps.filter((dep, k) => trainFront(d.p, t - dep, ...d.span(k)) !== null).length, 0));
     assert.equal(most, expected[code], code);
   }
 });

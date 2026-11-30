@@ -51,7 +51,14 @@
   h1 { margin: 14px 0 0; font-size: 17px; font-weight: 600; line-height: 1.2; }
   h1 span { font-weight: 400; color: var(--soft); margin-left: 4px; }
   .time { display: flex; align-items: baseline; gap: 6px; margin: 8px 0 0; }
-  #clock { font-size: 30px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+  #clock, #total { font-size: 30px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+  .running { margin-left: auto; text-align: right; }
+  .running .soft { display: block; margin-top: 2px; font-size: 12px; }
+  #intro { position: absolute; left: 50%; bottom: 16%; z-index: 1; transform: translateX(-50%); width: min(640px, calc(100% - 32px));
+           margin: 0; text-align: center; font-size: clamp(20px, 3.2vw, 30px); font-weight: 600; line-height: 1.25; color: var(--ink);
+           text-shadow: 0 0 2px #fff, 0 0 12px #fff, 0 0 24px #fff; pointer-events: none; transition: opacity .8s ease; }
+  #intro.gone { opacity: 0; }
+  #intro small { display: block; margin-top: 6px; font-size: 15px; font-weight: 400; color: var(--soft); }
   .soft { color: var(--soft); }
   .note { color: var(--red); font-size: 12px; margin: 4px 0 6px; }
   #slider { width: 100%; margin: 4px 0; accent-color: var(--ink); }
@@ -78,6 +85,8 @@
                 border-radius: 50%; border: 2px solid var(--c); background: var(--paper); }
   .lines .n { min-width: 2ch; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
   .lines li.idle { color: var(--soft); }
+  .lines .status { grid-column: 2 / -1; margin-top: -3px; color: var(--red); font-size: 11.5px; }
+  .lines li.disrupted .name { color: var(--red); }
   .lines li.idle .run { opacity: .45; }
   details > summary { margin: 12px 0 4px; color: var(--soft); cursor: pointer; }
   .small { margin: 4px 0; color: var(--soft); font-size: 11.5px; line-height: 1.45; }
@@ -96,7 +105,7 @@
             box-sizing: border-box; display: flex; gap: 12px; align-items: center; padding: 8px 12px; border-left: 4px solid var(--c, var(--ink));
             background: var(--paper); border-radius: 8px; box-shadow: 0 1px 2px #1c2b391f, 0 10px 28px #1c2b3924; }
   #card[hidden], #follow[hidden] { display: none; }  /* their own display would override hidden */
-  @media (prefers-reduced-motion: reduce) { #panel, #full, .icon svg, .run { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { #intro, #panel, #full, .icon svg, .run { transition: none; } }
   /* Phones: the panel spans the top of the screen, starts minimised and scrolls inside when open. */
   @media (max-width: 600px) {
     #panel, #panel.min { top: 8px; left: 8px; right: 8px; width: auto; padding: 8px; }
@@ -112,6 +121,7 @@
 </head>
 <body>
 <div id="map"></div>
+<p id="intro" role="status" hidden>Every Delhi Metro train, where DMRC’s timetable has it now.<small id="introCount"></small></p>
 <section id="card" aria-labelledby="cardName" hidden></section>
 <div id="follow" hidden><span id="followText" role="status"></span>
   <button id="unfollow" class="link" type="button">Stop following</button></div>
@@ -128,7 +138,8 @@
   </div>
   <div id="full"><div class="inner">
   <h1>Delhi Metro<span lang="hi">दिल्ली मेट्रो</span></h1>
-  <div class="time"><span id="clock">--:--</span><span class="soft">IST</span><span id="fps" class="soft"></span></div>
+  <div class="time"><span id="clock">--:--</span><span class="soft">IST</span><span id="fps" class="soft"></span>
+    <span class="running"><span id="total">&ndash;</span><span class="soft">trains running</span></span></div>
   <div id="source" class="note">Timetable estimated, not DMRC's. Train positions are modelled.</div>
   <input id="slider" type="range" min="18000" max="90000" step="60" aria-label="Time of day">
   <div class="row">
@@ -145,7 +156,9 @@
     </div>
   </div>
   <div class="row"><button id="now" class="link" type="button">Jump to now</button>
-    <button id="whole" class="link" type="button">Show the whole network</button></div>
+    <button id="whole" class="link" type="button">Show the whole network</button>
+    <button id="dayRun" class="link" type="button">Play the day</button>
+    <button id="share" class="link" type="button">Copy a link to this view</button></div>
   <h2 id="lines-title">Trains running</h2>
   <ul id="counts" class="lines" aria-labelledby="lines-title"><li>Loading the timetable&hellip;</li></ul>
   <details id="live">
@@ -172,7 +185,7 @@
   </div></div>
 </div>
 <script type="module">
-import { plan, trainFront, doorsAt, nextDepartures, ringTurns, running, secs, slice, trainLength, DWELL } from './motion.js';
+import { plan, trainFront, doorsAt, nextDepartures, tripSpan, ringTurns, secs, slice, trainLength, DWELL } from './motion.js';
 import { heights, crossings, viaduct, pierClear, interchangeLink, entranceLink, stationShape, carPoses, trackSections, smooth, ringSeam } from './scene.js';
 import { findStations } from './search.js';
 import { project, timeAt, matchTrain, onTrack, nearestStation, toFront } from './live.js';
@@ -250,6 +263,7 @@ async function load() {
       const H = heights(t.properties.structure, t.properties.length_m, bumps.get(t));
       const stops = stopsOf(pattern, dir).map(f => f.properties), p = plan(stops, t.properties.hops, t.properties.length_m, cars);
       const deps = Object.fromEntries(DAYS.map(day => [day, times[day][dir].map(secs)]));
+      const trips = Object.fromEntries(DAYS.map(day => [day, times[day][`${dir}_stops`] || null]));  // [first, last] stop per train
       // A ring (first station again at the end) runs continuously: see ringTurns and carPoses.
       const ring = stops[0].code === stops[stops.length - 1].code;
       // The other direction's stop at each station, and which side the doors open there: the side of
@@ -257,7 +271,7 @@ async function load() {
       const other = new Map(stopsOf(pattern, dir === 'forward' ? 'reverse' : 'forward').map(f => [f.properties.code, f.geometry.coordinates]));
       const doorSide = stops.map(st => stationShape(st, coords, s, H, other.get(st.code) || null).m > 0 ? -1 : 1);
       dirs.push({
-        code, coords, s, H, cars, color, thirdRail, p, deps, stops, doorSide, lineName: info[code].color_name, delays: new Map(),
+        code, coords, s, H, cars, color, thirdRail, p, deps, trips, stops, doorSide, lineName: info[code].color_name, delays: new Map(),
         turns: ring ? Object.fromEntries(DAYS.map(day => [day, ringTurns(p, deps[day])])) : null,
         wrap: ring ? ringSeam(coords, s, stops[0].s, stops[stops.length - 1].s - stops[0].s) : null,
       });
@@ -303,12 +317,27 @@ async function load() {
       if (shapes.length) links.push(...entranceLink(shapes.reduce((a, b) => (gap(b, at) < gap(a, at) ? b : a)), at));
     }
   }
-  return { timetable: schedule.status, tracks, dirs, scene, spines, stations, links, index: Object.values(index), lines: codes.map(c => info[c]) };
+  return { timetable: schedule.status, asOf: network.generated_at, tracks, dirs, scene, spines, stations, links, index: Object.values(index), lines: codes.map(c => info[c]) };
 }
 
-const state = { ...nowIst(), speed: 10, playing: true };
+const shared = (() => {
+  const q = new URLSearchParams(location.hash.slice(1)), out = {};
+  const t = /^(\d{1,2}):(\d{2})$/.exec(q.get('t') || '');
+  const secsOf = t && (+t[1] < 4 ? 24 + +t[1] : +t[1]) * 3600 + +t[2] * 60;  // 00:30 is the night after, as the clock shows it
+  if (t && secsOf >= 18000 && secsOf <= 90000) out.t = secsOf;
+  if (DAYS.includes(q.get('d'))) out.day = q.get('d');
+  const at = (q.get('at') || '').split(',').map(Number);
+  if (at.length === 5 && at.every(Number.isFinite)) out.camera = { center: [at[0], at[1]], zoom: at[2], pitch: at[3], bearing: at[4] };
+  if (/^[A-Z0-9]{1,8}$/.test(q.get('station') || '')) out.station = q.get('station');
+  if (/^\d+:\d+$/.test(q.get('train') || '')) out.train = q.get('train');
+  return out;
+})();
+const state = { ...nowIst(), ...(shared.t !== undefined && { t: shared.t }), ...(shared.day && { day: shared.day }), speed: 10, playing: true };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The whole network first, unless the link names a view; the opening flight goes in from there.
+const WHOLE = { center: [77.15, 28.6], zoom: 10.2, pitch: 45, bearing: 0 };
 const map = new maplibregl.Map({
-  container: 'map', center: [77.268, 28.6233], zoom: 15.6, pitch: 62, bearing: -35, maxPitch: 80,
+  container: 'map', ...(shared.camera || WHOLE), maxPitch: 80,
   maxZoom: 20,  // closer in, a steeply tilted camera drops below the 12-19 m viaducts and roofs and cuts through them
   antialias: true,  // off by default; without it rails and edges seen at a slant are jagged
   style: {
@@ -333,7 +362,7 @@ const extrude = (color, opacity = 1) => ({
 });
 const part = (...names) => ['in', ['get', 'part'], ['literal', names]];
 
-Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: status_, tracks, dirs, scene, spines, stations, links, index, lines }]) => {
+Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: status_, asOf, tracks, dirs, scene, spines, stations, links, index, lines }]) => {
   map.addSource('track', { type: 'geojson', data: fc(tracks.flatMap(t => t.features.filter(f => f.properties.kind === 'track'))) });
   // MapLibre extrusions cannot go below the street; the three.js layer draws what is under it.
   map.addSource('scene', { type: 'geojson', data: fc(scene.filter(f => f.properties.base >= 0)) });
@@ -364,11 +393,16 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
   $('source').textContent = status_ === 'dmrc' ? 'Timetable from DMRC\u2019s journey planner. Train positions are modelled.'
     : status_ === 'mixed' ? 'Timetable from DMRC\u2019s journey planner, estimated for a few directions. Train positions are modelled.'
     : 'Timetable estimated, not DMRC\u2019s. Train positions are modelled.';
-  const towards = d => (d.wrap ? 'round the ring' : `to ${words(d.stops[d.stops.length - 1].name)}`);
+  // Where train k of d goes: the last stop of its trip, the line's end for most.
+  const trip = (d, k) => (d.trips[state.day] && d.trips[state.day][k]) || [0, d.stops.length - 1];
+  const towards = (d, k) => (d.wrap ? 'round the ring' : `to ${words(d.stops[k === undefined ? d.stops.length - 1 : trip(d, k)[1]].name)}`);
   const dirName = d => `${d.lineName} ${d.wrap ? 'round the ring' : `towards ${d.stops[d.stops.length - 1].name}`}`;
   const lateOf = (d, k) => d.delays.get(`${state.day}:${k}`) || 0;
   // When train k of d is shown: its ring turn-round, else the defaults (see trainFront).
-  const span = (d, k) => { const turns = d.turns && d.turns[state.day]; return turns ? [turns.held[k] ? 0 : -DWELL, turns.stay[k]] : []; };
+  const span = (d, k) => {
+    const turns = d.turns && d.turns[state.day];
+    return turns ? [turns.held[k] ? 0 : -DWELL, turns.stay[k]] : tripSpan(d.p, ...trip(d, k));
+  };
   const el = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
 
   // Station card: the next trains each way by the map's clock, changes of line, gates and hours.
@@ -385,12 +419,14 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     for (const d of dirs) {
       const i = d.stops.slice(0, -1).findIndex(x => x.code === st.code);
       if (i < 0) continue;
-      const next = nextDepartures(d.p, d.deps[state.day], i, state.t, 3, k => lateOf(d, k));
+      const next = nextDepartures(d.p, d.deps[state.day], i, state.t, 3, k => lateOf(d, k), k => { const [a, b] = trip(d, k); return a <= i && i < b; });
       const li = el('li', ''), stripe = el('span', 'stripe');
       stripe.style.setProperty('--c', d.color);
       const mins = x => Math.round((x.at - state.t) / 60);
       li.append(stripe, el('span', '', `${d.lineName} ${towards(d)}`),
-        el('span', 'when', next.length ? next.map(x => (mins(x) < 1 ? 'now' : `${mins(x)} min`)).join(', ') : 'none today'));
+        // A train ending short of the line's end says where it ends.
+        el('span', 'when', next.length ? next.map(x => (mins(x) < 1 ? 'now' : `${mins(x)} min`)
+          + (trip(d, x.k)[1] < d.stops.length - 1 ? ` ${towards(d, x.k)}` : '')).join(', ') : 'none today'));
       list.append(li);
     }
     rows.push(list, el('div', 'small', `By the map\u2019s clock and ${timetable}.`));
@@ -404,15 +440,33 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     if (st.hours && st.hours[0]) rows.push(el('h3', '', 'Open'), el('div', '', `${st.hours[0].slice(0, 5)} to ${st.hours[1].slice(0, 5)}`));
     box.replaceChildren(...rows);
   };
-  const closeCard = () => { card.st = null; $('card').hidden = true; trains.mark({}); };
+  const closeCard = () => { card.st = null; $('card').hidden = true; trains.mark({}); saveView(); };
+  // The view in the URL, so a copied link opens it: the time, the day, the camera, and the open card
+  // or the followed train. Rewritten when it settles, not as the clock runs.
+  const viewHash = () => {
+    const c = map.getCenter(), q = new URLSearchParams({ t: hhmm(state.t), d: state.day,
+      at: [c.lng.toFixed(5), c.lat.toFixed(5), map.getZoom().toFixed(2), Math.round(map.getPitch()), Math.round(map.getBearing())].join(',') });
+    if (follow) q.set('train', `${dirs.indexOf(follow.d)}:${follow.k}`);
+    else if (card.st) q.set('station', card.st.code);
+    return `#${q.toString().replace(/%2C/g, ',').replace(/%3A/g, ':')}`;
+  };
+  function saveView() { history.replaceState(null, '', viewHash()); }
+  map.on('moveend', saveView);
+  $('share').addEventListener('click', async () => {
+    saveView();
+    try { await navigator.clipboard.writeText(location.href); $('share').textContent = 'Link copied'; }
+    catch { $('share').textContent = 'The link is in the address bar'; }
+    setTimeout(() => { $('share').textContent = 'Copy a link to this view'; }, 2500);
+  });
   const byCode = Object.fromEntries(index.map(st => [st.code, st]));
-  const goTo = st => {
+  const goTo = (st, fly = true) => {
     stopFollow();
     Object.assign(card, { st, key: null });
     trains.mark({ selected: st.code });
     renderCard();
     $('card').hidden = false;
-    map.flyTo({ center: st.at, zoom: 17.4, pitch: 65, bearing: st.bearing - 60 });
+    if (fly) map.flyTo({ center: st.at, zoom: 17.4, pitch: 65, bearing: st.bearing - 60 });
+    saveView();
   };
   addEventListener('keydown', e => { if (e.key === 'Escape' && card.st) closeCard(); });
 
@@ -437,8 +491,9 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     map.flyTo({ ...view(d, at.front), zoom: Math.max(map.getZoom(), 17.6), pitch: 68 });
     map.once('moveend', () => { if (follow) follow.ready = true; });
     placedAt = null;
+    saveView();
   };
-  function stopFollow() { follow = null; $('follow').hidden = true; }
+  function stopFollow() { if (!follow) return; follow = null; $('follow').hidden = true; saveView(); }
   $('unfollow').addEventListener('click', stopFollow);
   for (const ev of ['dragstart', 'rotatestart']) map.on(ev, e => { if (e.originalEvent) stopFollow(); });  // the user's own move
   const followText = (d, k, at) => {
@@ -446,7 +501,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     const i = stop ? stop.stop : d.p.front.findIndex(f => f > at.front);
     const where = stop ? `At ${words(d.stops[i].name)}.` : i >= 0 ? `Next stop ${words(d.stops[i].name)}.` : '';
     const live = late ? ` Live: ${Math.abs(late) < 30 ? 'on time' : `${Math.round(Math.abs(late) / 60)} min ${late > 0 ? 'late' : 'early'}`}.` : '';
-    return `Following a ${d.lineName} train ${towards(d)}. ${where}${live}`;
+    return `Following a ${d.lineName} train ${towards(d, k)}. ${where}${live}`;
   };
 
   map.on('click', e => {
@@ -502,7 +557,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     else if (e.key === 'Escape') close();
   });
   searchBox.addEventListener('blur', close);
-  $('whole').addEventListener('click', () => map.flyTo({ center: [77.15, 28.6], zoom: 10.2, pitch: 45, bearing: 0 }));
+  $('whole').addEventListener('click', () => map.flyTo(WHOLE));
 
   // One row per line colour (an extension counts with its line), built once; network.json's names go
   // in as text, not HTML. "Line 10" and "Line 11" are better known as Airport Express and Rapid Metro.
@@ -517,6 +572,11 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     g.n = el('span', 'n');
     g.li = el('li', '');
     g.li.append(runway, el('span', 'name', g.name), g.n);
+    const notes = [...new Set(lines.filter(l => g.codes.includes(l.code) && l.status && l.status !== 'Normal Service').map(l => l.status))];
+    if (notes.length) {
+      g.li.append(el('span', 'status', `${notes.join(', ')} (DMRC, ${new Date(asOf).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })})`));
+      g.li.classList.add('disrupted');
+    }
     return g.li;
   }));
   // Frames the map drew in the last second: it draws once per screen refresh while trains move.
@@ -542,8 +602,8 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
         const stop = doorsAt(d.p, at.tau, ...span(d, k));
         const extra = { color: d.color, thirdRail: d.thirdRail, train: `${di}:${k}`, open: stop ? stop.open : 0, side: stop ? d.doorSide[stop.stop] : 1 };
         for (const c of carPoses(d.coords, d.s, at.front, d.H, d.cars, d.wrap)) cars.push(Object.assign(c, extra));
+        counts[d.code]++;
       });
-      counts[d.code] += running(d.p, deps, state.t);
     });
     trains.setCars(cars);
     if (follow) {
@@ -560,6 +620,10 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     if (Number($('slider').value) !== Math.round(state.t / 60) * 60) $('slider').value = state.t;
     $('dayType').querySelector(`input[value="${state.day}"]`).checked = true;
     const totals = groups.map(g => g.codes.reduce((n, c) => n + counts[c], 0)), most = Math.max(1, ...totals);
+    const total = totals.reduce((a, b) => a + b, 0);
+    show($('total'), String(total));
+    if (!$('intro').hidden) show($('introCount'), `${total} trains running at ${hhmm(state.t)}`);
+    if (dayRun && state.t >= END) endDay();
     groups.forEach((g, i) => {
       const key = `${totals[i]}/${most}`;  // a bar's length depends on the busiest line's count too
       if (g.key === key) return;  // unchanged: no style work
@@ -651,6 +715,39 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     status('Stopped. Corrections stay until you reload.');
   });
 
+  // Play the day: 05:00 to 01:00 in a minute over the whole network, turning slowly; the counts tell
+  // the story of the peaks. Dragging the map stops the turning, not the day.
+  let dayRun = false;
+  const setSpeed = v => { state.speed = v; for (const r of $('speed').querySelectorAll('input')) r.checked = Number(r.value) === v; };
+  function endDay() { dayRun = false; setSpeed(10); $('dayRun').textContent = 'Play the day'; }
+  $('dayRun').addEventListener('click', () => {
+    if (dayRun) return endDay();
+    stopFollow(); closeCard();
+    Object.assign(state, { t: 18000, playing: true });
+    showPlaying();
+    setSpeed((END - 18000) / 60);
+    dayRun = true;
+    $('dayRun').textContent = 'Stop the day';
+    map.flyTo({ ...WHOLE, zoom: 10.6, pitch: 50, duration: calm ? 0 : 2500 });
+    if (!calm) map.once('moveend', () => { if (dayRun) map.easeTo({ bearing: map.getBearing() + 90, duration: 58000, easing: x => x }); });
+  });
+
+  // A shared link opens its card or follows its train; else the opening: from the whole network into
+  // Rajiv Chowk, the busiest interchange, with one sentence over the map until the flight lands or
+  // the visitor takes over.
+  if (shared.station && byCode[shared.station]) goTo(byCode[shared.station], !shared.camera);
+  else if (shared.train && (([di, k]) => dirs[di] && k < dirs[di].deps[state.day].length && trainAt(dirs[di], k))(shared.train.split(':').map(Number))) startFollow(shared.train);
+  else if (!shared.camera) {
+    const intro = $('intro'), done = () => { intro.classList.add('gone'); setTimeout(() => { intro.hidden = true; }, 900); };
+    intro.hidden = false;
+    const rck = byCode.RCK;
+    if (calm) setTimeout(done, 5000);
+    else {
+      setTimeout(() => map.flyTo({ center: rck.at, zoom: 16.2, pitch: 62, bearing: -25, duration: 7000, curve: 1.3, essential: false }), 1200);
+      setTimeout(() => map.once('moveend', () => setTimeout(done, 2500)), 1300);
+    }
+    for (const ev of ['mousedown', 'touchstart', 'wheel', 'keydown']) addEventListener(ev, done, { once: true, passive: true });
+  }
   requestAnimationFrame(frame);
 }).catch(e => { $('counts').textContent = `Could not load the data: ${e.message}`; });
 
@@ -658,7 +755,7 @@ $('slider').addEventListener('input', e => { state.t = Number(e.target.value); }
 $('play').addEventListener('click', () => { state.playing = !state.playing; showPlaying(); });
 showPlaying();
 $('speed').addEventListener('change', e => { state.speed = Number(e.target.value); });
-$('dayType').addEventListener('change', e => { state.day = e.target.value; });
+$('dayType').addEventListener('change', e => { state.day = e.target.value; history.replaceState(null, '', location.hash.replace(/d=\w+/, `d=${state.day}`)); });
 $('now').addEventListener('click', () => Object.assign(state, nowIst()));
 </script>
 </body>
