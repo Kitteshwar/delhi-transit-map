@@ -1,6 +1,7 @@
 # Improvements
 
-The task list for the next rounds. `[x]` is done, `[ ]` is open. Batch 1 is done.
+The task list for the next rounds. `[x]` is done, `[ ]` is open. Batch 1 is done. Round 2 starts
+at "Interaction".
 
 ## Batch 1: reasons to click
 
@@ -75,3 +76,74 @@ The task list for the next rounds. `[x]` is done, `[ ]` is open. Batch 1 is done
 - [ ] Serve MapLibre locally like three.js, so the page does not depend on unpkg.
 - [ ] A service worker so the data loads once and the page opens offline.
 - [ ] A monthly GitHub Action that re-runs the fetchers and opens a pull request when data changes.
+
+## Interaction
+
+- [ ] Swipe the phone sheet open and closed by its grip, with a half-height stop that shows the strip
+  legend without covering the map.
+- [ ] Tap a line in the legend to dim the others and fit the camera to it; tap again to restore.
+- [ ] A histogram of trains running under the clock, so the peaks show before you drag to them.
+- [ ] Reset view and compass buttons, to recover from a tilted, turned map.
+- [ ] Station card: next three departures each way with a ticking countdown, first and last train,
+  and "Take me there", which follows the next train leaving.
+- [ ] Search by line and by landmark (Connaught Place, airport T3); remember recent searches.
+- [ ] Click a train's dot in the strip legend to follow it.
+- [ ] Long-press on the map drops a pin and names the nearest station with the walking distance.
+
+## Trains and animation, round 2
+
+- [ ] Weather from a live source: Open-Meteo (free, no key, allows browser requests, so it works from
+  GitHub Pages; OpenWeatherMap needs a key a static site cannot keep secret). Rain, fog and haze
+  drawn on the map, subtle and off under reduce motion. Sunrise and sunset from its daily data in
+  place of the sun-angle formula in `nightAt`, which stays as the offline fallback. Its grid is about
+  10 km, so a handful of points across the network (Dwarka, Rajiv Chowk, Noida, Gurugram) blended
+  between, not one per station. Hourly values follow the map's clock; its 16-day forecast and
+  archive cover other dates, and past the forecast the weather freezes at the last known value.
+- [ ] Headlight beams in tunnels and a glow on the tunnel walls as a train passes.
+- [ ] Train interior through the windows up close: seats, standing passengers at peak, the lit route
+  strip.
+- [ ] Terminal turnback: a train arriving at a terminus pauses, swaps its lights end for end and
+  leaves the other way, instead of vanishing while a new one appears.
+- [ ] Pantograph sparks, and a horn before a tunnel for a followed train.
+- [ ] Driver's view: a camera in the cab of the followed train, looking forward.
+
+## Design, round 2
+
+- [ ] A typeface chosen for the page: one Devanagari-plus-Latin family (Mukta, Hind or Baloo 2) set
+  well, instead of the system font with Hindi in a fallback face.
+- [ ] A dark theme as a setting, separate from the night dimming: dark panel, dark basemap.
+- [ ] Line swatches as DMRC's signage roundels (the line's letter in its colour) in the legend,
+  search results and the card.
+- [ ] An opening reveal: the network drawn line by line, then the trains fading in, in place of the
+  flight.
+- [ ] Save a picture: the current view rendered with a caption (time, day, trains running).
+
+## Features for riders, round 2
+
+- [ ] Fare between two stations from DMRC's fare table (the planner API returns it).
+- [ ] For the followed train, the platform and which door side opens at each stop, from the
+  island/side data in `stations.json`.
+- [ ] Lift and escalator availability where DMRC publishes it, on the station card.
+- [ ] Last train tonight from the station you are at, with a warning when you would miss the
+  connection at an interchange.
+- [ ] The women's coach marked on the platform (front of the train, by direction), for GPS mode.
+
+## Data and accuracy
+
+- [ ] Noida's Aqua Line (NMRC): a second fetcher for its timetable.
+- [ ] OSM-mapped platforms and foot bridges where they exist, in place of the generated ones.
+- [ ] Phase 4 extensions (Majlis Park to Maujpur, Janakpuri West to RK Ashram, Aerocity to
+  Tughlakabad) as sections open; keep `network.json` current.
+- [ ] A drift check: the model's predicted arrivals at a station against DMRC's next-train times
+  fetched now.
+
+## Engineering and upkeep, round 2
+
+- [ ] Visual regression: the Playwright screenshot script run in CI on a few fixed views, failing
+  on a pixel diff.
+- [ ] Performance budget: frames per second on a low-end phone profile; cull trains out of view and
+  instance the car meshes to cut draw calls.
+- [ ] A Lighthouse pass for accessibility and performance; fix what it flags.
+- [ ] Split `index.html`'s module into `panel.js`, `camera.js` and `story.js`.
+- [ ] `CONTRIBUTING.md`, and a data-provenance section in the README: which source feeds which
+  feature, with fetch dates.
