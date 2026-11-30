@@ -156,8 +156,8 @@
   <input id="slider" type="range" min="18000" max="90000" step="60" aria-label="Time of day">
   <div class="row">
     <div id="speed" class="seg" role="radiogroup" aria-label="Speed">
-      <label><input type="radio" name="speed" value="1"><span>1&times;</span></label>
-      <label><input type="radio" name="speed" value="10" checked><span>10&times;</span></label>
+      <label><input type="radio" name="speed" value="1" checked><span>1&times;</span></label>
+      <label><input type="radio" name="speed" value="10"><span>10&times;</span></label>
       <label><input type="radio" name="speed" value="60"><span>60&times;</span></label>
       <label><input type="radio" name="speed" value="300"><span>300&times;</span></label>
     </div>
@@ -405,7 +405,7 @@ const shared = (() => {
   if (/^\d+:\d+$/.test(q.get('train') || '')) out.train = q.get('train');
   return out;
 })();
-const state = { ...nowIst(), ...(shared.t !== undefined && { t: shared.t }), ...(shared.day && { day: shared.day }), speed: 10, playing: true };
+const state = { ...nowIst(), ...(shared.t !== undefined && { t: shared.t }), ...(shared.day && { day: shared.day }), speed: 1, playing: true };
 // Display settings, kept in this browser: reduce motion (the system's setting unless changed here)
 // and high-contrast line colours.
 const saved = k => localStorage.getItem(`dtm.${k}`);
@@ -881,7 +881,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
   // the story of the peaks. Dragging the map stops the turning, not the day.
   let dayRun = false;
   const setSpeed = v => { state.speed = v; for (const r of $('speed').querySelectorAll('input')) r.checked = Number(r.value) === v; };
-  function endDay() { dayRun = false; map.stop(); setSpeed(10); $('dayRun').textContent = 'Play the day'; }  // stop() ends the turning
+  function endDay() { dayRun = false; map.stop(); setSpeed(1); $('dayRun').textContent = 'Play the day'; }  // stop() ends the turning
   $('dayRun').addEventListener('click', () => {
     if (dayRun) return endDay();
     stopFollow(); closeCard();
