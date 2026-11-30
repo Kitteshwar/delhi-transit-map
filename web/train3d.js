@@ -33,6 +33,8 @@ const NOSE_L = BODY_HALF - NOSE_X;
 const WINDOWS = [[-9.85, 1.3], [-6.5, 1.75], [-4.5, 1.75], [-1, 1.75], [1, 1.75], [4.5, 1.75], [6.5, 1.75], [9.85, 1.3]];  // [x, width]
 export const LOD_ZOOM = 15;  // below this every car is drawn as one simple box
 export const DETAIL_PX = 14; // closer in, a car shorter than this on screen is drawn simply too
+export const DOT_ZOOM = 14.5; // further out a 22 m car is a pixel or two: each train is drawn as a dot too
+const MAX_TRAINS = 1000;      // trains on the map at once; the timetable peaks at about 330
 // The motor cars next to each end car carry a pantograph: cars 1 and 6 of 8, counted from the front.
 export const hasPantograph = (car, cars) => cars >= 4 && (car === 1 || car === cars - 2);
 const PANTO_X = 2.0;       // pantograph along its car, clear of the roof units
@@ -584,6 +586,39 @@ export function trainLayer(map, origin) {
   const sun = new THREE.DirectionalLight(0xffffff, 2.0);
   sun.position.set(-0.6, -1, 1.6);
   scene.add(sun, ...Object.values(meshes));
+  // Zoomed out, each train is a dot in its line's colour on a white ring, as on a route map, a fixed
+  // size on screen and drawn over everything, tunnels included.
+  const disc = (() => {
+    const c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = c.height = 64;
+    x.beginPath(); x.arc(32, 32, 30, 0, 2 * Math.PI); x.fillStyle = '#fff'; x.fill();
+    return new THREE.CanvasTexture(c);
+  })();
+  const dotGeometry = new THREE.BufferGeometry();
+  dotGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * MAX_TRAINS), 3));
+  dotGeometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(3 * MAX_TRAINS), 3));
+  const dotMaterial = (extra) => new THREE.PointsMaterial({ map: disc, alphaTest: 0.5, sizeAttenuation: false, depthTest: false, depthWrite: false, ...extra });
+  const rings = new THREE.Points(dotGeometry, dotMaterial({ color: 0xffffff })), dots = new THREE.Points(dotGeometry, dotMaterial({ vertexColors: true }));
+  rings.renderOrder = 10; dots.renderOrder = 11;
+  for (const d of [rings, dots]) d.frustumCulled = false;
+  world.add(rings, dots);  // layer-frame positions, like the track
+  const drawDots = zoom => {
+    const show = zoom < DOT_ZOOM;
+    rings.visible = dots.visible = show;
+    if (!show) return;
+    const size = Math.max(5, Math.min(9, 5 + (zoom - 10) * 1.2)) * devicePixelRatio;
+    dots.material.size = size; rings.material.size = size + 3 * devicePixelRatio;
+    const pos = dotGeometry.getAttribute('position'), col = dotGeometry.getAttribute('color');
+    let n = 0;
+    for (const c of placed) {
+      if (!c.lead || n >= MAX_TRAINS) continue;  // one dot per train, on its front car
+      pos.setXYZ(n, (c.a.x + c.b.x) / 2, (c.a.y + c.b.y) / 2, (c.a.z + c.b.z) / 2 + 2);
+      col.setXYZ(n, c.livery.band.r, c.livery.band.g, c.livery.band.b);
+      n++;
+    }
+    dotGeometry.setDrawRange(0, n);
+    pos.needsUpdate = col.needsUpdate = true;
+  };
   const m = new THREE.Matrix4();
   const statics = {}, stations = [], marked = { key: null, mesh: null };
   let renderer, lastView = null;
@@ -700,6 +735,7 @@ export function trainLayer(map, origin) {
       camera.projectionMatrix = lastView.clone().multiply(new THREE.Matrix4().makeTranslation(eye.x, eye.y, 0));
       drawTrack(zoom);
       drawCars(zoom >= LOD_ZOOM ? lastView : null, gl.drawingBufferWidth, gl.drawingBufferHeight);
+      drawDots(zoom);
       renderer.resetState();
       renderer.render(scene, camera);
     },

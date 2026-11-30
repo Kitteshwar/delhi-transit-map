@@ -719,7 +719,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
   // the story of the peaks. Dragging the map stops the turning, not the day.
   let dayRun = false;
   const setSpeed = v => { state.speed = v; for (const r of $('speed').querySelectorAll('input')) r.checked = Number(r.value) === v; };
-  function endDay() { dayRun = false; setSpeed(10); $('dayRun').textContent = 'Play the day'; }
+  function endDay() { dayRun = false; map.stop(); setSpeed(10); $('dayRun').textContent = 'Play the day'; }  // stop() ends the turning
   $('dayRun').addEventListener('click', () => {
     if (dayRun) return endDay();
     stopFollow(); closeCard();

@@ -20,7 +20,7 @@ published timetable exists, so train positions are modelled.
   and a Now button.
 - **A first look**: the map opens on the whole network and flies into Rajiv Chowk, with one line
   saying what it shows. Trains running now is the panel's big number. Play the day runs 05:00 to
-  01:00 in a minute over the whole network.
+  01:00 in a minute over the whole network. Zoomed out, each train is a dot in its line's colour.
 - **Share a view**: the address carries the time, day, camera and the open station or followed
   train, so a copied link (Copy a link to this view) opens the same view.
 - **Line status**: a line DMRC does not report as running normally says so in the legend, with
