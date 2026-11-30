@@ -79,16 +79,19 @@ at "Interaction".
 
 ## Interaction
 
-- [ ] Swipe the phone sheet open and closed by its grip, with a half-height stop that shows the strip
+- [x] Swipe the phone sheet open and closed by its grip, with a half-height stop that shows the strip
   legend without covering the map.
-- [ ] Tap a line in the legend to dim the others and fit the camera to it; tap again to restore.
-- [ ] A histogram of trains running under the clock, so the peaks show before you drag to them.
-- [ ] Reset view and compass buttons, to recover from a tilted, turned map.
-- [ ] Station card: next three departures each way with a ticking countdown, first and last train,
-  and "Take me there", which follows the next train leaving.
-- [ ] Search by line and by landmark (Connaught Place, airport T3); remember recent searches.
-- [ ] Click a train's dot in the strip legend to follow it.
-- [ ] Long-press on the map drops a pin and names the nearest station with the walking distance.
+- [x] Tap a line in the legend to dim the others and fit the camera to it; tap again to restore.
+- [x] A histogram of trains running under the clock, so the peaks show before you drag to them.
+- [x] Reset view and compass buttons, to recover from a tilted, turned map.
+- [x] Station card: next three departures each way with a ticking countdown, first and last train,
+  and "Take me there", which follows the next train leaving. Each departure time is the button: it
+  follows that train, greyed until the train is on the line.
+- [x] Search by line and by landmark (Connaught Place, airport T3); remember recent searches.
+  Landmarks are OSM's notable places near stations (`fetch_osm_places.py`); T3 is "Terminal 3".
+- [x] Click a train's dot in the strip legend to follow it.
+- [x] Long-press on the map drops a pin and names the nearest station with the walking distance.
+  The distance is a straight line with an estimated walk; real walking routes need a router.
 
 ## Trains and animation, round 2
 

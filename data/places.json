@@ -1,0 +1,2059 @@
+{
+"generated_at": "2026-11-30T10:10:00+00:00",
+"attribution": "Places (c) OpenStreetMap contributors, ODbL",
+"places": [
+{
+"name": "Adham Khan's Tomb",
+"alt": [
+"Bhoolbhulaiya"
+],
+"at": [
+77.18196,
+28.523066
+],
+"code": "QM",
+"m": 1205
+},
+{
+"name": "Ajitgarh",
+"alt": [],
+"at": [
+77.210762,
+28.671362
+],
+"code": "PBGH",
+"m": 640
+},
+{
+"name": "Ala'i Darwaza",
+"alt": [],
+"at": [
+77.185685,
+28.524224
+],
+"code": "QM",
+"m": 1253
+},
+{
+"name": "Alauddin Khalji's Tomb and Madrassa",
+"alt": [],
+"at": [
+77.184504,
+28.524054
+],
+"code": "QM",
+"m": 1247
+},
+{
+"name": "Anand Vihar",
+"alt": [],
+"at": [
+77.316799,
+28.647471
+],
+"code": "AVIT",
+"m": 97
+},
+{
+"name": "Anand Vihar Terminal",
+"alt": [],
+"at": [
+77.3155,
+28.648851
+],
+"code": "AVIT",
+"m": 224
+},
+{
+"name": "Arab Sarai",
+"alt": [],
+"at": [
+77.248252,
+28.591357
+],
+"code": "NIZM",
+"m": 875
+},
+{
+"name": "Ashok Vihar",
+"alt": [],
+"at": [
+77.173934,
+28.688517
+],
+"code": "KN",
+"m": 1122
+},
+{
+"name": "Ashoka Pillar",
+"alt": [
+"Delhi-Meerut Pillar"
+],
+"at": [
+77.211882,
+28.673843
+],
+"code": "TZI",
+"m": 875
+},
+{
+"name": "Azim Khan's Tomb",
+"alt": [],
+"at": [
+77.190541,
+28.521777
+],
+"code": "QM",
+"m": 1058
+},
+{
+"name": "Bahadurgarh",
+"alt": [],
+"at": [
+76.930357,
+28.701224
+],
+"code": "CIPK",
+"m": 1170
+},
+{
+"name": "Ballabgarh",
+"alt": [],
+"at": [
+77.3122,
+28.340262
+],
+"code": "BVHM",
+"m": 414
+},
+{
+"name": "Bara Gumbad",
+"alt": [
+"Bada Gumbad"
+],
+"at": [
+77.220333,
+28.59303
+],
+"code": "LKM",
+"m": 1019
+},
+{
+"name": "Barakhamba's Tomb",
+"alt": [],
+"at": [
+77.242522,
+28.592499
+],
+"code": "JLNS",
+"m": 973
+},
+{
+"name": "Brar Square",
+"alt": [],
+"at": [
+77.14051,
+28.613714
+],
+"code": "DLIC",
+"m": 564
+},
+{
+"name": "Cathedral Church of The Redemption",
+"alt": [],
+"at": [
+77.201876,
+28.61797
+],
+"code": "CTST",
+"m": 1039
+},
+{
+"name": "Chausath Khamba",
+"alt": [],
+"at": [
+77.243042,
+28.591196
+],
+"code": "JLNS",
+"m": 959
+},
+{
+"name": "Chhatrasal Stadium",
+"alt": [],
+"at": [
+77.187259,
+28.703768
+],
+"code": "AZU",
+"m": 560
+},
+{
+"name": "Chhota Qutub Minar",
+"alt": [
+"Hatsal Minar"
+],
+"at": [
+77.057248,
+28.633806
+],
+"code": "UNE",
+"m": 1266
+},
+{
+"name": "Chhoti Gumti",
+"alt": [],
+"at": [
+77.201851,
+28.553228
+],
+"code": "GNPK",
+"m": 716
+},
+{
+"name": "Chittaranjan Park",
+"alt": [
+"CR Park"
+],
+"at": [
+77.251654,
+28.537688
+],
+"code": "NUEE",
+"m": 928
+},
+{
+"name": "Chor Minar",
+"alt": [],
+"at": [
+77.205641,
+28.547684
+],
+"code": "HKS",
+"m": 394
+},
+{
+"name": "Connaught Place",
+"alt": [
+"Rajiv Chowk"
+],
+"at": [
+77.21938,
+28.63177
+],
+"code": "RCK",
+"m": 108
+},
+{
+"name": "Dargah Hazrat Khwaja Qutbuddin Bakhtiyar Kaki",
+"alt": [],
+"at": [
+77.180325,
+28.519205
+],
+"code": "QM",
+"m": 915
+},
+{
+"name": "Dayabasti",
+"alt": [],
+"at": [
+77.17119,
+28.667122
+],
+"code": "ILOK",
+"m": 645
+},
+{
+"name": "Dayanand Colony",
+"alt": [],
+"at": [
+77.247613,
+28.5622
+],
+"code": "VNPR",
+"m": 414
+},
+{
+"name": "Defence Colony",
+"alt": [],
+"at": [
+77.23304,
+28.571358
+],
+"code": "LJPN",
+"m": 336
+},
+{
+"name": "Delhi 1939-1945 War Memorial",
+"alt": [],
+"at": [
+77.145451,
+28.616242
+],
+"code": "DLIC",
+"m": 976
+},
+{
+"name": "Delhi Azadpur",
+"alt": [],
+"at": [
+77.177063,
+28.703504
+],
+"code": "AZU",
+"m": 506
+},
+{
+"name": "Delhi Junction",
+"alt": [
+"Old Delhi Railway Station"
+],
+"at": [
+77.227649,
+28.660932
+],
+"code": "CHK",
+"m": 381
+},
+{
+"name": "Delhi Kishanganj",
+"alt": [
+"Delhi Kishan Ganj"
+],
+"at": [
+77.197908,
+28.662744
+],
+"code": "PRA",
+"m": 452
+},
+{
+"name": "Delhi Safdarjang",
+"alt": [],
+"at": [
+77.186211,
+28.582204
+],
+"code": "SVMB",
+"m": 1099
+},
+{
+"name": "Delhi Sarai Rohilla",
+"alt": [],
+"at": [
+77.185256,
+28.662751
+],
+"code": "SHT",
+"m": 881
+},
+{
+"name": "Delhi Shahdara Junction",
+"alt": [],
+"at": [
+77.292209,
+28.673456
+],
+"code": "SHD",
+"m": 226
+},
+{
+"name": "Delhi State Cancer Institute",
+"alt": [],
+"at": [
+77.308841,
+28.686581
+],
+"code": "JLML",
+"m": 1253
+},
+{
+"name": "Delhi-Topra Pillar",
+"alt": [],
+"at": [
+77.245354,
+28.63578
+],
+"code": "DLIG",
+"m": 586
+},
+{
+"name": "Dilli Haat",
+"alt": [],
+"at": [
+77.207253,
+28.573193
+],
+"code": "INA",
+"m": 58
+},
+{
+"name": "Diwan-e-Aam",
+"alt": [
+"Diwan-e-Am"
+],
+"at": [
+77.242312,
+28.655782
+],
+"code": "LLQA",
+"m": 577
+},
+{
+"name": "Diwan-e-Khaas",
+"alt": [
+"Divan-i-Khas"
+],
+"at": [
+77.243577,
+28.656471
+],
+"code": "LLQA",
+"m": 678
+},
+{
+"name": "Diwan-i-Aam",
+"alt": [
+"Hall of public audience"
+],
+"at": [
+77.24232,
+28.655722
+],
+"code": "LLQA",
+"m": 580
+},
+{
+"name": "Doctor Ambedkar National Memorial",
+"alt": [],
+"at": [
+77.221626,
+28.684036
+],
+"code": "VS",
+"m": 254
+},
+{
+"name": "Dr. Ambedkar Stadium",
+"alt": [],
+"at": [
+77.24227,
+28.639109
+],
+"code": "DLIG",
+"m": 143
+},
+{
+"name": "East Patel Nagar",
+"alt": [],
+"at": [
+77.172567,
+28.645649
+],
+"code": "PN",
+"m": 327
+},
+{
+"name": "Faridabad",
+"alt": [],
+"at": [
+77.307077,
+28.410762
+],
+"code": "OFDB",
+"m": 424
+},
+{
+"name": "Faridabad New Town",
+"alt": [],
+"at": [
+77.309472,
+28.377372
+],
+"code": "ECMJ",
+"m": 953
+},
+{
+"name": "Feroz Shah Tughlaq's Tomb",
+"alt": [],
+"at": [
+77.193445,
+28.55302
+],
+"code": "IIT",
+"m": 673
+},
+{
+"name": "Gandhi Nagar",
+"alt": [
+"International Medicine Courier"
+],
+"at": [
+77.271588,
+28.65879
+],
+"code": "SLAP",
+"m": 1308
+},
+{
+"name": "Gandhi Smriti",
+"alt": [],
+"at": [
+77.214358,
+28.601863
+],
+"code": "LKM",
+"m": 592
+},
+{
+"name": "Gargi College",
+"alt": [],
+"at": [
+77.218265,
+28.554851
+],
+"code": "GNPK",
+"m": 1171
+},
+{
+"name": "Geetanjali Enclave",
+"alt": [],
+"at": [
+77.202062,
+28.530362
+],
+"code": "MVNR",
+"m": 304
+},
+{
+"name": "Golf Links",
+"alt": [],
+"at": [
+77.231163,
+28.59597
+],
+"code": "KM",
+"m": 724
+},
+{
+"name": "Gurdwara Rakab Ganj Sahib",
+"alt": [],
+"at": [
+77.204871,
+28.618232
+],
+"code": "CTST",
+"m": 766
+},
+{
+"name": "Gurdwara Sis Ganj Sahib",
+"alt": [],
+"at": [
+77.232421,
+28.655956
+],
+"code": "CHK",
+"m": 340
+},
+{
+"name": "Hammam",
+"alt": [
+"Royal Bath"
+],
+"at": [
+77.243512,
+28.656807
+],
+"code": "LLQA",
+"m": 666
+},
+{
+"name": "Hazrat Nizamuddin Junction",
+"alt": [],
+"at": [
+77.25352,
+28.588965
+],
+"code": "NIZM",
+"m": 357
+},
+{
+"name": "Hindu Rao Hospital",
+"alt": [],
+"at": [
+77.212011,
+28.675929
+],
+"code": "TZI",
+"m": 1074
+},
+{
+"name": "Holy Family Hospital",
+"alt": [],
+"at": [
+77.275822,
+28.562187
+],
+"code": "IWNR",
+"m": 277
+},
+{
+"name": "Humayun's Tomb",
+"alt": [],
+"at": [
+77.250646,
+28.593286
+],
+"code": "NIZM",
+"m": 734
+},
+{
+"name": "Humayun's Tomb Complex",
+"alt": [],
+"at": [
+77.248651,
+28.592963
+],
+"code": "NIZM",
+"m": 891
+},
+{
+"name": "Humayunpur",
+"alt": [],
+"at": [
+77.194362,
+28.561258
+],
+"code": "BKCP",
+"m": 1183
+},
+{
+"name": "India Gate",
+"alt": [],
+"at": [
+77.229492,
+28.612932
+],
+"code": "KM",
+"m": 1187
+},
+{
+"name": "Indian Institute of Technology Delhi",
+"alt": [
+"IIT Delhi",
+"IITD"
+],
+"at": [
+77.189777,
+28.544866
+],
+"code": "IIT",
+"m": 520
+},
+{
+"name": "Indian National Science Academy",
+"alt": [],
+"at": [
+77.240684,
+28.628836
+],
+"code": "ITO",
+"m": 78
+},
+{
+"name": "Indira Gandhi Arena",
+"alt": [],
+"at": [
+77.249557,
+28.631173
+],
+"code": "ITO",
+"m": 892
+},
+{
+"name": "Indira Gandhi Assassination Point",
+"alt": [],
+"at": [
+77.206213,
+28.600655
+],
+"code": "LKM",
+"m": 600
+},
+{
+"name": "Iron Pillar",
+"alt": [],
+"at": [
+77.184965,
+28.524749
+],
+"code": "QM",
+"m": 1317
+},
+{
+"name": "Jagannath Temple",
+"alt": [],
+"at": [
+77.199965,
+28.553345
+],
+"code": "GNPK",
+"m": 843
+},
+{
+"name": "Jahaz Mahal",
+"alt": [],
+"at": [
+77.178558,
+28.514372
+],
+"code": "QM",
+"m": 785
+},
+{
+"name": "Jaipur Column",
+"alt": [],
+"at": [
+77.201801,
+28.614248
+],
+"code": "CTST",
+"m": 1036
+},
+{
+"name": "Jamali Kamali Tomb",
+"alt": [],
+"at": [
+77.187176,
+28.519864
+],
+"code": "QM",
+"m": 770
+},
+{
+"name": "Janakpuri",
+"alt": [],
+"at": [
+77.087476,
+28.621927
+],
+"code": "DBMR",
+"m": 722
+},
+{
+"name": "Jantar Mantar Astronomical Observatory, Delhi",
+"alt": [],
+"at": [
+77.216596,
+28.627099
+],
+"code": "JNPH",
+"m": 426
+},
+{
+"name": "Jasola",
+"alt": [],
+"at": [
+77.291968,
+28.546854
+],
+"code": "JLA8",
+"m": 470
+},
+{
+"name": "Jhandewalan Temple",
+"alt": [],
+"at": [
+77.204153,
+28.649147
+],
+"code": "JW",
+"m": 675
+},
+{
+"name": "Kailash Hospital & Heart Institute",
+"alt": [],
+"at": [
+77.331414,
+28.577404
+],
+"code": "NSET",
+"m": 893
+},
+{
+"name": "Kalindi Kunj Park",
+"alt": [],
+"at": [
+77.30865,
+28.546058
+],
+"code": "KIKJ",
+"m": 375
+},
+{
+"name": "Kashmiri Gate",
+"alt": [
+"Kashmere Gate"
+],
+"at": [
+77.229009,
+28.666809
+],
+"code": "KG",
+"m": 100
+},
+{
+"name": "Kasturba Hospital",
+"alt": [],
+"at": [
+77.235928,
+28.649831
+],
+"code": "JAMD",
+"m": 168
+},
+{
+"name": "Khas Mahal",
+"alt": [],
+"at": [
+77.243596,
+28.656132
+],
+"code": "LLQA",
+"m": 687
+},
+{
+"name": "Khirki Masjid",
+"alt": [],
+"at": [
+77.219756,
+28.531459
+],
+"code": "PSPK",
+"m": 1218
+},
+{
+"name": "Khooni Darwaza",
+"alt": [],
+"at": [
+77.241016,
+28.635994
+],
+"code": "DLIG",
+"m": 358
+},
+{
+"name": "Kisan Ghat",
+"alt": [],
+"at": [
+77.252835,
+28.639612
+],
+"code": "DLIG",
+"m": 1174
+},
+{
+"name": "Kotla Firoz Shah Ruins",
+"alt": [],
+"at": [
+77.244331,
+28.635271
+],
+"code": "DLIG",
+"m": 558
+},
+{
+"name": "Lakshmi Narayan Temple",
+"alt": [],
+"at": [
+77.198971,
+28.632751
+],
+"code": "RKAM",
+"m": 1181
+},
+{
+"name": "Laxmi Bai Nagar",
+"alt": [],
+"at": [
+77.206278,
+28.576794
+],
+"code": "INA",
+"m": 371
+},
+{
+"name": "Libaspur",
+"alt": [],
+"at": [
+77.142996,
+28.753427
+],
+"code": "SPBI",
+"m": 1079
+},
+{
+"name": "Lodhi Art District",
+"alt": [],
+"at": [
+77.221329,
+28.584065
+],
+"code": "JB",
+"m": 901
+},
+{
+"name": "Lodhi Colony",
+"alt": [],
+"at": [
+77.226858,
+28.586203
+],
+"code": "JLNS",
+"m": 710
+},
+{
+"name": "Lotus Temple",
+"alt": [],
+"at": [
+77.258617,
+28.553362
+],
+"code": "KJMD",
+"m": 373
+},
+{
+"name": "Madame Tussaud’s Museum",
+"alt": [],
+"at": [
+77.216947,
+28.630885
+],
+"code": "RCK",
+"m": 309
+},
+{
+"name": "Maharaja Agrasen Hospital",
+"alt": [],
+"at": [
+77.134057,
+28.674059
+],
+"code": "SHVP",
+"m": 365
+},
+{
+"name": "Maharani Bagh",
+"alt": [],
+"at": [
+77.263372,
+28.572001
+],
+"code": "AHRM",
+"m": 449
+},
+{
+"name": "Mahatma Gandhi",
+"alt": [],
+"at": [
+77.209002,
+28.617899
+],
+"code": "CTST",
+"m": 388
+},
+{
+"name": "Mahipalpur",
+"alt": [],
+"at": [
+77.125691,
+28.544485
+],
+"code": "DACY",
+"m": 674
+},
+{
+"name": "Majnu Ka Tila",
+"alt": [
+"New Aruna Nagar Colony"
+],
+"at": [
+77.226012,
+28.698677
+],
+"code": "VW",
+"m": 1168
+},
+{
+"name": "Mata Chanan Devi Hospital",
+"alt": [],
+"at": [
+77.078224,
+28.618749
+],
+"code": "DBMR",
+"m": 756
+},
+{
+"name": "Mayur Vihar",
+"alt": [],
+"at": [
+77.292632,
+28.609855
+],
+"code": "MVP1",
+"m": 685
+},
+{
+"name": "Meena Bazaar",
+"alt": [],
+"at": [
+77.235743,
+28.651069
+],
+"code": "JAMD",
+"m": 219
+},
+{
+"name": "Mehrauli",
+"alt": [],
+"at": [
+77.178323,
+28.521826
+],
+"code": "QM",
+"m": 1264
+},
+{
+"name": "Metro Walk Mall",
+"alt": [],
+"at": [
+77.114054,
+28.72388
+],
+"code": "RI",
+"m": 755
+},
+{
+"name": "Mirza Ghalib's Tomb",
+"alt": [],
+"at": [
+77.243013,
+28.591428
+],
+"code": "JLNS",
+"m": 966
+},
+{
+"name": "Moth Ki Masjid",
+"alt": [],
+"at": [
+77.217959,
+28.562577
+],
+"code": "SOEN",
+"m": 710
+},
+{
+"name": "Moti Bagh",
+"alt": [],
+"at": [
+77.172797,
+28.581921
+],
+"code": "SVMB",
+"m": 473
+},
+{
+"name": "Moti Masjid",
+"alt": [
+"Pearl Mosque"
+],
+"at": [
+77.243142,
+28.656848
+],
+"code": "LLQA",
+"m": 630
+},
+{
+"name": "Muhammad Shah Sayyid's grave",
+"alt": [],
+"at": [
+77.218304,
+28.59094
+],
+"code": "JB",
+"m": 740
+},
+{
+"name": "Mumtaz Mahal",
+"alt": [],
+"at": [
+77.243423,
+28.654524
+],
+"code": "LLQA",
+"m": 731
+},
+{
+"name": "Munda Gumbad",
+"alt": [],
+"at": [
+77.191705,
+28.556616
+],
+"code": "RKPM",
+"m": 917
+},
+{
+"name": "Najafgarh Stadium",
+"alt": [],
+"at": [
+76.988676,
+28.611202
+],
+"code": "NFGH",
+"m": 247
+},
+{
+"name": "Naraina Village",
+"alt": [],
+"at": [
+77.138644,
+28.622055
+],
+"code": "NAVR",
+"m": 335
+},
+{
+"name": "National Charkha Museum",
+"alt": [],
+"at": [
+77.217887,
+28.631302
+],
+"code": "RCK",
+"m": 212
+},
+{
+"name": "National Handicrafts Museum",
+"alt": [
+"Crafts Museum"
+],
+"at": [
+77.24223,
+28.613856
+],
+"code": "IDPT",
+"m": 1034
+},
+{
+"name": "National Law University",
+"alt": [
+"NLU"
+],
+"at": [
+77.024305,
+28.599542
+],
+"code": "DSFN",
+"m": 337
+},
+{
+"name": "National Museum",
+"alt": [],
+"at": [
+77.219309,
+28.611621
+],
+"code": "UDB",
+"m": 767
+},
+{
+"name": "National Rail Museum of India",
+"alt": [],
+"at": [
+77.181323,
+28.585054
+],
+"code": "SVMB",
+"m": 906
+},
+{
+"name": "National Science Center",
+"alt": [],
+"at": [
+77.245559,
+28.613228
+],
+"code": "IDPT",
+"m": 906
+},
+{
+"name": "National War Memorial",
+"alt": [],
+"at": [
+77.233044,
+28.612756
+],
+"code": "KM",
+"m": 1227
+},
+{
+"name": "Netaji Subhas University of Technology",
+"alt": [
+"NSUT"
+],
+"at": [
+77.037946,
+28.610971
+],
+"code": "DM",
+"m": 1031
+},
+{
+"name": "Netaji Subhash Chandra Bose's canopy",
+"alt": [],
+"at": [
+77.231137,
+28.612841
+],
+"code": "KM",
+"m": 1192
+},
+{
+"name": "New Friends Colony",
+"alt": [],
+"at": [
+77.269764,
+28.567101
+],
+"code": "IWNR",
+"m": 955
+},
+{
+"name": "Nithari",
+"alt": [],
+"at": [
+77.342223,
+28.576213
+],
+"code": "GEC",
+"m": 1053
+},
+{
+"name": "Nizamuddin Dargah",
+"alt": [],
+"at": [
+77.241976,
+28.591379
+],
+"code": "JLNS",
+"m": 870
+},
+{
+"name": "Nizamuddin Dargah Complex",
+"alt": [],
+"at": [
+77.241879,
+28.591383
+],
+"code": "JLNS",
+"m": 862
+},
+{
+"name": "Nizamuddin East",
+"alt": [],
+"at": [
+77.250385,
+28.589667
+],
+"code": "NIZM",
+"m": 651
+},
+{
+"name": "Nizamuddin West",
+"alt": [],
+"at": [
+77.244955,
+28.588365
+],
+"code": "JGPA",
+"m": 806
+},
+{
+"name": "Okhla",
+"alt": [],
+"at": [
+77.265623,
+28.559475
+],
+"code": "OKNS",
+"m": 561
+},
+{
+"name": "Okhla Village",
+"alt": [],
+"at": [
+77.289055,
+28.563662
+],
+"code": "JANR",
+"m": 272
+},
+{
+"name": "Parliament Museum",
+"alt": [],
+"at": [
+77.207252,
+28.618801
+],
+"code": "CTST",
+"m": 586
+},
+{
+"name": "Partition Museum",
+"alt": [],
+"at": [
+77.233073,
+28.663515
+],
+"code": "CHK",
+"m": 625
+},
+{
+"name": "Pitampura",
+"alt": [],
+"at": [
+77.130105,
+28.699512
+],
+"code": "PTP",
+"m": 449
+},
+{
+"name": "Pragati Maidan",
+"alt": [],
+"at": [
+77.247211,
+28.616039
+],
+"code": "IDPT",
+"m": 554
+},
+{
+"name": "Prime Minister Museum",
+"alt": [],
+"at": [
+77.198741,
+28.602642
+],
+"code": "LKM",
+"m": 1340
+},
+{
+"name": "Purana Qila",
+"alt": [],
+"at": [
+77.244198,
+28.609371
+],
+"code": "IDPT",
+"m": 1352
+},
+{
+"name": "Qila Rai Pithora",
+"alt": [],
+"at": [
+77.194724,
+28.519434
+],
+"code": "SAKT",
+"m": 719
+},
+{
+"name": "Qila-i-Khuna Mosque",
+"alt": [],
+"at": [
+77.244815,
+28.609722
+],
+"code": "IDPT",
+"m": 1293
+},
+{
+"name": "Qutb Minar",
+"alt": [
+"Qutub Minar"
+],
+"at": [
+77.18545,
+28.524417
+],
+"code": "QM",
+"m": 1276
+},
+{
+"name": "Qutub Minar Complex",
+"alt": [],
+"at": [
+77.185885,
+28.52478
+],
+"code": "QM",
+"m": 1314
+},
+{
+"name": "Quwwat-ul-Islam Mosque",
+"alt": [],
+"at": [
+77.185145,
+28.524741
+],
+"code": "QM",
+"m": 1315
+},
+{
+"name": "Raisina Hill",
+"alt": [],
+"at": [
+77.204045,
+28.614151
+],
+"code": "CTST",
+"m": 824
+},
+{
+"name": "Raj Ghat",
+"alt": [],
+"at": [
+77.249504,
+28.640599
+],
+"code": "DLIG",
+"m": 862
+},
+{
+"name": "Ramakrishna Puram",
+"alt": [
+"RK Puram"
+],
+"at": [
+77.174646,
+28.565692
+],
+"code": "MIRK",
+"m": 977
+},
+{
+"name": "Rang Mahal",
+"alt": [
+"Palace of Colours or Palace of Distinction"
+],
+"at": [
+77.243528,
+28.65568
+],
+"code": "LLQA",
+"m": 693
+},
+{
+"name": "Rashtrapati Bhavan",
+"alt": [],
+"at": [
+77.199528,
+28.614372
+],
+"code": "CTST",
+"m": 1253
+},
+{
+"name": "Rashtriya Dalit Prerna Sthal and Green Garden",
+"alt": [],
+"at": [
+77.311707,
+28.568089
+],
+"code": "NSST",
+"m": 1264
+},
+{
+"name": "Red Fort",
+"alt": [],
+"at": [
+77.240743,
+28.655724
+],
+"code": "LLQA",
+"m": 438
+},
+{
+"name": "Sabz Burj",
+"alt": [],
+"at": [
+77.243635,
+28.593166
+],
+"code": "JLNS",
+"m": 1104
+},
+{
+"name": "Sadar Bazar",
+"alt": [],
+"at": [
+77.217009,
+28.658087
+],
+"code": "TZI",
+"m": 1010
+},
+{
+"name": "Safdarjung",
+"alt": [],
+"at": [
+77.210903,
+28.592966
+],
+"code": "LKM",
+"m": 487
+},
+{
+"name": "Safdarjung's Tomb",
+"alt": [],
+"at": [
+77.210602,
+28.589237
+],
+"code": "JB",
+"m": 347
+},
+{
+"name": "Sahibabad",
+"alt": [],
+"at": [
+77.370012,
+28.672277
+],
+"code": "SMPK",
+"m": 658
+},
+{
+"name": "Sahibabad Junction",
+"alt": [],
+"at": [
+77.364435,
+28.674278
+],
+"code": "RJNM",
+"m": 715
+},
+{
+"name": "Saint James' Anglican Church",
+"alt": [],
+"at": [
+77.231078,
+28.665746
+],
+"code": "KG",
+"m": 333
+},
+{
+"name": "Saint Stephen's Hospital",
+"alt": [
+"St. Stepehen's Hospital"
+],
+"at": [
+77.21394,
+28.666
+],
+"code": "TZI",
+"m": 293
+},
+{
+"name": "Sakri Gumti",
+"alt": [],
+"at": [
+77.201306,
+28.553369
+],
+"code": "GNPK",
+"m": 742
+},
+{
+"name": "Salimgarh Fort",
+"alt": [],
+"at": [
+77.24253,
+28.660839
+],
+"code": "LLQA",
+"m": 678
+},
+{
+"name": "Sarai Kale Khan",
+"alt": [],
+"at": [
+77.258065,
+28.589189
+],
+"code": "NIZM",
+"m": 119
+},
+{
+"name": "School of Planning and Architecture",
+"alt": [],
+"at": [
+77.245874,
+28.628774
+],
+"code": "ITO",
+"m": 473
+},
+{
+"name": "Sewa Nagar",
+"alt": [],
+"at": [
+77.227689,
+28.578955
+],
+"code": "JLNS",
+"m": 1189
+},
+{
+"name": "Shahbad Muhammadpur",
+"alt": [],
+"at": [
+77.071554,
+28.560326
+],
+"code": "DSET",
+"m": 733
+},
+{
+"name": "Shaheen Bagh",
+"alt": [],
+"at": [
+77.300813,
+28.546642
+],
+"code": "JLA8",
+"m": 413
+},
+{
+"name": "Shahi Burj",
+"alt": [],
+"at": [
+77.243723,
+28.658496
+],
+"code": "LLQA",
+"m": 692
+},
+{
+"name": "Shahi Sunehri Masjid",
+"alt": [],
+"at": [
+77.231903,
+28.656061
+],
+"code": "CHK",
+"m": 302
+},
+{
+"name": "Shahpur Jat",
+"alt": [],
+"at": [
+77.214104,
+28.54833
+],
+"code": "HKS",
+"m": 850
+},
+{
+"name": "Shakti Sthal",
+"alt": [],
+"at": [
+77.248957,
+28.644072
+],
+"code": "DLIG",
+"m": 961
+},
+{
+"name": "Shakurbasti",
+"alt": [],
+"at": [
+77.127568,
+28.681407
+],
+"code": "SHVP",
+"m": 765
+},
+{
+"name": "Shanker's International Doll Museum",
+"alt": [],
+"at": [
+77.241699,
+28.630392
+],
+"code": "ITO",
+"m": 252
+},
+{
+"name": "Shantivan",
+"alt": [],
+"at": [
+77.248036,
+28.648842
+],
+"code": "JAMD",
+"m": 1019
+},
+{
+"name": "Sher Mandal",
+"alt": [],
+"at": [
+77.24506,
+28.608658
+],
+"code": "IDPT",
+"m": 1396
+},
+{
+"name": "Shish Gumbad",
+"alt": [],
+"at": [
+77.220193,
+28.593761
+],
+"code": "LKM",
+"m": 971
+},
+{
+"name": "Shivaji Bridge",
+"alt": [],
+"at": [
+77.226668,
+28.633452
+],
+"code": "BRKR",
+"m": 438
+},
+{
+"name": "Sikandar Lodhi's grave",
+"alt": [],
+"at": [
+77.221553,
+28.59622
+],
+"code": "KM",
+"m": 995
+},
+{
+"name": "Sir Ganga Ram Hospital",
+"alt": [],
+"at": [
+77.189509,
+28.638601
+],
+"code": "KB",
+"m": 607
+},
+{
+"name": "South Patel Nagar",
+"alt": [],
+"at": [
+77.167733,
+28.644611
+],
+"code": "PN",
+"m": 156
+},
+{
+"name": "Sri Bangla Sahib Gurudwara",
+"alt": [],
+"at": [
+77.208828,
+28.62646
+],
+"code": "SJSU",
+"m": 363
+},
+{
+"name": "St Luke's church",
+"alt": [],
+"at": [
+77.227302,
+28.569851
+],
+"code": "SOEN",
+"m": 672
+},
+{
+"name": "St Stephens Church",
+"alt": [],
+"at": [
+77.223255,
+28.659134
+],
+"code": "CHK",
+"m": 692
+},
+{
+"name": "St. Mary Orthodox Cathedral",
+"alt": [],
+"at": [
+77.200435,
+28.550252
+],
+"code": "IIT",
+"m": 678
+},
+{
+"name": "St. Mary's Church",
+"alt": [],
+"at": [
+77.360187,
+28.584861
+],
+"code": "STFN",
+"m": 603
+},
+{
+"name": "Subzimandi",
+"alt": [],
+"at": [
+77.200493,
+28.668507
+],
+"code": "PRA",
+"m": 253
+},
+{
+"name": "Sulabh International Museum of Toilets",
+"alt": [],
+"at": [
+77.080443,
+28.59694
+],
+"code": "DSHP",
+"m": 580
+},
+{
+"name": "Sunehri Masjid",
+"alt": [],
+"at": [
+77.239649,
+28.650459
+],
+"code": "JAMD",
+"m": 197
+},
+{
+"name": "Teen Murti Bhavan",
+"alt": [],
+"at": [
+77.198769,
+28.602786
+],
+"code": "LKM",
+"m": 1344
+},
+{
+"name": "Terminal 3",
+"alt": [],
+"at": [
+77.084419,
+28.555657
+],
+"code": "APOT",
+"m": 239
+},
+{
+"name": "Tihar",
+"alt": [],
+"at": [
+77.107112,
+28.634636
+],
+"code": "SN",
+"m": 673
+},
+{
+"name": "Tilak Bridge",
+"alt": [],
+"at": [
+77.237404,
+28.628117
+],
+"code": "ITO",
+"m": 353
+},
+{
+"name": "Tomb Of Balban",
+"alt": [],
+"at": [
+77.188786,
+28.519675
+],
+"code": "QM",
+"m": 780
+},
+{
+"name": "Tomb of Abdul Rahim Khan-i-Khanan",
+"alt": [
+"Rahim tomb"
+],
+"at": [
+77.248022,
+28.588061
+],
+"code": "NIZM",
+"m": 903
+},
+{
+"name": "Tomb of Mohammad Quli Khan",
+"alt": [],
+"at": [
+77.186969,
+28.522478
+],
+"code": "QM",
+"m": 1058
+},
+{
+"name": "Tomb of Muhammad Shah Sayyid",
+"alt": [],
+"at": [
+77.218285,
+28.591009
+],
+"code": "JB",
+"m": 744
+},
+{
+"name": "Tomb of Najaf Khan",
+"alt": [],
+"at": [
+77.213567,
+28.58087
+],
+"code": "JB",
+"m": 644
+},
+{
+"name": "Tomb of Shamsuddin Iltutmish",
+"alt": [],
+"at": [
+77.184556,
+28.525175
+],
+"code": "QM",
+"m": 1369
+},
+{
+"name": "Tomb of Sikandar Lodhi",
+"alt": [],
+"at": [
+77.221551,
+28.596302
+],
+"code": "KM",
+"m": 989
+},
+{
+"name": "Ultimate Warrior Site",
+"alt": [],
+"at": [
+77.231222,
+28.615016
+],
+"code": "MDHS",
+"m": 1201
+},
+{
+"name": "Veer Bhumi",
+"alt": [],
+"at": [
+77.250338,
+28.64281
+],
+"code": "DLIG",
+"m": 1012
+},
+{
+"name": "Vikaspuri",
+"alt": [],
+"at": [
+77.073138,
+28.638643
+],
+"code": "JPW",
+"m": 1115
+},
+{
+"name": "Vishal Enclave",
+"alt": [],
+"at": [
+77.118899,
+28.648874
+],
+"code": "RG",
+"m": 374
+},
+{
+"name": "Vivek Vihar",
+"alt": [],
+"at": [
+77.318295,
+28.673191
+],
+"code": "DSG",
+"m": 429
+},
+{
+"name": "Vivekanand Puri",
+"alt": [
+"Sarai Rohilla"
+],
+"at": [
+77.183813,
+28.664473
+],
+"code": "SHT",
+"m": 653
+},
+{
+"name": "West Patel Nagar",
+"alt": [],
+"at": [
+77.162923,
+28.651928
+],
+"code": "SP",
+"m": 456
+},
+{
+"name": "Worlds of Wonder",
+"alt": [],
+"at": [
+77.326513,
+28.564876
+],
+"code": "NSET",
+"m": 659
+},
+{
+"name": "Yogmaya Temple",
+"alt": [],
+"at": [
+77.182218,
+28.525702
+],
+"code": "QM",
+"m": 1474
+}
+]
+}

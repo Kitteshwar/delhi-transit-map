@@ -5,6 +5,9 @@ import { trainFront, CAR_M, GAP_M } from './motion.js';
 
 const M_PER_DEG = 6371008.8 * Math.PI / 180;
 
+// Metres between two [lon, lat] points a few kilometres apart.
+export const metresApart = (a, b) => Math.hypot((a[0] - b[0]) * M_PER_DEG * Math.cos(b[1] * Math.PI / 180), (a[1] - b[1]) * M_PER_DEG);
+
 // Nearest point of a track (coords [lon, lat], distances s) to `at` [lon, lat]: {s, off} in metres.
 export function project(coords, s, at) {
   const kx = M_PER_DEG * Math.cos(at[1] * Math.PI / 180);
@@ -59,10 +62,9 @@ export function onTrack(tracks, fixes, near = 60, moved = 40) {
 
 // The station ({at: [lon, lat]}) nearest `at`, if within `within` metres, else null.
 export function nearestStation(stations, at, within = 400) {
-  const kx = M_PER_DEG * Math.cos(at[1] * Math.PI / 180);
   let best = null, bestD = within;
   for (const st of stations) {
-    const d = Math.hypot((st.at[0] - at[0]) * kx, (st.at[1] - at[1]) * M_PER_DEG);
+    const d = metresApart(st.at, at);
     if (d <= bestD) { bestD = d; best = st; }
   }
   return best;

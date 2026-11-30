@@ -1,7 +1,7 @@
 // Offline tests for web/live.js. Run: node --test tests/test_live.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { project, timeAt, matchTrain, onTrack, nearestStation, toFront } from '../web/live.js';
+import { project, timeAt, matchTrain, onTrack, nearestStation, toFront, metresApart } from '../web/live.js';
 import { plan, trainFront, trainLength, CAR_M, GAP_M } from '../web/motion.js';
 
 const M = 6371008.8 * Math.PI / 180, KX = M * Math.cos(28.6 * Math.PI / 180);
@@ -59,4 +59,9 @@ test('the front is half a coach ahead in coach 1, a train length less half a coa
   assert.equal(toFront(8, 3), 2 * (CAR_M + GAP_M) + CAR_M / 2);
   for (const coach of [undefined, NaN, 0, 9, 2.5]) assert.equal(toFront(8, coach), trainLength(8) / 2);
   assert.equal(toFront(4, 6), trainLength(4) / 2);  // Rapid Metro has 4 coaches
+});
+
+test('metresApart measures short distances', () => {
+  assert.ok(Math.abs(metresApart([77.2, 28.6], [77.2, 28.61]) - 1111.95) < 0.1);
+  assert.ok(Math.abs(metresApart([77.21, 28.6], [77.2, 28.6]) - 1111.95 * Math.cos(28.6 * Math.PI / 180)) < 0.1);
 });

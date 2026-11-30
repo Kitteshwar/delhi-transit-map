@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { profile, along, plan, trainFront, doorsAt, DOOR_S, nextDepartures, tripSpan, ringTurns, nightAt, arrivals, waiting, secs, trainLength, DWELL, CAR_M, GAP_M } from '../web/motion.js';
+import { profile, along, plan, trainFront, doorsAt, DOOR_S, nextDepartures, tripSpan, countRunning, ringTurns, nightAt, arrivals, waiting, secs, trainLength, DWELL, CAR_M, GAP_M } from '../web/motion.js';
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} != ${b}`);
 
@@ -133,4 +133,10 @@ test('real Blue Line data: most trains at once on the timetable, and every hop i
     for (let t = 4 * 3600; t <= 25 * 3600; t += 30) most = Math.max(most, dirs.reduce((n, d) => n + d.deps.filter((dep, k) => trainFront(d.p, t - dep, ...d.span(k)) !== null).length, 0));
     assert.equal(most, expected[code], code);
   }
+});
+
+test('countRunning counts the trains shown at each step', () => {
+  const spans = [[0, 100], [50, 250], [100, 100], [300, 400], [-50, -10]];
+  assert.deepEqual(countRunning(spans, 0, 300, 50), [1, 2, 3, 1, 1, 1, 1]);
+  assert.deepEqual(countRunning([], 0, 100, 50), [0, 0, 0]);
 });

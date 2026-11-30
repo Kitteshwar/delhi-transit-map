@@ -90,6 +90,18 @@ export function tripSpan(p, s, e) {
   return [s ? p.legs[s].start - DWELL : -DWELL, e < p.legs.length ? p.legs[e].start : p.total + DWELL];
 }
 
+// How many trains run at each `step` seconds from `from` to `to`, each train shown from a to b
+// ([a, b] in spans): the shape of the day for the time slider.
+export function countRunning(spans, from, to, step) {
+  const n = Math.floor((to - from) / step) + 1, diff = new Array(n + 1).fill(0);
+  for (const [a, b] of spans) {
+    const i = Math.max(0, Math.ceil((a - from) / step)), j = Math.min(n - 1, Math.floor((b - from) / step));
+    if (i <= j) { diff[i]++; diff[j + 1]--; }
+  }
+  let run = 0;
+  return diff.slice(0, n).map(x => (run += x));
+}
+
 // On a ring, the train back at its first station after a lap takes the next departure from there,
 // waiting in between, if it leaves before the train behind comes round; otherwise it leaves
 // service there. Per departure: how long after it its train stays on the line (`stay`), and whether

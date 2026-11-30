@@ -28,3 +28,14 @@ test('best first: exact, then starts with, then a word starting with it, then an
   assert.deepEqual(codes('pura'), ['PTP', 'NPPR']);  // inside a word only; ties alphabetical
   assert.equal(codes('a', 2).length, 2);
 });
+
+test('other names match, and ties go stations, then lines, then places', () => {
+  const all = [...ST, { name: 'Blue Line', alt: ['Line 3'], order: 1, code: '' },
+    { name: 'Connaught Place', alt: ['CP'], order: 2, code: '' }, { name: 'Chowk Park', order: 2, code: '' }];
+  const names = q => findStations(all, q).map(s => s.name);
+  assert.deepEqual(names('line 3'), ['Blue Line']);
+  assert.deepEqual(names('cp'), ['Connaught Place']);
+  assert.deepEqual(names('connaught'), ['Connaught Place']);
+  assert.deepEqual(names('chowk'), ['Chowk Park', 'MADHUBAN CHOWK (earlier PITAMPURA)', 'RAJIV CHOWK']);  // a start beats a word
+  assert.deepEqual(names('blue'), ['Blue Line']);
+});

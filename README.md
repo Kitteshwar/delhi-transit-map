@@ -55,17 +55,28 @@ published timetable exists, so train positions are modelled.
   and car windows, lamps and concourses light up.
 - **Sound**: with Sound on, a followed train plays the door chime and the doors-closing
   announcement at 1x and 10x.
-- **Panel**: a rail on the left on desktop, a sheet you pull up on phones. Each line in the legend
-  is a strip map with its running trains as dots, one way above the line and the other below.
+- **Panel**: a rail on the left on desktop, a sheet on phones that you drag by its grip and that
+  settles closed, at half the screen or open. Each line in the legend is a strip map with its
+  running trains as dots, one way above the line and the other below; click a dot to follow that
+  train, or a line's name to pick it out (the other lines fade and the camera fits it).
+- **The shape of the day**: over the time slider, trains running every five minutes, darker up to
+  the map's time; click it to go to that time.
+- **Back to level**: a compass turns and tilts the map back, and a button returns to the whole
+  network.
+- **Drop a pin**: hold still on the map and a pin names the nearest station, how far it is in a
+  straight line and an estimated walk (a third longer, at 80 m a minute).
 - **Display settings**: Reduce motion pauses the clock and jumps the camera instead of flying it
   (on by default when the system asks for reduced motion). High contrast darkens the light line
   colours. Tab to the map to move it with the keyboard.
 - **Where to tap**: every station has a route-map stop and its name; from close in, an outline in
   its line's colour round its platforms and roof marks the area a tap opens. Under the pointer, and
   while its card is open, the outline fills in.
-- **Find a station**: search by name, OSM spelling or code, or click one, and the map flies there
-  and opens its card: the next three trains each way by the map's clock, DMRC's walking time for
-  each change of line, OSM's gate numbers and DMRC's opening hours.
+- **Find a station, line or place**: search by a station's name, OSM spelling or code, by a line,
+  or by one of 200 places OSM maps near the stations (Connaught Place, Red Fort, Terminal 3), and
+  the last five choices come back when the box is empty. A station's card has the next three trains
+  each way, counting down by the map's clock (tap one to follow it), the first and last train,
+  DMRC's walking time for each change of line, OSM's gate numbers and DMRC's opening hours. A place
+  drops a pin and opens its nearest station.
 - **Follow a train**: click a train and the camera rides with it, turning with the track, with its
   destination and next stop in a bar. Dragging or turning the map stops it.
 - **The city around it**: OSM's buildings in 3D from close in, from OpenFreeMap's vector tiles.
@@ -88,12 +99,15 @@ flowchart LR
   OSM --> E[fetch_osm_entrances.py] --> EN[("data/entrances.json")]
   T --> E
   EN --> W
+  OSM --> PL[fetch_osm_places.py] --> PJ[("data/places.json")]
+  T --> PL
+  PJ --> W
   H["config/headways.json<br/>estimated headways"] --> S[headways.py] --> SC[("data/schedule.json")]
   N --> S
   DMRC --> D[fetch_dmrc_timetable.py] --> SC
   T --> D
   C["config/consists.json<br/>coaches, power"] --> W
-  N --> W["web/index.html<br/>motion.js, scene.js,<br/>train3d.js, search.js"]
+  N --> W["web/index.html<br/>motion.js, scene.js,<br/>train3d.js, search.js, ui.js"]
   T --> W
   SC --> W
 ```
@@ -103,6 +117,7 @@ flowchart LR
 | DMRC's website API (undocumented) | 254 stations, each line's station order, station-to-station run times | `data/network.json` | 2026-11-17 |
 | OpenStreetMap, through Overpass | Track geometry, stop positions, platform outlines, tunnel and viaduct stretches | `data/track/*.geojson` | 2026-11-24 (Blue Line 2026-11-18) |
 | OpenStreetMap, through Overpass | Station entrances (railway=subway_entrance) and their gate numbers | `data/entrances.json` | 2026-11-26 |
+| OpenStreetMap, through Overpass | 200 notable places (with a wikidata tag) within 1.5 km of 91 stations, for the search | `data/places.json` | 2026-11-30 |
 | OpenFreeMap (OpenMapTiles schema, OSM data) | Building outlines and heights, loaded live | not stored | live |
 | English Wikipedia station articles (CC BY-SA), found from OSM's station nodes; OSM | Island or side platforms, depths underground; station building and area outlines | `data/stations.json` | 2026-11-30 |
 | DMRC press releases, Wikipedia | Coaches per train, third-rail power on Rapid Metro | `config/consists.json` (sources inside) | 2026-11 |
@@ -151,7 +166,7 @@ python3 -m http.server 8765 --bind 127.0.0.1   # then open http://127.0.0.1:8765
 ```
 
 To rebuild the data: `extract_dmrc_network.py`, then
-`fetch_osm_track.py --line LN1 --line LN2 ...`, then `fetch_osm_entrances.py`, `fetch_station_facts.py`, `headways.py` and
+`fetch_osm_track.py --line LN1 --line LN2 ...`, then `fetch_osm_entrances.py`, `fetch_osm_places.py`, `fetch_station_facts.py`, `headways.py` and
 `fetch_dmrc_timetable.py`. Tests:
 `python3 -m unittest discover -s tests` and `node --test tests/*.mjs`.
 
@@ -322,6 +337,18 @@ Asks Overpass for every `railway=subway_entrance` node in the Delhi NCR box and 
 station whose OSM stop node (from `data/track/*.geojson`) is nearest, within 250 m, keeping its
 gate number (`ref`) where OSM has one. Writes `data/entrances.json`:
 `{"stations": {"RCK": [{"at": [77.2193402, 28.6340158], "ref": "2"}, ...]}}`. Entrances (c) OpenStreetMap
+contributors, ODbL.
+
+## fetch_osm_places.py
+
+Asks Overpass for notable places in the Delhi NCR box, those with a `wikidata` tag, of the kinds
+riders look for: attractions, museums, monuments and forts, airport terminals, railway stations
+(not metro ones), bus stations, universities, hospitals, places of worship, malls, stadiums and
+neighbourhoods. Each goes to the station whose stop node is nearest, within 1500 m; a place named
+like any station is left out, and of two with one name the nearer is kept. Writes
+`data/places.json`:
+`{"places": [{"name": "Connaught Place", "alt": ["Rajiv Chowk"], "at": [77.21938, 28.63177], "code": "RCK", "m": 108}, ...]}`,
+with `alt` from OSM's other name tags and `m` the straight-line distance. Places (c) OpenStreetMap
 contributors, ODbL.
 
 ## fetch_station_facts.py
