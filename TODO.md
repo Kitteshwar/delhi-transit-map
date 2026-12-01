@@ -138,8 +138,8 @@ at "Interaction".
 
 - [x] Fare between two stations from DMRC's fare table (the planner API returns it). Worked out
   instead, as DMRC does: distance slabs over the shortest way, a slab cheaper on Sundays; 661 of
-  677 planner answers match, the rest are one slab out at a slab's edge. Not for the Airport
-  Express or Rapid Metro, which have fares of their own.
+  677 planner answers match, the rest are one slab out at a slab's edge. The Airport Express and
+  Rapid Metro by DMRC's tables, each part of a trip paid apart.
 - [x] For the followed train, the platform and which door side opens at each stop, from the
   island/side data in `stations.json`.
 - [x] Lift and escalator availability where DMRC publishes it, on the station card. As of the

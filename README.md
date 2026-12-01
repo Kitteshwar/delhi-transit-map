@@ -111,8 +111,10 @@ published timetable exists, so train positions are modelled.
   doors open. Dragging or turning the map stops it.
 - **For riders**: a station card works out the fare to any other station as DMRC does (distance
   slabs over the shortest way, a slab cheaper on Sundays; checked against 677 answers from DMRC's
-  journey planner, 661 the same, the rest one slab out where a trip ends at a slab's edge; not for
-  the Airport Express or Rapid Metro, which have fares of their own), with the way and its changes.
+  journey planner, 661 the same, the rest one slab out where a trip ends at a slab's edge). The
+  Airport Express and Rapid Metro price by DMRC's own tables (`fetch_dmrc_fares.py`), and a trip
+  that uses them pays each part apart, as the planner does (Rajiv Chowk to Terminal 3 is ₹11 on
+  the Yellow Line plus ₹64). It shows the way and its changes.
   It counts the lifts and escalators and names the ones DMRC lists as not working (as of the
   network fetch), and lists the changes of line that the last train each way reaches too late
   for. A pink patch on each platform marks where the women's coach stops (none on Rapid Metro,
@@ -210,7 +212,7 @@ python3 -m http.server 8765 --bind 127.0.0.1   # then open http://127.0.0.1:8765
 ```
 
 To rebuild the data: `extract_dmrc_network.py`, then
-`fetch_osm_track.py --line LN1 --line LN2 ...`, then `fetch_osm_entrances.py`, `fetch_osm_turnbacks.py`, `fetch_osm_places.py`, `fetch_station_facts.py`, `headways.py` and
+`fetch_osm_track.py --line LN1 --line LN2 ...`, then `fetch_osm_entrances.py`, `fetch_osm_turnbacks.py`, `fetch_dmrc_fares.py`, `fetch_osm_places.py`, `fetch_station_facts.py`, `headways.py` and
 `fetch_dmrc_timetable.py`. Tests:
 `python3 -m unittest discover -s tests` and `node --test tests/*.mjs`.
 
@@ -393,6 +395,13 @@ other track. Trains take no joint sharper than 35 degrees. Writes `data/turnback
 `{"ends": [{"line": "LN1", "station": "RI", "kind": "reverse", "legs": [[[lon, lat], ...], [...]], "skip": 198}, ...]}`,
 the second leg's first `skip` metres retracing the first's end. Track (c) OpenStreetMap
 contributors, ODbL.
+
+## fetch_dmrc_fares.py
+
+Asks DMRC's journey planner for every pair of stations on the Airport Express (21 pairs) and Rapid
+Metro (55), on a weekday and a Sunday, and writes `data/fares.json`: `{"LN10": {"NDI APOT": 64, ...},
+"LN11": {...}}`. Both price the same every day. Rapid Metro's Sector 55-56 to Phase 1 comes back as
+₹0 and is left out. Every other fare is worked out in `web/fare.js`.
 
 ## fetch_osm_places.py
 

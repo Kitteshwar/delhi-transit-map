@@ -2,7 +2,10 @@
 // distance over the network, in distance slabs, a slab cheaper on Sundays (checked against DMRC's
 // journey planner: 661 of 677 station pairs on the same fare; the rest sit within 200 m of a slab
 // edge, where DMRC's own distances differ from OSM's track). The Airport Express and Rapid Metro
-// have fares of their own, not worked out here. Pure, for the tests.
+// price by table instead (data/fares.json, the same every day), and a trip that uses them pays
+// each part apart: the slabs for the distance on other lines on each side, plus the table fare,
+// less Rapid Metro's ₹11 for starting or ending at Sikanderpur when the trip carries on on DMRC's
+// lines (Rajiv Chowk to Sector 55-56: ₹54 to Sikanderpur, ₹20 on, ₹74). Pure, for the tests.
 
 export const SLABS = [[2000, 11, 11], [5000, 21, 11], [12000, 32, 21], [21000, 43, 32], [32000, 54, 43], [Infinity, 64, 54]];  // [up to m, other days, Sunday]
 export const OWN_FARES = ['LN10', 'LN11'];
@@ -55,12 +58,32 @@ export function route({ g, lines }, a, b) {
     m += step.m;
     const last = legs[legs.length - 1];
     if (!line && cx === cy) continue;  // a change of line in one station, not a walk
-    if (line && last && last.line === line) last.to = cy;
-    else legs.push({ line, from: cx, to: cy });
+    if (line && last && last.line === line) { last.to = cy; last.m += step.m; }
+    else legs.push({ line, from: cx, to: cy, m: step.m });
   }
   if (!legs.length) return { m: 0, legs: [], lines: [] };
   return { m, legs, lines: [...new Set(legs.map(l => l.line).filter(Boolean))] };
 }
 
-// The fare for a route, or null when it uses a line with its own fares.
-export const routeFare = (r, sunday = false) => (!r || r.lines.some(l => OWN_FARES.includes(l)) ? null : r.m ? fareFor(r.m, sunday) : 0);
+// The fare for a route: the slabs for each stretch on DMRC's own lines, plus the Airport Express or
+// Rapid Metro table fare for each ride on those (tables: {LN10: {"A B": fare}, LN11: {...}}). null
+// when a table has no fare for a ride, or there is no route.
+export const SIKANDERPUR = 'SKRP';
+export function routeFare(r, sunday = false, tables = {}) {
+  if (!r) return null;
+  const parts = [];
+  for (const l of r.legs) {
+    const own = OWN_FARES.includes(l.line), last = parts[parts.length - 1];
+    if (last && (own ? last.line === l.line : !last.own)) { last.to = l.to; last.m += l.m; }
+    else parts.push({ own, line: own ? l.line : null, from: l.from, to: l.to, m: l.m });
+  }
+  const dmrc = parts.some(p => !p.own && p.m > 0);
+  let fare = 0;
+  for (const p of parts) {
+    if (!p.own) { if (p.m > 0) fare += fareFor(p.m, sunday); continue; }
+    const t = tables[p.line] || {}, f = t[`${p.from} ${p.to}`] ?? t[`${p.to} ${p.from}`];
+    if (f === undefined) return null;
+    fare += f - (p.line === 'LN11' && dmrc && [p.from, p.to].includes(SIKANDERPUR) ? 11 : 0);
+  }
+  return fare;
+}

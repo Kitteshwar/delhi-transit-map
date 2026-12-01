@@ -120,6 +120,7 @@
   #card .fare input { flex: 1; min-width: 0; height: 28px; padding: 0 8px; border: 1px solid var(--rail); border-radius: 6px; background: var(--fill); }
   #card .miss { color: var(--red); }
   #card details > summary { margin: 10px 0 2px; font-size: 12px; font-weight: 600; }
+  #card .more > summary { margin: 12px 0 4px; font-size: 13px; color: var(--ink); }
   #card .of span:not(.roundel) { display: inline-flex; gap: 5px; align-items: center; }
   #card li { margin: 3px 0; display: flex; gap: 8px; align-items: baseline; }
   #card .when { display: block; margin-top: 1px; font-variant-numeric: tabular-nums; font-weight: 600; }
@@ -164,6 +165,9 @@
     #follow { top: 8px; bottom: auto !important; }
     .maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { bottom: var(--sheet, 64px); }
     #search { font-size: 16px; }  /* under 16px, iOS zooms the page in when the box is tapped */
+    /* Less on a phone: no frame rate or explanations, the card's extras folded. */
+    #fps, #lines-help, #card .aside { display: none; }
+    #card .more > summary { margin: 8px 0 0; }
     h1 { margin-top: 10px; }
     #clock { font-size: 26px; }
     .icon:hover { background: var(--fill); }
@@ -219,7 +223,7 @@
     <button id="share" class="link" type="button">Copy a link to this view</button>
     <button id="photo" class="link" type="button">Save a picture</button></div>
   <h2 id="lines-title">Trains running</h2>
-  <div class="small">Each dot is a train, above its line one way and below it the other.</div>
+  <div id="lines-help" class="small">Each dot is a train, above its line one way and below it the other.</div>
   <ul id="counts" class="lines" aria-labelledby="lines-title"><li>Loading the timetable&hellip;</li></ul>
   <details id="live">
   <summary>Live: match a train to where you are (optional)</summary>
@@ -269,6 +273,7 @@ const END = 90000;  // 01:00 the next morning: the last trains have arrived
 const $ = id => document.getElementById(id);
 // Minimised, the panel is just the search box, play/pause and the button to open it again.
 const setMinimised = min => {
+  if (!min && phone()) dispatchEvent(new Event('sheetopen'));  // on a phone the open sheet and the station card take turns
   $('panel').classList.toggle('min', min);
   $('full').inert = min;  // folded away: out of the tab order and hidden from screen readers
   $('toggle').setAttribute('aria-expanded', String(!min));
@@ -377,8 +382,8 @@ async function getJson(url) {
 // One entry per line, pattern and direction (track, heights, trip plan, departures), plus the static scene.
 // Every line with a timetable is drawn; schedule key "LN5:1" is LN5's second pattern.
 async function load() {
-  const [schedule, consists, network, entrances, facts, places, turnbacks] = await Promise.all(
-    ['../data/schedule.json', '../config/consists.json', '../data/network.json', '../data/entrances.json', '../data/stations.json', '../data/places.json', '../data/turnbacks.json'].map(getJson));
+  const [schedule, consists, network, entrances, facts, places, turnbacks, fareTables] = await Promise.all(
+    ['../data/schedule.json', '../config/consists.json', '../data/network.json', '../data/entrances.json', '../data/stations.json', '../data/places.json', '../data/turnbacks.json', '../data/fares.json'].map(getJson));
   if (contrast) for (const l of network.lines) if (CONTRAST[l.code]) l.color = CONTRAST[l.code];
   const info = Object.fromEntries(network.lines.map(l => [l.code, l]));
   const codes = [...new Set(Object.keys(schedule.lines).map(k => k.split(':')[0]))];
@@ -518,7 +523,7 @@ async function load() {
   }
   return { timetable: schedule.status, asOf: network.generated_at, places: places.places, fares: fareNetwork(tracks.flatMap((t, i) => t.features.filter(f => f.properties.kind === 'track')
       .flatMap(f => f.properties.hops.map(h => ({ from: h.from, to: h.to, m: h.track_m, line: codes[i] })))), network.interchanges || []),
-    stationInfo: network.stations, interchanges: network.interchanges || [], tracks, loops, dirs, scene, spines, stations, links, index: Object.values(index), lines: codes.map(c => info[c]) };
+    fareTables, stationInfo: network.stations, interchanges: network.interchanges || [], tracks, loops, dirs, scene, spines, stations, links, index: Object.values(index), lines: codes.map(c => info[c]) };
 }
 
 const shared = (() => {
@@ -600,7 +605,7 @@ map.on('load', () => {
   const timer = setTimeout(() => { fold(); watch.observe(box, { attributes: true, attributeFilter: ['class'] }); }, 6000);
   box.querySelector('.maplibregl-ctrl-attrib-button').addEventListener('click', () => { clearTimeout(timer); watch.disconnect(); }, { once: true, capture: true });
 });
-Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: status_, asOf, places, fares, stationInfo, interchanges, tracks, loops, dirs, scene, spines, stations, links, index, lines }]) => {
+Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: status_, asOf, places, fares, fareTables, stationInfo, interchanges, tracks, loops, dirs, scene, spines, stations, links, index, lines }]) => {
   map.addSource('track', { type: 'geojson', data: fc([...tracks.flatMap(t => t.features.filter(f => f.properties.kind === 'track')),
     ...loops.map(l => ({ type: 'Feature', properties: { color: l.color }, geometry: { type: 'LineString', coordinates: l.coords } }))]) });
   // MapLibre extrusions cannot go below the street; the three.js layer draws what is under it.
@@ -781,12 +786,14 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
       li.append(stripe, dir);
       list.append(li);
     }
-    rows.push(list, el('div', 'small', `Counting down by the map\u2019s clock and ${timetable}. Tap a time to follow that train.`));
+    rows.push(list, el('div', 'small aside', `Counting down by the map\u2019s clock and ${timetable}. Tap a time to follow that train.`));
+    // The rest folded under one heading: open on a wide screen, shut on a phone, as the visitor left it.
+    const more = [];
     if (st.changes.length) {
-      rows.push(el('h3', '', 'Changing lines (DMRC\u2019s walking time)'));
+      more.push(el('h3', '', 'Changing lines (DMRC\u2019s walking time)'));
       const ch = el('ul', '');
       for (const c of st.changes) ch.append(el('li', '', c));
-      rows.push(ch);
+      more.push(ch);
     }
     // The fare to another station, DMRC's way (see fare.js), and the way the fare is reckoned.
     const fareBox = el('div', 'fare'), fareTo = Object.assign(el('input', ''), { type: 'search', placeholder: 'another station' }), fareOut = el('div', 'small');
@@ -796,24 +803,27 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
       const to = index.find(x => words(x.name) === fareTo.value) || findStations(index, fareTo.value, 1)[0];
       if (!fareTo.value.trim()) return fareOut.replaceChildren();
       if (!to) return fareOut.replaceChildren(el('span', '', `No station called ${fareTo.value.trim()}.`));
-      const r = route(fares, st.code, to.code), f = routeFare(r), fs = routeFare(r, true);
+      const r = route(fares, st.code, to.code), f = routeFare(r, false, fareTables), fs = routeFare(r, true, fareTables);
       if (!r) return fareOut.replaceChildren(el('span', '', `No way to ${words(to.name)} on the map.`));
       const legs = r.legs.map((l, i) => (l.line ? `${i ? 'then ' : ''}${info(l.line)} to ${words(byCode[l.to] ? byCode[l.to].name : l.to)}` : `walk to ${words(byCode[l.to] ? byCode[l.to].name : l.to)}`)).join(', ');
-      const price = f === null ? 'The Airport Express and Rapid Metro have fares of their own, not worked out here.' : f === 0 ? 'No fare: a walk between stations.'
+      const price = f === null ? 'DMRC gives no fare for this trip.' : f === 0 ? 'No fare: a walk between stations.'
         : `₹${f}${fs !== f ? ` (₹${fs} on a Sunday)` : ''}`;
       fareOut.replaceChildren(el('div', '', `${words(to.name)}: ${price}`), el('div', '', `${(r.m / 1000).toFixed(1)} km, the shortest way: ${legs}.`));
     };
+    fareTo.value = card.fareTo && card.fareTo.code === st.code ? card.fareTo.value : '';  // kept while the card redraws
+    fareTo.addEventListener('input', () => { card.fareTo = { code: st.code, value: fareTo.value }; });
     fareTo.addEventListener('change', showFare);
     fareTo.addEventListener('keydown', e => { if (e.key === 'Enter') showFare(); });
-    rows.push(el('h3', '', 'Fare'), fareBox, fareOut, el('div', 'small', 'By DMRC’s distance slabs over the shortest way, checked against its journey planner; a fare at a slab’s edge can be one slab out.'));
+    if (fareTo.value) showFare();
+    more.push(el('h3', '', 'Fare'), fareBox, fareOut, el('div', 'small aside', 'By DMRC’s distance slabs over the shortest way, and its own tables for the Airport Express and Rapid Metro, each part of a trip paid apart; checked against its journey planner. A fare at a slab’s edge can be one slab out.'));
     // Lifts and escalators: how many, and those DMRC lists as not working.
     const lifts = (stationInfo[st.code] || {}).lifts || [];
     if (lifts.length) {
       const count = type => lifts.filter(l => l.type === type).length, down = lifts.filter(l => !l.working);
       const kinds = [['Lift', 'lift'], ['Escalator', 'escalator'], ['Travelator', 'travelator']].map(([t, n]) => [count(t), n]).filter(([k]) => k)
         .map(([k, n]) => `${k} ${n}${k > 1 ? 's' : ''}`).join(', ');
-      rows.push(el('h3', '', 'Lifts and escalators'), el('div', '', `${kinds}; ${down.length ? `${down.length} not working:` : 'all working'} (DMRC, ${new Date(asOf).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })})`));
-      if (down.length) { const ul = el('ul', 'small'); for (const l of down.slice(0, 6)) ul.append(el('li', '', `${l.name}, ${l.where}`)); if (down.length > 6) ul.append(el('li', '', `and ${down.length - 6} more`)); rows.push(ul); }
+      more.push(el('h3', '', 'Lifts and escalators'), el('div', '', `${kinds}; ${down.length ? `${down.length} not working:` : 'all working'} (DMRC, ${new Date(asOf).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })})`));
+      if (down.length) { const ul = el('ul', 'small'); for (const l of down.slice(0, 6)) ul.append(el('li', '', `${l.name}, ${l.where}`)); if (down.length > 6) ul.append(el('li', '', `and ${down.length - 6} more`)); more.push(ul); }
     }
     // The last train each way, and the changes of line it reaches too late for.
     const missed = lastMisses(st);
@@ -823,10 +833,14 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
       for (const m of missed.slice(0, 8)) ul.append(el('li', 'miss', m));
       if (missed.length > 8) ul.append(el('li', '', `and ${missed.length - 8} more`));
       box.append(ul);
-      rows.push(box);
+      more.push(box);
     }
-    if (st.gates.length) rows.push(el('h3', '', 'Gates'), el('div', '', `${st.gates.join(', ')} (OpenStreetMap)`));
-    if (st.hours && st.hours[0]) rows.push(el('h3', '', 'Open'), el('div', '', `${st.hours[0].slice(0, 5)} to ${st.hours[1].slice(0, 5)}`));
+    if (st.gates.length) more.push(el('h3', '', 'Gates'), el('div', '', `${st.gates.join(', ')} (OpenStreetMap)`));
+    if (st.hours && st.hours[0]) more.push(el('h3', '', 'Open'), el('div', '', `${st.hours[0].slice(0, 5)} to ${st.hours[1].slice(0, 5)}`));
+    const fold = Object.assign(document.createElement('details'), { className: 'more', open: card.more ?? !phone() });
+    fold.append(el('summary', '', 'Fare, lifts, changes and hours'), ...more);
+    fold.addEventListener('toggle', () => { card.more = fold.open; });
+    rows.push(fold);
     box.replaceChildren(...rows);
     tickCard();
   };
@@ -884,7 +898,9 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     map.triggerRepaint();
   });
   const byCode = Object.fromEntries(index.map(st => [st.code, st]));
+  addEventListener('sheetopen', () => { if (card.st) closeCard(); });
   const goTo = (st, move = true) => {
+    if (phone() && !$('panel').classList.contains('min')) slide(true);
     stopFollow();
     card.st = st;
     trains.mark({ selected: st.code });

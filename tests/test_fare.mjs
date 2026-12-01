@@ -25,13 +25,33 @@ const NET = network([
 test('the shortest way, its legs and its changes', () => {
   const r = route(NET, 'S1', 'S5');
   assert.equal(r.m, 6000);
-  assert.deepEqual(r.legs, [{ line: 'LN1', from: 'S1', to: 'S3' }, { line: 'LN3', from: 'S3', to: 'S5' }]);  // a change at S3, no walk
+  assert.deepEqual(r.legs, [{ line: 'LN1', from: 'S1', to: 'S3', m: 2000 }, { line: 'LN3', from: 'S3', to: 'S5', m: 4000 }]);  // a change at S3, no walk
   assert.equal(routeFare(r), 32);
   const walk = route(NET, 'S2', 'S7');
   assert.deepEqual(walk.legs.map(l => l.line), ['LN1', 'LN3', null, 'LN2']);  // a walk from S5 to S6
   assert.equal(walk.m, 1000 + 4000 + 3000);
-  assert.equal(routeFare(route(NET, 'S6', 'S9')), null);  // onto the Airport Express: its own fares
+  assert.equal(routeFare(route(NET, 'S6', 'S9')), null);  // onto the Airport Express, with no table: no fare
   assert.equal(route(NET, 'S1', 'S99'), null);
   assert.equal(routeFare(route(NET, 'S3', 'S3')), 0);
   assert.deepEqual(route(NET, 'S3', 'S3').legs, []);
+});
+
+test('the Airport Express and Rapid Metro by table, each part of a trip paid apart', () => {
+  // DMRC's planner, 2 and 6 December 2026: Rajiv Chowk-Terminal 3 ₹75 both days (₹11 Yellow + ₹64),
+  // Kashmere Gate-Terminal 3 ₹85 and ₹75 (₹21 or ₹11 + ₹64), Rajiv Chowk-Sector 55-56 ₹74 and ₹63
+  // (₹54 or ₹43 to Sikanderpur + ₹20), Millennium City Centre-Sector 55-56 ₹41 and ₹31.
+  const net = network([
+    { from: 'KG', to: 'RCK', m: 2400, line: 'LN2' }, { from: 'RCK', to: 'NDI', m: 1000, line: 'LN2' },
+    { from: 'NDI', to: 'APOT', m: 18000, line: 'LN10' }, { from: 'RCK', to: 'SKRP', m: 26000, line: 'LN2' },
+    { from: 'SKRP', to: 'HCC', m: 4000, line: 'LN2' }, { from: 'SKRP', to: 'S55', m: 6000, line: 'LN11' },
+  ], [{ from: 'NDI', to: 'NDI', lines: ['LN2', 'LN10'], minutes: 8 }, { from: 'SKRP', to: 'SKRP', lines: ['LN2', 'LN11'], minutes: 5 }]);
+  const tables = { LN10: { 'NDI APOT': 64 }, LN11: { 'S55 SKRP': 31 } };
+  const fare = (a, b, sunday) => routeFare(route(net, a, b), sunday, tables);
+  assert.equal(fare('RCK', 'APOT'), 75); assert.equal(fare('RCK', 'APOT', true), 75);
+  assert.equal(fare('KG', 'APOT'), 85); assert.equal(fare('KG', 'APOT', true), 75);
+  assert.equal(fare('RCK', 'S55'), 74); assert.equal(fare('RCK', 'S55', true), 63);
+  assert.equal(fare('HCC', 'S55'), 41); assert.equal(fare('HCC', 'S55', true), 31);
+  assert.equal(fare('SKRP', 'S55'), 31);  // on Rapid Metro alone, its table fare
+  assert.equal(fare('NDI', 'APOT'), 64);
+  assert.equal(routeFare(route(net, 'RCK', 'APOT'), false, {}), null);  // no table: no fare
 });
