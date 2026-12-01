@@ -115,6 +115,7 @@
             box-sizing: border-box; display: flex; gap: 12px; align-items: center; padding: 8px 12px; border-left: 4px solid var(--c, var(--ink));
             background: var(--paper); border-radius: 8px; box-shadow: 0 1px 2px #1c2b391f, 0 10px 28px #1c2b3924; }
   #follow .link { white-space: nowrap; }
+  #followText { flex: 1 1 280px; min-width: 0; }
   #card[hidden], #follow[hidden] { display: none; }  /* their own display would override hidden */
   @media (prefers-reduced-motion: reduce) { #intro, .icon svg { transition: none; } }
   body.rail #intro, body.rail #follow { left: calc(50% + 170px); }  /* centred on the map beside the rail */
@@ -230,8 +231,8 @@
   </div></div>
 </div>
 <script type="module">
-import { plan, trainFront, doorsAt, nextDepartures, tripSpan, ringTurns, secs, slice, trainLength, nightAt, waiting, countRunning, arrivals, turnbacks, DWELL } from './motion.js';
-import { heights, crossings, viaduct, pierClear, interchangeLink, entranceLink, stationShape, leftOf, splay, ISLAND_G, carPoses, trackSections, smooth, ringSeam, heightAt, inTunnel } from './scene.js';
+import { plan, profile, along, trainFront, doorsAt, nextDepartures, tripSpan, ringTurns, secs, slice, trainLength, nightAt, waiting, countRunning, arrivals, turnbacks, DWELL } from './motion.js';
+import { heights, crossings, viaduct, pierClear, interchangeLink, entranceLink, stationShape, leftOf, splay, ISLAND_G, carPoses, trackSections, smooth, ringSeam, heightAt, inTunnel, turnLoop } from './scene.js';
 import { findStations } from './search.js';
 import { project, timeAt, matchTrain, onTrack, nearestStation, toFront, metresApart } from './live.js';
 import { snapSheet, nearestDot, walkText, fade } from './ui.js';
@@ -403,7 +404,7 @@ async function load() {
       // platforms, towards it for an island (1 left, as on Delhi's left-running lines).
       const doorSide = stops.map(st => ((stationShape(st, coords, s, H, otherAt(t, st)).m > 0) !== island(st) ? -1 : 1));
       dirs.push({
-        code, dir, coords, s, H, cars, color, thirdRail, p, deps, trips, stops, doorSide, lineName: info[code].color_name, delays: new Map(),
+        code, dir, pattern, coords, s, H, cars, color, thirdRail, p, deps, trips, stops, doorSide, lineName: info[code].color_name, delays: new Map(),
         turns: ring ? Object.fromEntries(DAYS.map(day => [day, ringTurns(p, deps[day])])) : null,
         wrap: ring ? ringSeam(coords, s, stops[0].s, stops[stops.length - 1].s - stops[0].s) : null,
       });
@@ -425,6 +426,21 @@ async function load() {
       }
     }
   });
+  // A turning loop past each end of every line but the rings, where the arriving and departing
+  // tracks end together (see turnLoop): d.loopOut is the one a train of d runs round after its last
+  // stop, onto `to`, taking `time` seconds at a walking-pace average of 8 m/s.
+  const loops = [];
+  for (const d of dirs) {
+    const e = !d.wrap && dirs.find(x => x.code === d.code && x.pattern === d.pattern && x.dir !== d.dir);
+    if (!e || d.stops[d.stops.length - 1].code !== e.stops[0].code) continue;
+    const keep = trainLength(d.cars) + 40;
+    const t = turnLoop({ coords: d.coords, s: d.s, H: d.H, front: d.p.front[d.p.front.length - 1] }, { coords: e.coords, s: e.s, H: e.H, front: e.p.front[0] }, keep, keep);
+    if (!t) continue;
+    const time = Math.round((t.sOut - t.sIn) / 8 + 20);
+    d.loopOut = { ...t, to: e, time, run: profile(t.sOut - t.sIn, time) };
+    loops.push({ ...t.piece, color: d.color });
+    spines.push({ sections: trackSections(t.piece.coords, t.piece.s, t.piece.H, 10), thirdRail: d.thirdRail });
+  }
   // OSM's outline of a station building or area, where mapped, for the line's station whose platform
   // middle it holds, else the nearest of that code's.
   const holds = (ring, [x, y]) => ring.reduce((inn, [x1, y1], i) => { const [x2, y2] = ring[(i + 1) % ring.length];
@@ -441,7 +457,7 @@ async function load() {
     return shape && { shape, side: (d.dir === 'forward' ? -1 : 1) * (Math.sign(shape.m) || 1) }; });
   // Piers once every track is known: none where another line passes underneath.
   const clear = pierClear(spines);
-  for (const d of dirs) scene.push(...viaduct(d.coords, d.s, d.H, clear));
+  for (const t of [...dirs, ...loops]) scene.push(...viaduct(t.coords, t.s, t.H, clear));
   // Interchanges: DMRC's walking allowance for each change of line, and a sketch of how the platforms
   // join. Dhaula Kuan's is a foot bridge to Durgabai Deshmukh South Campus, a different station.
   const links = [], name = code => info[code].color_name;
@@ -463,7 +479,7 @@ async function load() {
       if (shapes.length) links.push(...entranceLink(shapes.reduce((a, b) => (gap(b, at) < gap(a, at) ? b : a)), at));
     }
   }
-  return { timetable: schedule.status, asOf: network.generated_at, places: places.places, tracks, dirs, scene, spines, stations, links, index: Object.values(index), lines: codes.map(c => info[c]) };
+  return { timetable: schedule.status, asOf: network.generated_at, places: places.places, tracks, loops, dirs, scene, spines, stations, links, index: Object.values(index), lines: codes.map(c => info[c]) };
 }
 
 const shared = (() => {
@@ -535,8 +551,9 @@ map.on('load', () => {
   const timer = setTimeout(() => { fold(); watch.observe(box, { attributes: true, attributeFilter: ['class'] }); }, 6000);
   box.querySelector('.maplibregl-ctrl-attrib-button').addEventListener('click', () => { clearTimeout(timer); watch.disconnect(); }, { once: true, capture: true });
 });
-Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: status_, asOf, places, tracks, dirs, scene, spines, stations, links, index, lines }]) => {
-  map.addSource('track', { type: 'geojson', data: fc(tracks.flatMap(t => t.features.filter(f => f.properties.kind === 'track'))) });
+Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: status_, asOf, places, tracks, loops, dirs, scene, spines, stations, links, index, lines }]) => {
+  map.addSource('track', { type: 'geojson', data: fc([...tracks.flatMap(t => t.features.filter(f => f.properties.kind === 'track')),
+    ...loops.map(l => ({ type: 'Feature', properties: { color: l.color }, geometry: { type: 'LineString', coordinates: l.coords } }))]) });
   // MapLibre extrusions cannot go below the street; the three.js layer draws what is under it.
   map.addSource('scene', { type: 'geojson', data: fc(scene.filter(f => f.properties.base >= 0)) });
   // The route at street level: visible where the line runs in tunnel.
@@ -586,28 +603,36 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     const turns = d.turns && d.turns[state.day];
     return turns ? [turns.held[k] ? 0 : -DWELL, turns.stay[k]] : tripSpan(d.p, ...trip(d, k));
   };
-  // Turning back: a train that ends its trip waits at the platform with its lamps swapped and is the
-  // one that next leaves the other way from there (see turnbacks), instead of vanishing while
-  // another appears. hold: until when it waits (seconds from its departure); next: the departure it
-  // works ([direction, train]). Not on the rings, which run round.
+  // Turning back: a train that ends its trip is the one that next leaves the other way from there
+  // (see turnbacks), instead of vanishing while another appears. At a line's end it runs round the
+  // loop onto the other track and waits at its platform; where a trip ends part way along, it waits
+  // with its lamps swapped and moves across as it leaves. hold: until when (seconds from its
+  // departure); looped: whether it runs the loop; next: the departure it works ([direction, train]).
+  // Not on the rings, which run round.
   for (const day of DAYS) {
     const at = new Map(), slot = key => at.get(key) || at.set(key, { arrive: [], leave: [] }).get(key);
     dirs.forEach((d, di) => {
       if (d.turns) return;
       d.hold = { ...d.hold, [day]: [] };
       d.next = { ...d.next, [day]: [] };
+      d.looped = { ...d.looped, [day]: [] };
       const me = d.dir === 'forward' ? 'f' : 'b', them = me === 'f' ? 'b' : 'f';
       d.deps[day].forEach((dep, k) => {
         const [a, b] = tripOn(d, k, day);
-        slot(`${d.code} ${d.stops[b].code} ${me}`).arrive.push([di, k, dep + (b < d.p.legs.length ? d.p.legs[b].start : d.p.total) - DWELL]);
+        slot(`${d.code} ${d.stops[b].code} ${me}`).arrive.push([di, k, dep + (b < d.p.legs.length ? d.p.legs[b].start : d.p.total) - DWELL, b === d.stops.length - 1 && d.loopOut]);
         slot(`${d.code} ${d.stops[a].code} ${them}`).leave.push([di, k, dep + (a ? d.p.legs[a].start : 0)]);
       });
     });
     for (const { arrive, leave } of at.values()) {
-      turnbacks(arrive.map(x => x[2]), leave.map(x => x[2])).forEach((j, i) => {
+      // Time to stand, run round the loop and stand again: 3 dwells and the run.
+      const least = Math.max(120, ...arrive.map(x => (x[3] ? 3 * DWELL + x[3].time + 10 : 0)));
+      turnbacks(arrive.map(x => x[2]), leave.map(x => x[2]), least).forEach((j, i) => {
         if (j === null) return;
-        const [di, k] = arrive[i], [dj, kj, t] = leave[j], d = dirs[di], until = t - DWELL - d.deps[day][k];
-        if (until > tripSpan(d.p, ...tripOn(d, k, day))[1]) { d.hold[day][k] = until; d.next[day][k] = [dj, kj]; }
+        const [di, k, , loop] = arrive[i], [dj, kj, t] = leave[j], d = dirs[di], until = t - DWELL - d.deps[day][k];
+        if (until <= tripSpan(d.p, ...tripOn(d, k, day))[1]) return;
+        Object.assign(d.hold[day], { [k]: until });
+        d.next[day][k] = [dj, kj];
+        d.looped[day][k] = !!loop && loop.to === dirs[dj];
       });
     }
   }
@@ -704,7 +729,11 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
   let follow = null;
   const trainAt = (d, k) => {
     const tau = state.t - d.deps[state.day][k] - lateOf(d, k), sp = span(d, k), h = hold(d, k);
-    if (h !== null && tau > sp[1] && tau <= h) return { tau: sp[1], front: trainFront(d.p, sp[1], ...sp), turned: true };  // changing ends
+    if (h !== null && tau > sp[1] && tau <= h) {
+      const L = d.looped[state.day][k] && d.loopOut, run = tau - sp[1];
+      if (L) return { tau: sp[1], front: L.sIn + along(L.run, run), path: L, moving: run < L.time };  // round the loop
+      return { tau: sp[1], front: trainFront(d.p, sp[1], ...sp), turned: true };  // changing ends
+    }
     const front = trainFront(d.p, tau, ...sp);
     return front === null ? null : { tau, front };
   };
@@ -721,6 +750,8 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     const zoom = Math.log2(40075016.686 * Math.cos(center[1] * Math.PI / 180) * 1.5 * map.getCanvas().clientHeight / (512 * far));
     return { center, zoom, pitch, bearing };
   };
+  // The track a train is on: its own, or the loop it is running round.
+  const on = (d, at) => (at.path ? { ...at.path, cars: d.cars } : d);
   const view = (d, front) => {
     const mid = Math.max(front - trainLength(d.cars) / 2, 10), [a] = slice(d.coords, d.s, mid - 10, mid - 10), [b] = slice(d.coords, d.s, mid + 10, mid + 10);
     return { center: slice(d.coords, d.s, mid, mid)[0], bearing: Math.atan2((b[0] - a[0]) * Math.cos(a[1] * Math.PI / 180), b[1] - a[1]) * 180 / Math.PI };
@@ -733,7 +764,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     $('follow').style.setProperty('--c', d.color);
     $('follow').hidden = false;
     show($('followText'), followText(d, k, at));  // not the last train's words until the next frame
-    fly({ ...view(d, at.front), zoom: Math.max(map.getZoom(), 17.6), pitch: 68 });
+    fly({ ...view(on(d, at), at.front), zoom: Math.max(map.getZoom(), 17.6), pitch: 68 });
     if (calm) follow.ready = true;
     map.once('moveend', () => { if (follow) follow.ready = true; });
     placedAt = null;
@@ -750,7 +781,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     if (!follow) return;
     setCab(!follow.cab);
     const at = trainAt(follow.d, follow.k);
-    if (at) map.jumpTo(follow.cab ? cabView(follow.d, at.front) : { ...view(follow.d, at.front), zoom: 17.6, pitch: 68 });
+    if (at) map.jumpTo(follow.cab ? cabView(on(follow.d, at), at.front) : { ...view(on(follow.d, at), at.front), zoom: 17.6, pitch: 68 });
   });
   $('unfollow').addEventListener('click', stopFollow);
   for (const ev of ['dragstart', 'rotatestart']) map.on(ev, e => { if (e.originalEvent) stopFollow(); });  // the user's own move
@@ -780,6 +811,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
   };
   const say = text => { if (!window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(text); u.lang = 'en-IN'; speechSynthesis.speak(u); };
   const hear = (d, k, at) => {
+    if (at.path) return;  // round the loop, out of service
     const stop = doorsAt(d.p, at.tau, ...span(d, k));
     const now = stop ? `${stop.stop} ${stop.open > 0 ? 'open' : 'shut'} ${d.p.legs[stop.stop] && d.p.legs[stop.stop].start - at.tau < 6 ? 'closing' : ''}` : 'running';
     // The horn once as the front comes within 150 m of a tunnel mouth.
@@ -798,7 +830,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
   const followText = (d, k, at) => {
     const stop = doorsAt(d.p, at.tau, ...span(d, k)), late = lateOf(d, k);
     const i = stop ? stop.stop : d.p.front.findIndex(f => f > at.front);
-    const where = at.turned ? `Changing ends at ${words(d.stops[i].name)} to go back.` : stop ? `At ${words(d.stops[i].name)}.` : i >= 0 ? `Next stop ${words(d.stops[i].name)}.` : '';
+    const where = at.path ? `Turning round the loop past ${words(d.stops[d.stops.length - 1].name)} to go back.` : at.turned ? `Changing ends at ${words(d.stops[i].name)} to go back.` : stop ? `At ${words(d.stops[i].name)}.` : i >= 0 ? `Next stop ${words(d.stops[i].name)}.` : '';
     const live = late ? ` Live: ${Math.abs(late) < 30 ? 'on time' : `${Math.round(Math.abs(late) / 60)} min ${late > 0 ? 'late' : 'early'}`}.` : '';
     return `Following a ${d.lineName} train ${towards(d, k)}. ${where}${live}`;
   };
@@ -1081,11 +1113,12 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
       deps.forEach((dep, k) => {
         const at = trainAt(d, k);  // a live correction runs it late or early
         if (!at) return;
-        const stop = doorsAt(d.p, at.tau, ...span(d, k));
+        const stop = at.path ? null : doorsAt(d.p, at.tau, ...span(d, k));
         if (stop && !at.turned) standing.set(`${di} ${stop.stop}`, (stop.stop < d.p.legs.length ? d.p.legs[stop.stop].start : Infinity) - at.tau);
         const extra = { color: focus && d.color !== focus.color ? (d.pale ||= fade(d.color, 0.75)) : d.color, thirdRail: d.thirdRail, train: `${di}:${k}`, open: stop ? stop.open : 0, side: stop ? d.doorSide[stop.stop] : 1,
-          turned: !!at.turned, moving: !stop, load };
-        for (const c of carPoses(d.coords, d.s, at.front, d.H, d.cars, d.wrap)) cars.push(Object.assign(c, extra));
+          turned: !!at.turned, moving: at.path ? at.moving : !stop, load };
+        const way = at.path || d;
+        for (const c of carPoses(way.coords, way.s, at.front, way.H, d.cars, at.path ? null : d.wrap)) cars.push(Object.assign(c, extra));
         counts[d.code]++;
         const g = groupOf[d.code], [o, share] = g.share[d.code], f = Math.min(Math.max(at.front / d.s[d.s.length - 1], 0), 1);
         (g.dots ||= []).push([o + share * (d.dir === 'forward' ? f : 1 - f), d.dir === 'forward', `${di}:${k}`]);
@@ -1104,7 +1137,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
       else {
         show($('followText'), followText(follow.d, follow.k, at));
         hear(follow.d, follow.k, at);
-        if (follow.ready) map.jumpTo(follow.cab ? cabView(follow.d, at.front) : view(follow.d, at.front));
+        if (follow.ready) map.jumpTo(follow.cab ? cabView(on(follow.d, at), at.front) : view(on(follow.d, at), at.front));
       }
     }
     if (card.st && (state.day !== card.day || state.t >= card.until || state.t < card.from)) renderCard();

@@ -111,6 +111,9 @@ at "Interaction".
   leaves the other way, instead of vanishing while a new one appears. It waits on its arrival
   track and moves across to the departure track as it leaves (no crossovers on the map); not on
   the Pink Line ring, which runs round.
+- [x] Turning loops past the line ends, so a train runs round onto the other track instead of
+  moving across: at 25 ends, all but Rapid Metro's Cyber City end, whose tracks end 693 m apart.
+  Part-way turnbacks still move across.
 - [x] Pantograph sparks, and a horn before a tunnel for a followed train.
 - [x] Driver's view: a camera in the cab of the followed train, looking forward. Underground it
   rides at street level, as MapLibre's camera cannot go below ground.

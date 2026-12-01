@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { heights, crossings, LEVEL_M, heightAt, inTunnel, ribbon, carPoses, trackSections, viaduct, pierClear, interchangeLink, entranceLink, splay, lean, leftOf, ISLAND_G, STACK_M, LIFT_OUT_M, stationShape, smooth, ringSeam, DECK_M, DEPTH_M, RAMP_M, STEP, CAR_W } from '../web/scene.js';
+import { heights, crossings, LEVEL_M, heightAt, inTunnel, ribbon, carPoses, trackSections, viaduct, pierClear, interchangeLink, entranceLink, splay, lean, leftOf, ISLAND_G, STACK_M, LIFT_OUT_M, stationShape, smooth, ringSeam, DECK_M, DEPTH_M, RAMP_M, STEP, CAR_W, turnLoop, LOOP_R } from '../web/scene.js';
 import { CAR_M, GAP_M, BOGIE_M, TRAIN_M, plan, slice } from '../web/motion.js';
 
 const M = 6371008.8 * Math.PI / 180, KX = M * Math.cos(28.6 * Math.PI / 180);
@@ -241,4 +241,32 @@ test('real data for every line: a trip plan per track, every station built, trai
       assert.ok(viaduct(t.geometry.coordinates, s, H).length >= elevated / 40, `${line} piers`);  // one every 30 m, less the ramps
     }
   }
+});
+
+test('a turning loop joins the end of the arriving track to the start of the departing one', () => {
+  // Two tracks 4 m apart running north 2 km; the arriving one (east) ends at the north end, the
+  // departing one (west) starts there and runs south, both 12 m up.
+  const M = 111195, k = M * Math.cos(28.6 * Math.PI / 180), north = (x, y) => [77 + x / k, 28.6 + y / M];
+  const line = (pts) => ({ coords: pts, s: pts.map((p, i) => i * 1000) });
+  const flat = L => ({ h: Array(Math.floor(L / STEP) + 2).fill(12), tunnel: Array(Math.floor(L / STEP) + 2).fill(false) });
+  const a = { ...line([north(2, 0), north(2, 1000), north(2, 2000)]), H: flat(2000), front: 1950 };
+  const b = { ...line([north(-2, 2000), north(-2, 1000), north(-2, 0)]), H: flat(2000), front: 190 };
+  const t = turnLoop(a, b, 200, 200), P = t.coords.map(([lon, lat]) => [(lon - 77) * k, (lat - 28.6) * M]);
+  for (let i = 1; i < P.length; i++) {
+    near(t.s[i] - t.s[i - 1], Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]), 1e-3);  // distances match the shape
+    if (P[i][1] > 2000) assert.ok(t.s[i] - t.s[i - 1] < 5.5, `the new piece is finely drawn, at ${i}`);
+  }
+  near(P[0][0], 2, 1e-6); near(P[0][1], 1750, 1e-6);                     // from 200 m behind the arriving front
+  near(P[P.length - 1][0], -2, 1e-6); near(P[P.length - 1][1], 1610, 1e-6); // to 200 m past the departing front
+  const top = Math.max(...P.map(p => p[1]));
+  assert.ok(top > 2000 + 110 + LOOP_R - 1 && top < 2000 + 140 + LOOP_R, `${top}`);  // out past the end, then round
+  assert.ok(Math.max(...P.map(p => Math.abs(p[0]))) <= LOOP_R + 0.01);  // no wider than the loop
+  const at = d => slice(t.coords, t.s, d, d)[0].map((v, j) => (v - [77, 28.6][j]) * [k, M][j]);
+  near(at(t.sIn)[1], 1950, 0.01); near(at(t.sOut)[1], 1810, 0.01);         // the two fronts, where they are
+  near(at(t.sIn)[0], 2, 0.01); near(at(t.sOut)[0], -2, 0.01);
+  assert.ok(t.sOut - t.sIn > 2 * Math.PI * LOOP_R);
+  assert.ok(t.H.h.every(z => Math.abs(z - 12) < 1e-9) && t.H.h.length >= t.s[t.s.length - 1] / STEP);
+  near(t.piece.s[t.piece.s.length - 1], t.s[t.s.length - 1] - 250 - 390, 1e-6);  // the new part alone: all but 250 m of a, 390 m of b
+  // Tracks that do not end together get no loop.
+  assert.equal(turnLoop(a, { ...b, coords: b.coords.map(([lon, lat]) => [lon - 0.001, lat]) }, 200, 200), null);
 });

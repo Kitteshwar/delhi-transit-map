@@ -360,3 +360,56 @@ export function entranceLink(st, at) {
   if (run <= 1) return [shaft(0, floor)];
   return [{ from: at, to: top, z0: 0, z1: floor }, ...(d - run > 1 ? [{ from: top, to: f.to(tu, tv), z0: floor, z1: floor }] : [])];
 }
+
+// A turning loop at a line's end, so a train that arrives on one track runs round onto the other
+// instead of jumping across: past the end of both tracks, a balloon of LOOP_R metres radius that
+// the two tracks lead into, as at a tram or metro terminus with a loop. a and b ({coords, s, H,
+// front}) are the arriving track, with its train's front at its last stop, and the departing one,
+// with its first stop's front; keepA and keepB, how much of each to take in (enough for a whole
+// train behind each front). Returns the whole way round, {coords, s, H, sIn, sOut} with sIn and
+// sOut the two fronts on it, and `piece`, the new track alone (from a's end to b's start) to draw;
+// or null when the tracks end more than MAX_GAP apart (they are not a pair there).
+export const LOOP_R = 60;
+const LOOP_OUT = 25, LOOP_D = 110, MAX_GAP = 60, LOOP_STEP = 5;
+export function turnLoop(a, b, keepA, keepB) {
+  const aEnd = a.s[a.s.length - 1], o = a.coords[a.coords.length - 1], kx = M_PER_DEG * Math.cos(o[1] * Math.PI / 180);
+  const xy = ([lon, lat]) => [(lon - o[0]) * kx, (lat - o[1]) * M_PER_DEG], ll = ([x, y]) => [o[0] + x / kx, o[1] + y / M_PER_DEG];
+  const unit = ([x, y]) => { const n = Math.hypot(x, y) || 1; return [x / n, y / n]; }, dot = (p, q) => p[0] * q[0] + p[1] * q[1];
+  const add = (p, q, k = 1) => [p[0] + k * q[0], p[1] + k * q[1]];
+  const a1 = [0, 0], b0 = xy(b.coords[0]);
+  if (Math.hypot(...b0) > MAX_GAP) return null;
+  const h = unit(add(a1, xy(slice(a.coords, a.s, aEnd - 20, aEnd - 20)[0]), -1));  // a's way out at its end
+  const hb = unit(add(xy(slice(b.coords, b.s, 20, 20)[0]), b0, -1));                  // b's way in, reversed below
+  const u = unit(add(h, hb, -1)), n = [-u[1], u[0]];
+  // Both tracks carried on to one line LOOP_OUT past the further end, then into the balloon.
+  const reach = Math.max(dot(a1, u), dot(b0, u)) + LOOP_OUT;
+  const PA = add(a1, u, reach - dot(a1, u)), PB = add(b0, u, reach - dot(b0, u)), M = add(PA, add(PB, PA, -1), 0.5), C = add(M, u, LOOP_D);
+  const sideA = Math.sign(dot(add(PA, M, -1), n)) || 1, sideB = -sideA;
+  const touch = (P, side) => {  // where the leg from P meets the circle, on P's side
+    const w = add(P, C, -1), at = Math.atan2(w[1], w[0]), al = Math.acos(LOOP_R / Math.hypot(...w));
+    return [at + al, at - al].find(t => Math.sign(dot([Math.cos(t), Math.sin(t)], n)) === side);
+  };
+  const tA = touch(PA, sideA), tB = touch(PB, sideB), on = t => add(C, [Math.cos(t), Math.sin(t)], LOOP_R);
+  const ccw = dot([-Math.sin(tA), Math.cos(tA)], add(on(tA), PA, -1)) > 0, tau = 2 * Math.PI;
+  const sweep = ccw ? ((tB - tA) % tau + tau) % tau : -(((tA - tB) % tau + tau) % tau);
+  const line = (p, q) => { const L = Math.hypot(...add(q, p, -1)), k = Math.max(1, Math.ceil(L / LOOP_STEP)); return Array.from({ length: k }, (_, i) => add(p, add(q, p, -1), (i + 1) / k)); };
+  const k = Math.ceil(Math.abs(sweep) * LOOP_R / LOOP_STEP), arc = Array.from({ length: k }, (_, i) => on(tA + sweep * (i + 1) / k));
+  const mid = [a1, ...line(a1, PA), ...line(PA, on(tA)), ...arc, ...line(on(tB), PB), ...line(PB, b0)];
+  const midS = mid.reduce((acc, p, i) => (i ? [...acc, acc[i - 1] + Math.hypot(...add(p, mid[i - 1], -1))] : [0]), []);
+  // The whole way round: a's last stretch (its own distances), the new piece, b's first stretch.
+  const startA = Math.max(0, a.front - keepA), partA = slice(a.coords, a.s, startA, aEnd), lenA = aEnd - startA;
+  const partB = slice(b.coords, b.s, 0, Math.min(b.front + keepB, b.s[b.s.length - 1])), offB = lenA + midS[midS.length - 1];
+  const sA = [0], sB = [0];
+  for (let i = 1; i < partA.length; i++) sA.push(sA[i - 1] + Math.hypot(...add(xy(partA[i]), xy(partA[i - 1]), -1)));
+  for (let i = 1; i < partB.length; i++) sB.push(sB[i - 1] + Math.hypot(...add(xy(partB[i]), xy(partB[i - 1]), -1)));
+  const fitA = lenA / (sA[sA.length - 1] || 1), fitB = Math.min(b.front + keepB, b.s[b.s.length - 1]) / (sB[sB.length - 1] || 1);
+  const coords = [...partA, ...mid.slice(1).map(ll), ...partB.slice(1)];
+  const s = [...sA.map(v => v * fitA), ...midS.slice(1).map(v => lenA + v), ...sB.slice(1).map(v => offB + v * fitB)];
+  const zA = heightAt(a.H, aEnd), zB = heightAt(b.H, 0), deep = inTunnel(a.H, aEnd) || inTunnel(b.H, 0);
+  const sample = (L, at) => { const H = { h: [], tunnel: [] }; for (let d = 0; d <= L + STEP; d += STEP) { const [z, t] = at(Math.min(d, L)); H.h.push(z); H.tunnel.push(t); } return H; };
+  const across = d => [zA + (zB - zA) * d / midS[midS.length - 1], deep];
+  const H = sample(s[s.length - 1], d => (d <= lenA ? [heightAt(a.H, startA + d), inTunnel(a.H, startA + d)]
+    : d >= offB ? [heightAt(b.H, d - offB), inTunnel(b.H, d - offB)] : across(d - lenA)));
+  return { coords, s, H, sIn: a.front - startA, sOut: offB + b.front,
+           piece: { coords: mid.map(ll), s: midS, H: sample(midS[midS.length - 1], across) } };
+}

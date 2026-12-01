@@ -62,10 +62,15 @@ published timetable exists, so train positions are modelled.
 - **Trains up close, round 2**: through the windows the inside of each car shows, with benches,
   grab poles, ceiling lights and a lit route strip over each door in the line's colour, and
   standing passengers at the peaks. In tunnel the headlamps throw a beam ahead and the windows
-  light the tunnel walls. The pantographs spark now and then. A train that ends its trip waits at
-  the platform, changes ends (its white and red lamps swap) and is the train that next leaves the
-  other way from there, so a followed train carries on back down the line; it moves across to the
-  departure track as it leaves, as the map has no crossovers.
+  light the tunnel walls. The pantographs spark now and then.
+- **Turning loops**: past each end of every line but the Pink Line ring, both tracks carry on into
+  a loop of 60 m radius at the end's height (on the viaduct, at the street or in tunnel), drawn
+  like the rest of the track. A train that ends its run at a line's end goes round the loop onto
+  the other track, waits at its platform, and is the train that next leaves from there, so a
+  followed train carries on back down the line. Delhi's termini really reverse on crossovers and
+  sidings; the loop shows the change of track without one. Rapid Metro's Cyber City end, where its
+  tracks already run one way round, gets none. Trains that turn back part way along (Yellow Line
+  trains at Vishwavidyalaya, for one) wait with their lamps swapped and move across as they leave.
 - **Driver's view**: while following a train, the camera can ride ahead of its cab at a driver's
   eye height, looking down the line. Underground it stays at street level over the tunnel, as
   MapLibre's camera cannot go below ground.
