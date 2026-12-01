@@ -519,15 +519,14 @@ const extrude = (color, opacity = 1) => ({
 });
 const part = (...names) => ['in', ['get', 'part'], ['literal', names]];
 
-// MapLibre opens the compact credits at first; fold them until the i button is pressed. Each tile
-// source adds its credit as it loads, which opens them again, so this watches for that.
-const credits = () => document.querySelector('.maplibregl-ctrl-attrib');
+// The credits show as the map opens, then fold behind the i button after six seconds, as OSM's
+// attribution guidelines allow. Each tile source adds its credit as it loads, which opens them again,
+// so once folded they are kept folded until the i button is pressed.
 map.on('load', () => {
-  const box = credits(), fold = () => box.classList.remove('maplibregl-compact-show');
-  fold();
+  const box = document.querySelector('.maplibregl-ctrl-attrib'), fold = () => box.classList.remove('maplibregl-compact-show');
   const watch = new MutationObserver(fold);
-  watch.observe(box, { attributes: true, attributeFilter: ['class'] });
-  box.querySelector('.maplibregl-ctrl-attrib-button').addEventListener('click', () => watch.disconnect(), { once: true, capture: true });
+  const timer = setTimeout(() => { fold(); watch.observe(box, { attributes: true, attributeFilter: ['class'] }); }, 6000);
+  box.querySelector('.maplibregl-ctrl-attrib-button').addEventListener('click', () => { clearTimeout(timer); watch.disconnect(); }, { once: true, capture: true });
 });
 Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: status_, asOf, places, tracks, dirs, scene, spines, stations, links, index, lines }]) => {
   map.addSource('track', { type: 'geojson', data: fc(tracks.flatMap(t => t.features.filter(f => f.properties.kind === 'track'))) });
