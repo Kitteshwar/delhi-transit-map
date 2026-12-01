@@ -313,9 +313,10 @@ test('the body is open behind each side window, and the inside is fitted out', (
   }
 });
 
-test('in tunnel a beam runs ahead of the cab and the walls glow; a spark where the collector meets the wire', () => {
+test('in tunnel the headlamps light the track ahead of the cab and the walls glow; a spark where the collector meets the wire', () => {
   const beam = BEAM.boundingBox, glow = GLOW.boundingBox, spark = SPARK.boundingBox;
-  assert.ok(beam.min.x >= CAR_M / 2 && beam.max.x > 40 && beam.max.y <= 1.51 && beam.min.z > -0.2);  // over the tunnel floor
+  assert.ok(beam.min.x >= CAR_M / 2 && beam.max.x > 40 && beam.max.y <= 2.51 && beam.max.y < PROFILES.tube[1][0]);  // ahead, inside the tunnel
+  near(beam.min.z, 0.02); near(beam.max.z, 0.02);  // lying on the rails
   assert.equal(BEAM.getAttribute('color').count, BEAM.getAttribute('position').count);
   assert.ok(Math.max(-glow.min.y, glow.max.y) < PROFILES.tube[1][0] && glow.min.z > 0 && glow.max.z < 6);
   assert.ok(Math.abs(spark.max.z + spark.min.z - 2 * 5.27) < 1e-6 && spark.max.y <= 0.41);

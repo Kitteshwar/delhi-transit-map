@@ -64,7 +64,7 @@ published timetable exists, so train positions are modelled.
   answers browsers, so this works from GitHub Pages. Its grid is about 10 km.
 - **Trains up close, round 2**: through the windows the inside of each car shows, with benches,
   grab poles, ceiling lights and a lit route strip over each door in the line's colour, and
-  standing passengers at the peaks. In tunnel the headlamps throw a beam ahead and the windows
+  standing passengers at the peaks. In tunnel the headlamps light the track ahead and the windows
   light the tunnel walls. The pantographs spark now and then.
 - **Turning back at the ends**: a train that ends its run at a line's end goes on past the
   platform onto the other track, waits at its platform, and is the train that next leaves from

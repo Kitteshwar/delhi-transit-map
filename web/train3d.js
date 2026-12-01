@@ -421,12 +421,19 @@ export function carGeometries() {
     ...lowGeometry(),
   };
 }
-// In tunnel: the headlamps' beam, a cone from the front of the cab 32 m down the line, fading out;
-// and the light from a car's windows on the tunnel walls either side, brightest beside its middle.
+// In tunnel: the headlamps' light, a pool on the track 30 m ahead of the cab, widening and fading
+// with distance (a tunnel has no haze to show the beam itself); and the light from a car's windows
+// on the tunnel walls either side, brightest beside its middle.
+const POOL_M = 30;
 export const BEAM = (() => {
-  const g = new THREE.ConeGeometry(1.5, 32, 16, 1, true).toNonIndexed().rotateZ(Math.PI / 2).translate(BODY_HALF + 0.3 + 16, 0, 1.45);
+  const x0 = BODY_HALF + 0.3, g = new THREE.PlaneGeometry(POOL_M, 2, 30, 10).toNonIndexed();
   const p = g.getAttribute('position'), col = new Float32Array(3 * p.count);
-  for (let i = 0; i < p.count; i++) { const f = 1 - (p.getX(i) - BODY_HALF - 0.3) / 32; col.set([f, 0.92 * f, 0.75 * f], 3 * i); }
+  for (let i = 0; i < p.count; i++) {
+    const u = p.getX(i) / POOL_M + 0.5, v = p.getY(i);  // 0 at the cab to 1 at the far end; -1 to 1 across
+    p.setXYZ(i, x0 + u * POOL_M, v * (1.0 + 1.5 * u), 0.02);
+    const f = (1 - u) ** 1.6 * (1 - v * v);
+    col.set([f, 0.93 * f, 0.78 * f], 3 * i);
+  }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.deleteAttribute('uv');
   g.computeBoundingBox();
@@ -658,7 +665,7 @@ export function trainLayer(map, origin) {
   add('pantographs', pantographGeometry(), new THREE.MeshStandardMaterial({ color: 0x2b2d30, metalness: 0.4, roughness: 0.5 }));
   const shine = opacity => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
   add('sparks', SPARK, new THREE.MeshBasicMaterial({ color: 0xe4f2ff }));
-  add('beam', BEAM, shine(0.35));
+  add('beam', BEAM, shine(0.6));
   add('glow', GLOW, shine(0.4));
   add('riders', PERSON, new THREE.MeshStandardMaterial({ roughness: 0.8 }), MAX_RIDERS);
   // Per-car colours: lamps lit or not, and the band and stripe in the line's colour.
