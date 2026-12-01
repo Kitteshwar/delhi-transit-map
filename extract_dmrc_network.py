@@ -11,6 +11,7 @@ They are additive along a line (the end of the run checks this), so each hop is
 run time plus one dwell.
 """
 import argparse
+from collections import Counter
 import json
 import random
 import sys
@@ -183,10 +184,10 @@ def station_record(st):
         "opening_time": st.get("opening_time"),
         "closing_time": st.get("closing_time"),
         "lines": [l["line_code"] for l in st.get("metro_lines", []) if isinstance(l, dict)],
-        # Lifts, escalators and travelators, and whether DMRC lists each as working (status).
-        "lifts": [{"type": (l.get("lift_type") or "").strip(), "name": (l.get("name") or "").strip(),
-                   "where": (l.get("description_location") or "").strip(), "working": l.get("status") is not False}
-                  for l in st.get("lifts") or [] if isinstance(l, dict)],
+        # Lifts, escalators and travelators by kind, and the ones DMRC lists as not working (status).
+        "lifts": dict(Counter((l.get("lift_type") or "").strip() for l in st.get("lifts") or [] if isinstance(l, dict))),
+        "lifts_down": [{"name": (l.get("name") or "").strip(), "where": (l.get("description_location") or "").strip()}
+                       for l in st.get("lifts") or [] if isinstance(l, dict) and l.get("status") is False],
         # Which platform the trains towards each end leave from: {platform name: [end station codes]}.
         "platforms": {p["platform_name"]: [t["station_code"] for t in (p.get("train_towards"), p.get("train_towards_second")) if t]
                       for p in st.get("platforms") or [] if isinstance(p, dict) and p.get("platform_name")},

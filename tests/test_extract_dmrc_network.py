@@ -142,10 +142,10 @@ class StationRecordTest(unittest.TestCase):
                       {"lift_type": "Lift", "name": "Lift No. 2", "description_location": "Platform No.2 to Paid concourse", "status": False}],
             "platforms": [{"platform_name": "Platform No. 3", "train_towards": {"station_code": "NECC"}, "train_towards_second": {"station_code": "VASI"}},
                            {"platform_name": "Platform No. 4", "train_towards": {"station_code": "DSTO"}, "train_towards_second": None}]})
-        self.assertEqual(r["lifts"], [{"type": "Escalator", "name": "Escalator 70", "where": "Concourse to Gate No. - 06", "working": True},
-                                      {"type": "Lift", "name": "Lift No. 2", "where": "Platform No.2 to Paid concourse", "working": False}])
+        self.assertEqual(r["lifts"], {"Escalator": 1, "Lift": 1})
+        self.assertEqual(r["lifts_down"], [{"name": "Lift No. 2", "where": "Platform No.2 to Paid concourse"}])
         self.assertEqual(r["platforms"], {"Platform No. 3": ["NECC", "VASI"], "Platform No. 4": ["DSTO"]})
-        self.assertEqual(station_record({"station_name": "X"})["lifts"], [])
+        self.assertEqual(station_record({"station_name": "X"})["lifts"], {})
 
 
 if __name__ == "__main__":

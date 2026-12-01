@@ -632,16 +632,30 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     paint: { 'text-color': '#1c2b39', 'text-halo-color': '#ffffff', 'text-halo-width': 1.6, 'text-opacity': opening ? 0 : 1 } });
   const trains = trainLayer(map, [77.19, 28.6]);
   map.addLayer(trains);
-  trains.setTrack(spines);
-  trains.setStations(stations, links);
-  // Where the front coach, the women's coach, stops at each platform: a pink patch on the floor, from
-  // half a metre in from the edge to 2 m in, along the 22 m of coach 1. Not on Rapid Metro.
-  trains.setMarks(dirs.filter(d => d.ladies).flatMap(d => d.stops.flatMap((st, i) => {
-    const f = d.p.front[i], side = d.doorSide[i];
-    if (!d.plat[i] || f < 22) return [];
-    const ring = ribbon(slice(d.coords, d.s, f - 21.5, f - 0.5), 0.75, side * 2.9);
-    return ring ? [{ ring, z: heightAt(d.H, f - 11) + 1.115 }] : [];
-  })));
+  // The 3D track, stations and platform markings take a while to build (a few hundred ms), and
+  // from far out they are a pixel wide: built when the map first comes in past zoom 12, or once the
+  // page has settled, so the trains show first.
+  let built = false;
+  const build3d = () => {
+    if (built) return;
+    built = true;
+    trains.setTrack(spines);
+    trains.setStations(stations, links);
+    // Where the front coach, the women's coach, stops at each platform: a pink patch on the floor, from
+    // half a metre in from the edge to 2 m in, along the 22 m of coach 1. Not on Rapid Metro.
+    trains.setMarks(dirs.filter(d => d.ladies).flatMap(d => d.stops.flatMap((st, i) => {
+      const f = d.p.front[i], side = d.doorSide[i];
+      if (!d.plat[i] || f < 22) return [];
+      const ring = ribbon(slice(d.coords, d.s, f - 21.5, f - 0.5), 0.75, side * 2.9);
+      return ring ? [{ ring, z: heightAt(d.H, f - 11) + 1.115 }] : [];
+    })));
+  };
+  if (map.getZoom() >= 12) build3d();
+  else {
+    const near = () => { if (map.getZoom() >= 12) { map.off('zoom', near); build3d(); } };
+    map.on('zoom', near);
+    setTimeout(() => (window.requestIdleCallback || setTimeout)(build3d, { timeout: 4000 }), 3000);
+  }
   // A compass that turns and tilts the map back level, and a button back to the whole network.
   map.addControl(new maplibregl.NavigationControl({ showZoom: false, visualizePitch: true }), 'top-right');
   map.addControl({ onAdd() {
@@ -817,10 +831,9 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     if (fareTo.value) showFare();
     more.push(el('h3', '', 'Fare'), fareBox, fareOut, el('div', 'small aside', 'By DMRC’s distance slabs over the shortest way, and its own tables for the Airport Express and Rapid Metro, each part of a trip paid apart; checked against its journey planner. A fare at a slab’s edge can be one slab out.'));
     // Lifts and escalators: how many, and those DMRC lists as not working.
-    const lifts = (stationInfo[st.code] || {}).lifts || [];
-    if (lifts.length) {
-      const count = type => lifts.filter(l => l.type === type).length, down = lifts.filter(l => !l.working);
-      const kinds = [['Lift', 'lift'], ['Escalator', 'escalator'], ['Travelator', 'travelator']].map(([t, n]) => [count(t), n]).filter(([k]) => k)
+    const lifts = (stationInfo[st.code] || {}).lifts || {}, down = (stationInfo[st.code] || {}).lifts_down || [];
+    if (Object.keys(lifts).length) {
+      const kinds = [['Lift', 'lift'], ['Escalator', 'escalator'], ['Travelator', 'travelator']].map(([t, n]) => [lifts[t] || 0, n]).filter(([k]) => k)
         .map(([k, n]) => `${k} ${n}${k > 1 ? 's' : ''}`).join(', ');
       more.push(el('h3', '', 'Lifts and escalators'), el('div', '', `${kinds}; ${down.length ? `${down.length} not working:` : 'all working'} (DMRC, ${new Date(asOf).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })})`));
       if (down.length) { const ul = el('ul', 'small'); for (const l of down.slice(0, 6)) ul.append(el('li', '', `${l.name}, ${l.where}`)); if (down.length > 6) ul.append(el('li', '', `and ${down.length - 6} more`)); more.push(ul); }
@@ -1226,6 +1239,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
   // Runs on every screen refresh (requestAnimationFrame follows the display: 60, 120 or 144 Hz).
   // Trains are placed again only when the clock or day changed, so a paused map stops redrawing.
   let last = performance.now(), placedAt = null, night = null;
+  const placed = { at: -Infinity, t: null, day: null };
   // Passengers on the platforms of the stations near the middle of the view: those come since the
   // last train left, boarding while one stands there.
   const crowds = standing => {
@@ -1310,6 +1324,14 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     requestAnimationFrame(frame);
     weatherTick();
     if (placedAt === `${state.day} ${state.t}`) return;
+    // Trains are placed again only once the fastest could have moved half a pixel (about 25 m/s at
+    // the clock's speed; at most twice a second), so a zoomed-out map, where they creep, can stay idle
+    // between: placing every train every frame kept the browser too busy to answer typing. A jump of
+    // the clock, a new day or a followed train is placed at once.
+    const metresPerPx = 40075016.686 * Math.cos(28.6 * Math.PI / 180) / (512 * 2 ** map.getZoom());
+    const every = Math.min(500, 1000 * 0.5 * metresPerPx / (25 * state.speed)), dt = state.t - placed.t;
+    if (!follow && placed.day === state.day && dt > 0 && dt < 2 * state.speed * every / 1000 && now - placed.at < every) return;
+    Object.assign(placed, { at: now, t: state.t, day: state.day });
     placedAt = `${state.day} ${state.t}`;
     const cars = [], counts = Object.fromEntries(lines.map(l => [l.code, 0])), standing = new Map();
     const load = Math.min(arrivals(state.t) / 0.12, 1);  // how full the cars are: standing room at the peaks
@@ -1485,7 +1507,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     map.addSource('reveal', { type: 'geojson', data: fc([]) });
     map.addLayer({ id: 'reveal', type: 'line', source: 'reveal', paint: { 'line-color': ['get', 'color'], 'line-width': 2.5, 'line-opacity': 0.85 } }, 'stops');
     trains.setFade(0);
-    const EACH = 700, GAP = 250, ALL = (groups.length - 1) * GAP + EACH, t0 = performance.now();
+    const EACH = 450, GAP = 110, ALL = (groups.length - 1) * GAP + EACH, t0 = performance.now();
     const step = now => {
       const e = now - t0, feats = [];
       groups.forEach((g, i) => {
@@ -1497,7 +1519,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
       if (!focus) map.setPaintProperty('track', 'line-opacity', 0.55);
       for (const [layer, props] of [['stops', ['circle-opacity', 'circle-stroke-opacity']], ['names', ['text-opacity']]]) for (const p of props) map.setPaintProperty(layer, p, 1);
       setTimeout(() => { map.removeLayer('reveal'); map.removeSource('reveal'); }, 400);  // once the track has faded in under it
-      const f0 = performance.now(), up = now2 => { const f = Math.min((now2 - f0) / 800, 1); trains.setFade(f); if (f < 1) requestAnimationFrame(up); else resolve(); };
+      const f0 = performance.now(), up = now2 => { const f = Math.min((now2 - f0) / 400, 1); trains.setFade(f); if (f < 1) requestAnimationFrame(up); else resolve(); };
       requestAnimationFrame(up);
     };
     requestAnimationFrame(step);
