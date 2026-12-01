@@ -995,7 +995,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
   // the cab when the train comes out.
   const camFor = (d, at) => {
     const t = on(d, at), under = !at.path && inTunnel(d.H, at.front);
-    $('followText').classList.toggle('under', !!follow && follow.cab && under);
+    $('followText').classList.toggle('under', Boolean(follow.cab && under));  // a bare undefined would flip it every frame
     return follow.cab && !under ? cabView(t, at.front) : { ...view(t, at.front), ...(follow.cab ? { zoom: 18, pitch: 60 } : {}) };
   };
   $('cab').addEventListener('click', () => {
