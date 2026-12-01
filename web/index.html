@@ -157,6 +157,10 @@
     .grip { display: block; height: 20px; margin: -6px -10px 0; touch-action: none; cursor: grab; }
     .grip::before { content: ''; display: block; width: 36px; height: 4px; margin: 7px auto; border-radius: 2px; background: var(--rail); }
     #panel.half { max-height: 45dvh; }
+    /* The sheet has a maximum height but no set one, so the inner list's 100% height would be its whole
+       content, clipped: the sheet's body scrolls instead, without dragging the page or map with it. */
+    #full { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    #full > .inner { height: auto; overflow: visible; margin-right: 0; padding-right: 0; }
     .maplibregl-ctrl-top-right { top: auto; bottom: calc(var(--sheet, 64px) + 30px); }
     #panel #toggle svg { transform: rotate(180deg); }
     #panel.min #toggle svg { transform: none; }
