@@ -24,9 +24,13 @@
     "LN10": "Wikipedia (Airport Express Line): eight six-car CAF trains.",
     "LN11": "Wikipedia (Rapid Metro Gurgaon): trains operate in three-car configurations.",
     "LN5 LN6 LN9": "Assumed. The 8 Nov 2022 release says standard-gauge lines take up to 6 coaches and the fleet then had 22 four-coach trains, without naming their line. Wikipedia: Green and Violet stock was ordered mostly as 4-car trains (46 of 48); Grey uses the Pink/Magenta stock. Green is taken as 4, Violet and Grey as 6.",
-    "third_rail LN11": "Wikipedia (Rapid Metro Gurgaon): 'powered by a 750-volt direct current (DC) traction system supplied through a third rail'. Every other line is drawn with 25 kV overhead wires."
+    "third_rail LN11": "Wikipedia (Rapid Metro Gurgaon): 'powered by a 750-volt direct current (DC) traction system supplied through a third rail'. Every other line is drawn with 25 kV overhead wires.",
+    "no_womens_coach LN11": "Rapid Metro Gurugram trains have no coach reserved for women (the project owner, 2026-12-01)."
   },
   "third_rail": [
+    "LN11"
+  ],
+  "no_womens_coach": [
     "LN11"
   ]
 }

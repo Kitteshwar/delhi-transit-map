@@ -116,6 +116,10 @@
   #card h3 { margin: 12px 0 4px; font-size: 12px; font-weight: 600; color: var(--soft); }
   #card ul { list-style: none; margin: 0; padding: 0; }
   #card .of { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+  #card .fare { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+  #card .fare input { flex: 1; min-width: 0; height: 28px; padding: 0 8px; border: 1px solid var(--rail); border-radius: 6px; background: var(--fill); }
+  #card .miss { color: var(--red); }
+  #card details > summary { margin: 10px 0 2px; font-size: 12px; font-weight: 600; }
   #card .of span:not(.roundel) { display: inline-flex; gap: 5px; align-items: center; }
   #card li { margin: 3px 0; display: flex; gap: 8px; align-items: baseline; }
   #card .when { display: block; margin-top: 1px; font-variant-numeric: tabular-nums; font-weight: 600; }
@@ -171,6 +175,7 @@
 <div id="map"></div>
 <p id="intro" role="status" hidden>Every Delhi Metro train, where DMRC’s timetable has it now.<small id="introCount"></small></p>
 <section id="card" aria-labelledby="cardName" hidden></section>
+<datalist id="stationNames"></datalist>
 <div id="follow" hidden><span id="followText" role="status"></span>
   <button id="cab" class="link" type="button" aria-pressed="false">Driver&rsquo;s view</button>
   <button id="sound" class="link" type="button" aria-pressed="false" title="Door chimes, announcements and the horn, at 1x and 10x">Sound off</button>
@@ -236,7 +241,8 @@
   </details>
   <details id="more">
   <summary>About this map</summary>
-  <div class="small"><span class="swatch" style="background:#e75480"></span> Pink door panels mark the women's coach, at the front.
+  <div class="small"><span class="swatch" style="background:#e75480"></span> Pink door panels mark the women's coach, at the front, and a
+    pink patch on each platform where it stops (Rapid Metro has none).
     Each line runs its own number of coaches; the car design and band colour are the same on every line.
     Close up, only the cars in view are drawn in full detail.</div>
   <div class="small">Underground sections are drawn at their depth, seen through the map. Click a station, or search for one,
@@ -249,10 +255,11 @@
 </div>
 <script type="module">
 import { plan, profile, along, trainFront, doorsAt, nextDepartures, tripSpan, ringTurns, secs, slice, trainLength, nightAt, waiting, countRunning, arrivals, turnbacks, DWELL } from './motion.js';
-import { heights, crossings, viaduct, pierClear, interchangeLink, entranceLink, stationShape, leftOf, splay, ISLAND_G, carPoses, trackSections, smooth, ringSeam, heightAt, inTunnel, turnLoop, osmTurn } from './scene.js';
+import { heights, crossings, viaduct, pierClear, interchangeLink, entranceLink, stationShape, leftOf, splay, ISLAND_G, carPoses, trackSections, smooth, ringSeam, heightAt, inTunnel, turnLoop, osmTurn, ribbon } from './scene.js';
 import { findStations } from './search.js';
 import { project, timeAt, matchTrain, onTrack, nearestStation, toFront, metresApart } from './live.js';
 import { snapSheet, nearestDot, walkText, fade, lineMark, darkText } from './ui.js';
+import { network as fareNetwork, route, routeFare } from './fare.js';
 import { trainLayer, PEOPLE_ZOOM } from './train3d.js';
 import { weatherUrl, serviceDate, readWeather, weatherAt, describe, strength } from './weather.js';
 
@@ -421,7 +428,7 @@ async function load() {
       // platforms, towards it for an island (1 left, as on Delhi's left-running lines).
       const doorSide = stops.map(st => ((stationShape(st, coords, s, H, otherAt(t, st)).m > 0) !== island(st) ? -1 : 1));
       dirs.push({
-        code, dir, pattern, coords, s, H, cars, color, thirdRail, p, deps, trips, stops, doorSide, lineName: info[code].color_name, delays: new Map(),
+        code, dir, pattern, coords, s, H, cars, color, thirdRail, ladies: !(consists.no_womens_coach || []).includes(code), p, deps, trips, stops, doorSide, lineName: info[code].color_name, delays: new Map(),
         turns: ring ? Object.fromEntries(DAYS.map(day => [day, ringTurns(p, deps[day])])) : null,
         wrap: ring ? ringSeam(coords, s, stops[0].s, stops[stops.length - 1].s - stops[0].s) : null,
       });
@@ -509,7 +516,9 @@ async function load() {
       if (shapes.length) links.push(...entranceLink(shapes.reduce((a, b) => (gap(b, at) < gap(a, at) ? b : a)), at));
     }
   }
-  return { timetable: schedule.status, asOf: network.generated_at, places: places.places, tracks, loops, dirs, scene, spines, stations, links, index: Object.values(index), lines: codes.map(c => info[c]) };
+  return { timetable: schedule.status, asOf: network.generated_at, places: places.places, fares: fareNetwork(tracks.flatMap((t, i) => t.features.filter(f => f.properties.kind === 'track')
+      .flatMap(f => f.properties.hops.map(h => ({ from: h.from, to: h.to, m: h.track_m, line: codes[i] })))), network.interchanges || []),
+    stationInfo: network.stations, interchanges: network.interchanges || [], tracks, loops, dirs, scene, spines, stations, links, index: Object.values(index), lines: codes.map(c => info[c]) };
 }
 
 const shared = (() => {
@@ -591,7 +600,7 @@ map.on('load', () => {
   const timer = setTimeout(() => { fold(); watch.observe(box, { attributes: true, attributeFilter: ['class'] }); }, 6000);
   box.querySelector('.maplibregl-ctrl-attrib-button').addEventListener('click', () => { clearTimeout(timer); watch.disconnect(); }, { once: true, capture: true });
 });
-Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: status_, asOf, places, tracks, loops, dirs, scene, spines, stations, links, index, lines }]) => {
+Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: status_, asOf, places, fares, stationInfo, interchanges, tracks, loops, dirs, scene, spines, stations, links, index, lines }]) => {
   map.addSource('track', { type: 'geojson', data: fc([...tracks.flatMap(t => t.features.filter(f => f.properties.kind === 'track')),
     ...loops.map(l => ({ type: 'Feature', properties: { color: l.color }, geometry: { type: 'LineString', coordinates: l.coords } }))]) });
   // MapLibre extrusions cannot go below the street; the three.js layer draws what is under it.
@@ -620,6 +629,14 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
   map.addLayer(trains);
   trains.setTrack(spines);
   trains.setStations(stations, links);
+  // Where the front coach, the women's coach, stops at each platform: a pink patch on the floor, from
+  // half a metre in from the edge to 2 m in, along the 22 m of coach 1. Not on Rapid Metro.
+  trains.setMarks(dirs.filter(d => d.ladies).flatMap(d => d.stops.flatMap((st, i) => {
+    const f = d.p.front[i], side = d.doorSide[i];
+    if (!d.plat[i] || f < 22) return [];
+    const ring = ribbon(slice(d.coords, d.s, f - 21.5, f - 0.5), 0.75, side * 2.9);
+    return ring ? [{ ring, z: heightAt(d.H, f - 11) + 1.115 }] : [];
+  })));
   // A compass that turns and tilts the map back level, and a button back to the whole network.
   map.addControl(new maplibregl.NavigationControl({ showZoom: false, visualizePitch: true }), 'top-right');
   map.addControl({ onAdd() {
@@ -688,6 +705,47 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     return r;
   };
 
+  const info = code => (lines.find(l => l.code === code) || {}).color_name || code;
+  $('stationNames').replaceChildren(...index.map(x => Object.assign(document.createElement('option'), { value: words(x.name) })));
+  // For the last train each way from station st: at each change of line further on, whether the
+  // connecting line's last train there has already left (or leaves before DMRC's walking time is up).
+  const missCache = new Map();
+  const lastMisses = st => {
+    const key = `${st.code} ${state.day}`;
+    if (missCache.has(key)) return missCache.get(key);
+    const leaves = (d, code) => {  // the last departure of d from station code, or -Infinity
+      const i = d.stops.slice(0, -1).findIndex(x => x.code === code);
+      if (i < 0) return -Infinity;
+      let last = -Infinity;
+      d.deps[state.day].forEach((dep, k) => { const [a, b] = trip(d, k); if (a <= i && i < b) last = Math.max(last, dep + d.p.legs[i].start); });
+      return last;
+    };
+    const out = [];
+    for (const d of dirs) {
+      const i = d.stops.slice(0, -1).findIndex(x => x.code === st.code);
+      if (i < 0) continue;
+      const deps = d.deps[state.day];
+      let k = -1;
+      deps.forEach((dep, j) => { const [a, b] = trip(d, j); if (a <= i && i < b && (k < 0 || dep > deps[k])) k = j; });
+      if (k < 0) continue;
+      const [, end] = trip(d, k);
+      for (let j = i + 1; j <= end; j++) {
+        const here = d.stops[j].code, arrive = deps[k] + (j < d.p.legs.length ? d.p.legs[j].start : d.p.total) - DWELL;
+        for (const x of interchanges) {
+          const side = x.from === here && x.lines[0] === d.code ? [x.to, x.lines[1]] : x.to === here && x.lines[1] === d.code ? [x.from, x.lines[0]] : null;
+          if (!side) continue;
+          const [at, line] = side;
+          for (const e of dirs.filter(e => e.code === line)) {
+            const last = leaves(e, at);
+            if (last === -Infinity || arrive + (x.minutes || 0) * 60 <= last) continue;
+            out.push(`The last ${d.lineName} train ${towards(d, k)} (${hhmm(deps[k] + d.p.legs[i].start)} from here) reaches ${words(d.stops[j].name)} at ${hhmm(arrive)}: the last ${e.lineName} train ${towards(e)} from ${words(byCode[at] ? byCode[at].name : at)} leaves at ${hhmm(last)}.`);
+          }
+        }
+      }
+    }
+    missCache.set(key, out);
+    return out;
+  };
   // Station card: the next trains each way by the map's clock, changes of line, gates and hours.
   const card = { st: null, ticks: [] };
   const renderCard = () => {
@@ -729,6 +787,43 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
       const ch = el('ul', '');
       for (const c of st.changes) ch.append(el('li', '', c));
       rows.push(ch);
+    }
+    // The fare to another station, DMRC's way (see fare.js), and the way the fare is reckoned.
+    const fareBox = el('div', 'fare'), fareTo = Object.assign(el('input', ''), { type: 'search', placeholder: 'another station' }), fareOut = el('div', 'small');
+    fareTo.setAttribute('list', 'stationNames'); fareTo.setAttribute('aria-label', 'Fare to another station');
+    fareBox.append(el('span', '', 'Fare to'), fareTo);
+    const showFare = () => {
+      const to = index.find(x => words(x.name) === fareTo.value) || findStations(index, fareTo.value, 1)[0];
+      if (!fareTo.value.trim()) return fareOut.replaceChildren();
+      if (!to) return fareOut.replaceChildren(el('span', '', `No station called ${fareTo.value.trim()}.`));
+      const r = route(fares, st.code, to.code), f = routeFare(r), fs = routeFare(r, true);
+      if (!r) return fareOut.replaceChildren(el('span', '', `No way to ${words(to.name)} on the map.`));
+      const legs = r.legs.map((l, i) => (l.line ? `${i ? 'then ' : ''}${info(l.line)} to ${words(byCode[l.to] ? byCode[l.to].name : l.to)}` : `walk to ${words(byCode[l.to] ? byCode[l.to].name : l.to)}`)).join(', ');
+      const price = f === null ? 'The Airport Express and Rapid Metro have fares of their own, not worked out here.' : f === 0 ? 'No fare: a walk between stations.'
+        : `₹${f}${fs !== f ? ` (₹${fs} on a Sunday)` : ''}`;
+      fareOut.replaceChildren(el('div', '', `${words(to.name)}: ${price}`), el('div', '', `${(r.m / 1000).toFixed(1)} km, the shortest way: ${legs}.`));
+    };
+    fareTo.addEventListener('change', showFare);
+    fareTo.addEventListener('keydown', e => { if (e.key === 'Enter') showFare(); });
+    rows.push(el('h3', '', 'Fare'), fareBox, fareOut, el('div', 'small', 'By DMRC’s distance slabs over the shortest way, checked against its journey planner; a fare at a slab’s edge can be one slab out.'));
+    // Lifts and escalators: how many, and those DMRC lists as not working.
+    const lifts = (stationInfo[st.code] || {}).lifts || [];
+    if (lifts.length) {
+      const count = type => lifts.filter(l => l.type === type).length, down = lifts.filter(l => !l.working);
+      const kinds = [['Lift', 'lift'], ['Escalator', 'escalator'], ['Travelator', 'travelator']].map(([t, n]) => [count(t), n]).filter(([k]) => k)
+        .map(([k, n]) => `${k} ${n}${k > 1 ? 's' : ''}`).join(', ');
+      rows.push(el('h3', '', 'Lifts and escalators'), el('div', '', `${kinds}; ${down.length ? `${down.length} not working:` : 'all working'} (DMRC, ${new Date(asOf).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })})`));
+      if (down.length) { const ul = el('ul', 'small'); for (const l of down.slice(0, 6)) ul.append(el('li', '', `${l.name}, ${l.where}`)); if (down.length > 6) ul.append(el('li', '', `and ${down.length - 6} more`)); rows.push(ul); }
+    }
+    // The last train each way, and the changes of line it reaches too late for.
+    const missed = lastMisses(st);
+    if (missed.length) {
+      const box = el('details', ''), ul = el('ul', 'small');
+      box.append(el('summary', '', `Last trains: ${missed.length} connection${missed.length > 1 ? 's' : ''} missed`));
+      for (const m of missed.slice(0, 8)) ul.append(el('li', 'miss', m));
+      if (missed.length > 8) ul.append(el('li', '', `and ${missed.length - 8} more`));
+      box.append(ul);
+      rows.push(box);
     }
     if (st.gates.length) rows.push(el('h3', '', 'Gates'), el('div', '', `${st.gates.join(', ')} (OpenStreetMap)`));
     if (st.hours && st.hours[0]) rows.push(el('h3', '', 'Open'), el('div', '', `${st.hours[0].slice(0, 5)} to ${st.hours[1].slice(0, 5)}`));
@@ -909,9 +1004,14 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
   const followText = (d, k, at) => {
     const stop = doorsAt(d.p, at.tau, ...span(d, k)), late = lateOf(d, k);
     const i = stop ? stop.stop : d.p.front.findIndex(f => f > at.front);
+    // At or bound for a stop: its platform for this train (DMRC's list, by where the train goes) and
+    // the side its doors open.
+    const plats = i >= 0 && !at.path && (stationInfo[d.stops[i].code] || {}).platforms, ends = [d.stops[trip(d, k)[1]].code, d.stops[d.stops.length - 1].code];
+    const plat = plats && Object.keys(plats).find(name => ends.some(c => plats[name].includes(c)));
+    const doors = i >= 0 && !at.path && !at.turned ? ` ${plat ? `${plat.replace('Platform No.', 'Platform')}, d` : 'D'}oors open on the ${d.doorSide[i] > 0 ? 'left' : 'right'}.` : '';
     const where = at.path ? `Turning back past ${words(d.stops[d.stops.length - 1].name)}${d.loopOut.osm ? ', on the tail tracks' : ', round the loop'}.` : at.turned ? `Changing ends at ${words(d.stops[i].name)} to go back.` : stop ? `At ${words(d.stops[i].name)}.` : i >= 0 ? `Next stop ${words(d.stops[i].name)}.` : '';
     const live = late ? ` Live: ${Math.abs(late) < 30 ? 'on time' : `${Math.round(Math.abs(late) / 60)} min ${late > 0 ? 'late' : 'early'}`}.` : '';
-    return `Following a ${d.lineName} train ${towards(d, k)}. ${where}${live}`;
+    return `Following a ${d.lineName} train ${towards(d, k)}. ${where}${doors}${live}`;
   };
 
   map.on('click', e => {
@@ -1205,7 +1305,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
         const stop = at.path ? null : doorsAt(d.p, at.tau, ...span(d, k));
         if (stop && !at.turned) standing.set(`${di} ${stop.stop}`, (stop.stop < d.p.legs.length ? d.p.legs[stop.stop].start : Infinity) - at.tau);
         const extra = { color: focus && d.color !== focus.color ? (d.pale ||= fade(d.color, 0.75)) : d.color, thirdRail: d.thirdRail, train: `${di}:${k}`, open: stop ? stop.open : 0, side: stop ? d.doorSide[stop.stop] : 1,
-          turned: !!at.turned, moving: at.path ? at.moving : !stop, load };
+          turned: !!at.turned, moving: at.path ? at.moving : !stop, load, ladies: d.ladies };
         // Round the turn, or just in at the first platform from it: drawn on the turn's track.
         const pre = !at.path && d.pre && at.front <= d.pre.until, way = at.path || (pre ? d.pre : d);
         for (const c of carPoses(way.coords, way.s, at.front + (pre ? d.pre.off : 0), way.H, d.cars, at.path || pre ? null : d.wrap)) cars.push(Object.assign(c, extra));
@@ -1289,6 +1389,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
       const st = nearestStation(index, here, 400);
       if (!st) { $('liveChoices').replaceChildren(); return status('No station within 400 m of you.'); }
       status(`At ${st.name}. When your train pulls in, tap its direction.`);
+      goTo(st);  // its next trains, last trains and lifts
       $('liveChoices').replaceChildren(...dirs.filter(d => d.stops.slice(0, -1).some(x => x.code === st.code)).map(d => {
         const b = Object.assign(document.createElement('button'), { type: 'button', className: 'link', textContent: dirName(d) });
         b.addEventListener('click', () => {

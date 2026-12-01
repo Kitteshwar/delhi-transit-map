@@ -791,7 +791,7 @@ export function trainLayer(map, origin) {
         const ahead = c.turned ? c.last : c.lead;
         tint(meshes['cab.headlamp'], ahead ? LIT : OFF);
         tint(meshes['cab.taillamp'], ahead ? RED_OFF : RED);
-        if (c.lead) put(meshes['cab.ladies'], c.r);
+        if (c.lead && c.ladies) put(meshes['cab.ladies'], c.r);
       }
       if (c.panto) put(meshes.pantographs, c.r);
       if (c.panto && c.moving && sparkAt(c.train, c.car, clock)) put(meshes.sparks, c.r);
@@ -880,6 +880,7 @@ export function trainLayer(map, origin) {
       drawTrack(zoom);
       drawCars(zoom >= LOD_ZOOM ? lastView : null, gl.drawingBufferWidth, gl.drawingBufferHeight);
       people.visible = zoom >= PEOPLE_ZOOM;
+      if (statics.womens) statics.womens.visible = zoom >= 16;
       drawDots(zoom);
       renderer.resetState();
       renderer.render(scene, camera);
@@ -1037,6 +1038,22 @@ export function trainLayer(map, origin) {
       for (const m of [rings.material, dots.material]) { m.opacity = f; m.alphaTest = 0.5 * Math.max(f, 0.02); }
       map.triggerRepaint();
     },
+    // Where the women's coach stops on each platform: rings ([lon, lat]) of the floor marking, each with
+    // its height z. Call once; drawn from close in.
+    setMarks(marks) {
+      const pos = [];
+      for (const { ring, z } of marks) {
+        const pts = ring.slice(0, -1).map(toLocal).map(([x, y]) => new THREE.Vector2(x, y));
+        for (const tri of THREE.ShapeUtils.triangulateShape(pts, [])) for (const k of tri) pos.push(pts[k].x, pts[k].y, z);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.computeVertexNormals();
+      statics.womens = new THREE.Mesh(g, onTop(new THREE.MeshStandardMaterial({ color: 0xe75480, roughness: 0.7, side: THREE.DoubleSide }), 2));
+      statics.womens.frustumCulled = false;
+      world.add(statics.womens);
+      map.triggerRepaint();
+    },
     setNight(n) {
       sky.intensity = 2.2 - 1.5 * n; sun.intensity = 2.0 - 1.7 * n;
       for (const m of [MATERIALS.glass, ...(statics['station.window'] ? [statics['station.window'].material] : []),
@@ -1091,7 +1108,7 @@ export function trainLayer(map, origin) {
         c.b.set(lb[0], lb[1], zf + RAIL_TOP);
         // Doors open on the platform side, p.side of the way the train runs (1 left), the car's own
         // other side when it is turned round.
-        Object.assign(c, { train: p.train ?? null, car: p.car, moving: !!p.moving, turned: !!p.turned, load: p.load || 0, lead: p.lead, last: p.last, panto: !p.thirdRail && hasPantograph(p.car, p.cars), livery: livery(p.color || '#3b76c0'),
+        Object.assign(c, { train: p.train ?? null, car: p.car, ladies: p.ladies !== false, moving: !!p.moving, turned: !!p.turned, load: p.load || 0, lead: p.lead, last: p.last, panto: !p.thirdRail && hasPantograph(p.car, p.cars), livery: livery(p.color || '#3b76c0'),
                            open: p.open || 0, doorSide: (flip ? -1 : 1) * (p.side || 1), spin: (flip ? -1 : 1) * (p.s || 0) / WHEEL_R });
         return c;
       });

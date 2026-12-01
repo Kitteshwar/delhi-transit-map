@@ -136,13 +136,18 @@ at "Interaction".
 
 ## Features for riders, round 2
 
-- [ ] Fare between two stations from DMRC's fare table (the planner API returns it).
-- [ ] For the followed train, the platform and which door side opens at each stop, from the
+- [x] Fare between two stations from DMRC's fare table (the planner API returns it). Worked out
+  instead, as DMRC does: distance slabs over the shortest way, a slab cheaper on Sundays; 661 of
+  677 planner answers match, the rest are one slab out at a slab's edge. Not for the Airport
+  Express or Rapid Metro, which have fares of their own.
+- [x] For the followed train, the platform and which door side opens at each stop, from the
   island/side data in `stations.json`.
-- [ ] Lift and escalator availability where DMRC publishes it, on the station card.
-- [ ] Last train tonight from the station you are at, with a warning when you would miss the
+- [x] Lift and escalator availability where DMRC publishes it, on the station card. As of the
+  last network fetch, not live.
+- [x] Last train tonight from the station you are at, with a warning when you would miss the
   connection at an interchange.
-- [ ] The women's coach marked on the platform (front of the train, by direction), for GPS mode.
+- [x] The women's coach marked on the platform (front of the train, by direction), for GPS mode.
+  Not on Rapid Metro, which has no women's coach (its cars lost their pink panels too).
 
 ## Data and accuracy
 

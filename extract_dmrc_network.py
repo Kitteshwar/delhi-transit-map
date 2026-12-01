@@ -183,6 +183,13 @@ def station_record(st):
         "opening_time": st.get("opening_time"),
         "closing_time": st.get("closing_time"),
         "lines": [l["line_code"] for l in st.get("metro_lines", []) if isinstance(l, dict)],
+        # Lifts, escalators and travelators, and whether DMRC lists each as working (status).
+        "lifts": [{"type": (l.get("lift_type") or "").strip(), "name": (l.get("name") or "").strip(),
+                   "where": (l.get("description_location") or "").strip(), "working": l.get("status") is not False}
+                  for l in st.get("lifts") or [] if isinstance(l, dict)],
+        # Which platform the trains towards each end leave from: {platform name: [end station codes]}.
+        "platforms": {p["platform_name"]: [t["station_code"] for t in (p.get("train_towards"), p.get("train_towards_second")) if t]
+                      for p in st.get("platforms") or [] if isinstance(p, dict) and p.get("platform_name")},
     }
 
 

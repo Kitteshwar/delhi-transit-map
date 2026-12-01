@@ -1,0 +1,66 @@
+// Fares and routes between stations, worked out the way DMRC prices a trip: by the shortest
+// distance over the network, in distance slabs, a slab cheaper on Sundays (checked against DMRC's
+// journey planner: 661 of 677 station pairs on the same fare; the rest sit within 200 m of a slab
+// edge, where DMRC's own distances differ from OSM's track). The Airport Express and Rapid Metro
+// have fares of their own, not worked out here. Pure, for the tests.
+
+export const SLABS = [[2000, 11, 11], [5000, 21, 11], [12000, 32, 21], [21000, 43, 32], [32000, 54, 43], [Infinity, 64, 54]];  // [up to m, other days, Sunday]
+export const OWN_FARES = ['LN10', 'LN11'];
+
+export const fareFor = (m, sunday = false) => SLABS.find(([up]) => m <= up)[sunday ? 2 : 1];
+
+// The network as a graph: hops [{from, to, m, line}] both ways, and a change between lines at a
+// station (or a walk to another one, from DMRC's interchanges [{from, to, lines, minutes}]).
+export function network(hops, changes) {
+  const g = new Map(), add = (a, b, m, line) => (g.get(a) || g.set(a, []).get(a)).push({ to: b, m, line });
+  for (const h of hops) { add(`${h.from} ${h.line}`, `${h.to} ${h.line}`, h.m, h.line); add(`${h.to} ${h.line}`, `${h.from} ${h.line}`, h.m, h.line); }
+  for (const x of changes) {
+    const [a, b] = [`${x.from} ${x.lines[0]}`, `${x.to} ${x.lines[1]}`];
+    add(a, b, 0, null); add(b, a, 0, null);
+  }
+  const lines = new Map();  // station code -> its lines
+  for (const k of g.keys()) { const [c, l] = k.split(' '); (lines.get(c) || lines.set(c, new Set()).get(c)).add(l); }
+  return { g, lines };
+}
+
+// The shortest way from station a to b: {m, legs: [{line, from, to}], lines}, changes costing a
+// metre so that of two ways the same length the one with fewer changes wins; null when b cannot be
+// reached. A walk between two stations is a leg with line null.
+export function route({ g, lines }, a, b) {
+  if (!lines.has(a) || !lines.has(b)) return null;
+  const dist = new Map(), prev = new Map(), heap = [];
+  const push = (k, d) => { heap.push([d, k]); heap.sort((x, y) => x[0] - y[0]); };
+  for (const l of lines.get(a)) { dist.set(`${a} ${l}`, 0); push(`${a} ${l}`, 0); }
+  // Changing line at a station is free here; at the end, any of b's lines will do.
+  const same = k => { const [c] = k.split(' '); return [...lines.get(c)].map(l => `${c} ${l}`).filter(x => x !== k); };
+  let end = null;
+  while (heap.length) {
+    const [d, k] = heap.shift();
+    if (d > dist.get(k)) continue;
+    if (k.split(' ')[0] === b) { end = k; break; }
+    for (const e of [...(g.get(k) || []), ...same(k).map(to => ({ to, m: 0, line: undefined }))]) {
+      const nd = d + e.m + (e.line === undefined || e.line === null ? 1 : 0);
+      if (nd < (dist.get(e.to) ?? Infinity)) { dist.set(e.to, nd); prev.set(e.to, [k, e.line]); push(e.to, nd); }
+    }
+  }
+  if (!end) return null;
+  const steps = [];
+  for (let k = end; prev.has(k); k = prev.get(k)[0]) steps.unshift([prev.get(k)[0], k, prev.get(k)[1]]);
+  const legs = [];
+  let m = 0;
+  for (const [x, y, line] of steps) {
+    const [cx] = x.split(' '), [cy, ly] = y.split(' ');
+    if (line === undefined) continue;  // a change of line in the station
+    const step = (g.get(x) || []).find(e => e.to === y);
+    m += step.m;
+    const last = legs[legs.length - 1];
+    if (!line && cx === cy) continue;  // a change of line in one station, not a walk
+    if (line && last && last.line === line) last.to = cy;
+    else legs.push({ line, from: cx, to: cy });
+  }
+  if (!legs.length) return { m: 0, legs: [], lines: [] };
+  return { m, legs, lines: [...new Set(legs.map(l => l.line).filter(Boolean))] };
+}
+
+// The fare for a route, or null when it uses a line with its own fares.
+export const routeFare = (r, sunday = false) => (!r || r.lines.some(l => OWN_FARES.includes(l)) ? null : r.m ? fareFor(r.m, sunday) : 0);

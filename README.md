@@ -107,7 +107,16 @@ published timetable exists, so train positions are modelled.
   DMRC's walking time for each change of line, OSM's gate numbers and DMRC's opening hours. A place
   drops a pin and opens its nearest station.
 - **Follow a train**: click a train and the camera rides with it, turning with the track, with its
-  destination and next stop in a bar. Dragging or turning the map stops it.
+  destination and next stop in a bar, the platform it uses there (DMRC's list) and the side its
+  doors open. Dragging or turning the map stops it.
+- **For riders**: a station card works out the fare to any other station as DMRC does (distance
+  slabs over the shortest way, a slab cheaper on Sundays; checked against 677 answers from DMRC's
+  journey planner, 661 the same, the rest one slab out where a trip ends at a slab's edge; not for
+  the Airport Express or Rapid Metro, which have fares of their own), with the way and its changes.
+  It counts the lifts and escalators and names the ones DMRC lists as not working (as of the
+  network fetch), and lists the changes of line that the last train each way reaches too late
+  for. A pink patch on each platform marks where the women's coach stops (none on Rapid Metro,
+  which has no women's coach). "I'm at a station" opens that station's card.
 - **The city around it**: OSM's buildings in 3D from close in, from OpenFreeMap's vector tiles.
 - **Live from where you are (optional)**: tap "I'm at a station" when your train pulls in, or
   "I'm on a train" to follow it by GPS, and the map runs that train as late or early as it really
