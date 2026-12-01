@@ -35,11 +35,11 @@ TRACK_HALF_M = 2.25  # half the distance between the two tracks, for a route OSM
 HERE = Path(__file__).resolve().parent
 # OSM route (network, ref) per DMRC line: by default the line number on Delhi Metro, with an
 # extension (LN7EXTN) found on its parent line's routes.
-OSM_ROUTES = {"LN10": ("Delhi Metro", "AEx"), "LN11": ("Rapid Metro Gurgaon", "RMGL")}
+OSM_ROUTES = {"LN10": ("Delhi Metro", "AEx"), "LN11": ("Rapid Metro Gurgaon", "RMGL"), "AQUA": ("Noida Metro", "Aqua Line")}  # AQUA: data/nmrc.json
 # Stations OSM names differently from DMRC, checked by position: DMRC's North Pitampura is 170 m
 # from OSM's "Haiderpur Village" (its Prashant Vihar is 15 m from OSM's "North Pitampura - Prashant
 # Vihar"), and both are the stops between Haiderpur Badli Mor and Madhuban Chowk in each source.
-OSM_NAMES = {"NPPR": "Haiderpur Village"}
+OSM_NAMES = {"NPPR": "Haiderpur Village", "AQ02": "Rainbow Metro Station"}  # NMRC's Noida Sector 50, between Sector 51 and 76 in both
 
 
 def osm_route(code):

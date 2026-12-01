@@ -68,9 +68,9 @@ published timetable exists, so train positions are modelled.
   light the tunnel walls. The pantographs spark now and then.
 - **Turning back at the ends**: a train that ends its run at a line's end goes on past the
   platform onto the other track, waits at its platform, and is the train that next leaves from
-  there, so a followed train carries on back down the line. At 9 ends (Rithala, Samaypur Badli,
+  there, so a followed train carries on back down the line. At 10 ends (Rithala, Samaypur Badli,
   Noida Electronic City, Yamuna Bank, Satguru Ram Singh Marg, Shiv Vihar, Maujpur-Babarpur,
-  Botanical Garden and Rapid Metro's Sector 55-56) it does so on OpenStreetMap's own tail tracks and
+  Botanical Garden, Rapid Metro's Sector 55-56 and the Aqua Line's Depot) it does so on OpenStreetMap's own tail tracks and
   crossovers: out past the crossover, a minute to change ends, and back over it. At the others OSM
   maps no track past the platforms joined to the other track, so both tracks carry on into a
   standard loop of 60 m radius at the end's height, drawn like the rest of the track. Rapid
@@ -148,6 +148,10 @@ flowchart LR
   H["config/headways.json<br/>estimated headways"] --> S[headways.py] --> SC[("data/schedule.json")]
   N --> S
   DMRC --> D[fetch_dmrc_timetable.py] --> SC
+  NMRC["NMRC's Train Timings page<br/>first and last trains,<br/>headways, fares"] --> NM[fetch_nmrc_timetable.py] --> NJ[("data/nmrc.json")]
+  OSM --> NM
+  NJ --> F
+  NJ --> W
   T --> D
   C["config/consists.json<br/>coaches, power"] --> W
   N --> W["web/index.html<br/>motion.js, scene.js,<br/>train3d.js, search.js, ui.js,<br/>weather.js"]
@@ -161,13 +165,14 @@ flowchart LR
 | DMRC's website API (undocumented) | 254 stations, each line's station order, station-to-station run times | `data/network.json` | 2026-11-17 |
 | OpenStreetMap, through Overpass | Track geometry, stop positions, platform outlines, tunnel and viaduct stretches | `data/track/*.geojson` | 2026-11-24 (Blue Line 2026-11-18) |
 | OpenStreetMap, through Overpass | Station entrances (railway=subway_entrance) and their gate numbers | `data/entrances.json` | 2026-11-26 |
-| OpenStreetMap, through Overpass | Tail tracks and crossovers past the ends of 9 lines' platforms, as a way for trains to turn back | `data/turnbacks.json` | 2026-12-01 |
+| OpenStreetMap, through Overpass | Tail tracks and crossovers past 10 line ends' platforms, as a way for trains to turn back | `data/turnbacks.json` | 2026-12-02 |
 | OpenStreetMap, through Overpass | 200 notable places (with a wikidata tag) within 1.5 km of 91 stations, for the search | `data/places.json` | 2026-11-30 |
 | OpenFreeMap (OpenMapTiles schema, OSM data) | Building outlines and heights, loaded live | not stored | live |
 | [Open-Meteo](https://open-meteo.com) (CC BY 4.0) | Hourly temperature, rain, visibility and conditions, and the day's sunrise and sunset, loaded live | not stored | live |
 | English Wikipedia station articles (CC BY-SA), found from OSM's station nodes; OSM | Island or side platforms, depths underground; station building and area outlines | `data/stations.json` | 2026-11-30 |
 | DMRC press releases, Wikipedia | Coaches per train, third-rail power on Rapid Metro | `config/consists.json` (sources inside) | 2026-11 |
 | DMRC's journey planner (undocumented) | Every departure, and where each train starts and ends, for 28 Nov 2026 | `data/schedule.json` | 2026-11-30 |
+| NMRC's Train Timings page (nmrcnoida.com) | The Aqua Line's first and last train at each station, its headways and its fare table; station positions from OSM | `data/nmrc.json` | 2026-12-02 |
 | DMRC press releases, then estimates | The fallback timetable, for a direction the planner gives no trains for | `config/headways.json` (sources inside) | 2026-11 |
 
 Viaduct height, tunnel depth (but for the 9 stations with a published depth), platform and car
@@ -212,7 +217,8 @@ python3 -m http.server 8765 --bind 127.0.0.1   # then open http://127.0.0.1:8765
 ```
 
 To rebuild the data: `extract_dmrc_network.py`, then
-`fetch_osm_track.py --line LN1 --line LN2 ...`, then `fetch_osm_entrances.py`, `fetch_osm_turnbacks.py`, `fetch_dmrc_fares.py`, `fetch_osm_places.py`, `fetch_station_facts.py`, `headways.py` and
+`fetch_osm_track.py --line LN1 --line LN2 ...`, then `fetch_nmrc_timetable.py` and
+`fetch_osm_track.py --network data/nmrc.json --line AQUA`, then `fetch_osm_entrances.py`, `fetch_osm_turnbacks.py`, `fetch_dmrc_fares.py`, `fetch_osm_places.py`, `fetch_station_facts.py`, `headways.py` and
 `fetch_dmrc_timetable.py`; `check_dmrc.py` says when DMRC has changed since. Tests:
 `python3 -m unittest discover -s tests` and `node --test tests/*.mjs`.
 
@@ -475,6 +481,39 @@ and Aerocity to Tughlakabad is not on DMRC's list. Over 124 stations the median 
 largest 353 s (Samaypur Badli-bound Yellow Line trains at Rohini Sector 18, 19), 31 over two minutes: the hop sums run
 a few minutes off DMRC's own times along the longer lines, and Rapid Metro's planner now runs every
 6 minutes against the 7 min 20 s fetched for 28 Nov.
+
+## fetch_nmrc_timetable.py
+
+Noida Metro's Aqua Line (NMRC, 21 stations, Noida Sector 51 to the Depot), from NMRC's own
+[Train Timings](https://www.nmrcnoida.com/Passenger-Information/Metro-Rail/Train-Timings) page, as
+`data/nmrc.json`: stations, hops, fares, the change to the Blue Line and the timetable, in the
+shapes `network.json` and `schedule.json` use. The page adds them to DMRC's when it loads, so
+re-running DMRC's scripts leaves the Aqua Line alone.
+
+```
+python3 fetch_nmrc_timetable.py
+python3 fetch_osm_track.py --network data/nmrc.json --line AQUA
+```
+
+- Hop times are the gaps between the last train's times (given to the second) at one station and
+  the next, the mean of the two directions where both are given: 43 minutes end to end.
+- Trains leave each end from the first train to the last at NMRC's headways: 6 min 35 s at the
+  peak, 10 min off peak, Monday to Friday. NMRC does not say when the peak is, nor the weekend
+  headway: the peak is taken as 08:00-11:00 and 17:00-21:00, as `config/headways.json` has
+  DMRC's, and the weekend as 10 minutes. Sunday starts at 08:00.
+- NMRC's first trains show two starting part way, at 06:00 on Monday to Saturday: Noida Sector 142
+  towards the Depot and Sector 144 towards Sector 51. A station whose first train comes over two
+  minutes before one from the end could reach it starts a train of its own.
+- Fares by stations travelled: ₹10 for one, 15 for two, 20 for 3-6, 30 for 7-9, 40 for 10-16 and
+  50 beyond; on Sundays and national holidays 10, 10, 15, 20, 30 and 40. A trip that also uses
+  DMRC's lines pays each part apart.
+- Station positions are OSM's stop nodes on the Aqua Line routes, paired in order. OSM calls Noida
+  Sector 50 "Rainbow Metro Station". The colour is OSM's `colour=aqua`, shown as #007c85 with high
+  contrast on. Trains are 4 coaches (Wikipedia). No women's coach is marked: neither NMRC's pages
+  nor Wikipedia say whether one is reserved.
+- The change between Sector 52 (Blue Line) and Noida Sector 51 is a walk over the foot bridge.
+  Neither operator gives a time, so it is put at 75 m a minute along 1.3 times the straight line
+  (5 minutes), marked `estimated`.
 
 ## headways.py
 

@@ -1,7 +1,7 @@
 // Offline tests for web/fare.js. Run: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fareFor, network, route, routeFare } from '../web/fare.js';
+import { byStations, fareFor, network, route, routeFare } from '../web/fare.js';
 
 test('fares by distance slab, a slab cheaper on Sundays', () => {
   // DMRC's planner on 2 and 6 December 2026 (Wednesday, Sunday): Rajiv Chowk to Mandi House,
@@ -25,7 +25,7 @@ const NET = network([
 test('the shortest way, its legs and its changes', () => {
   const r = route(NET, 'S1', 'S5');
   assert.equal(r.m, 6000);
-  assert.deepEqual(r.legs, [{ line: 'LN1', from: 'S1', to: 'S3', m: 2000 }, { line: 'LN3', from: 'S3', to: 'S5', m: 4000 }]);  // a change at S3, no walk
+  assert.deepEqual(r.legs, [{ line: 'LN1', from: 'S1', to: 'S3', m: 2000, n: 2 }, { line: 'LN3', from: 'S3', to: 'S5', m: 4000, n: 2 }]);  // a change at S3, no walk
   assert.equal(routeFare(r), 32);
   const walk = route(NET, 'S2', 'S7');
   assert.deepEqual(walk.legs.map(l => l.line), ['LN1', 'LN3', null, 'LN2']);  // a walk from S5 to S6
@@ -54,4 +54,20 @@ test('the Airport Express and Rapid Metro by table, each part of a trip paid apa
   assert.equal(fare('SKRP', 'S55'), 31);  // on Rapid Metro alone, its table fare
   assert.equal(fare('NDI', 'APOT'), 64);
   assert.equal(routeFare(route(net, 'RCK', 'APOT'), false, {}), null);  // no table: no fare
+});
+
+test('the Aqua Line by stations travelled, NMRC\u2019s table, paid apart from DMRC\u2019s part', () => {
+  // NMRC's fare table (2 Dec 2026): 1 station ₹10, 2 ₹15, 3-6 ₹20, 7-9 ₹30, 10-16 ₹40, 17 or more ₹50; Sunday 10, 10, 15, 20, 30, 40.
+  const slabs = [[1, 10, 10], [2, 15, 10], [6, 20, 15], [9, 30, 20], [16, 40, 30], [null, 50, 40]];
+  assert.deepEqual([1, 2, 3, 6, 7, 16, 17, 20].map(n => byStations(slabs, n)), [10, 15, 20, 20, 30, 40, 50, 50]);
+  assert.deepEqual([1, 2, 3, 9, 20].map(n => byStations(slabs, n, true)), [10, 10, 15, 20, 40]);
+  const net = network([
+    { from: 'B1', to: 'SFTN', m: 3000, line: 'LN3' },
+    ...['AQ01', 'AQ02', 'AQ03', 'AQ04'].slice(0, -1).map((c, i) => ({ from: c, to: `AQ0${i + 2}`, m: 1000, line: 'AQUA' })),
+  ], [{ from: 'SFTN', to: 'AQ01', lines: ['LN3', 'AQUA'], minutes: 5 }]);
+  const fare = (a, b, sunday) => routeFare(route(net, a, b), sunday, { AQUA: slabs });
+  assert.equal(fare('AQ01', 'AQ04'), 20);  // 3 stations
+  assert.equal(fare('AQ02', 'AQ01'), 10);
+  assert.equal(fare('B1', 'AQ03'), 21 + 15);  // 3 km on the Blue Line, a walk, 2 stations on the Aqua Line
+  assert.equal(fare('B1', 'AQ03', true), 11 + 10);
 });

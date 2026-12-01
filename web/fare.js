@@ -8,7 +8,7 @@
 // lines (Rajiv Chowk to Sector 55-56: ₹54 to Sikanderpur, ₹20 on, ₹74). Pure, for the tests.
 
 export const SLABS = [[2000, 11, 11], [5000, 21, 11], [12000, 32, 21], [21000, 43, 32], [32000, 54, 43], [Infinity, 64, 54]];  // [up to m, other days, Sunday]
-export const OWN_FARES = ['LN10', 'LN11'];
+export const OWN_FARES = ['LN10', 'LN11', 'AQUA'];
 
 export const fareFor = (m, sunday = false) => SLABS.find(([up]) => m <= up)[sunday ? 2 : 1];
 
@@ -58,30 +58,33 @@ export function route({ g, lines }, a, b) {
     m += step.m;
     const last = legs[legs.length - 1];
     if (!line && cx === cy) continue;  // a change of line in one station, not a walk
-    if (line && last && last.line === line) { last.to = cy; last.m += step.m; }
-    else legs.push({ line, from: cx, to: cy, m: step.m });
+    if (line && last && last.line === line) { last.to = cy; last.m += step.m; last.n += 1; }
+    else legs.push({ line, from: cx, to: cy, m: step.m, n: 1 });
   }
   if (!legs.length) return { m: 0, legs: [], lines: [] };
   return { m, legs, lines: [...new Set(legs.map(l => l.line).filter(Boolean))] };
 }
 
 // The fare for a route: the slabs for each stretch on DMRC's own lines, plus the Airport Express or
-// Rapid Metro table fare for each ride on those (tables: {LN10: {"A B": fare}, LN11: {...}}). null
+// Rapid Metro table fare for each ride on those (tables: {LN10: {"A B": fare}, LN11: {...}}), and the
+// Aqua Line's by stations travelled (tables.AQUA, byStations' slabs). null
 // when a table has no fare for a ride, or there is no route.
 export const SIKANDERPUR = 'SKRP';
+// NMRC's fare by stations travelled: slabs [[up to n stations (null: any more), Monday to Saturday, Sunday]].
+export const byStations = (slabs, n, sunday = false) => slabs.find(([up]) => up === null || n <= up)[sunday ? 2 : 1];
 export function routeFare(r, sunday = false, tables = {}) {
   if (!r) return null;
   const parts = [];
   for (const l of r.legs) {
     const own = OWN_FARES.includes(l.line), last = parts[parts.length - 1];
-    if (last && (own ? last.line === l.line : !last.own)) { last.to = l.to; last.m += l.m; }
-    else parts.push({ own, line: own ? l.line : null, from: l.from, to: l.to, m: l.m });
+    if (last && (own ? last.line === l.line : !last.own)) { last.to = l.to; last.m += l.m; last.n += l.n; }
+    else parts.push({ own, line: own ? l.line : null, from: l.from, to: l.to, m: l.m, n: l.n });
   }
   const dmrc = parts.some(p => !p.own && p.m > 0);
   let fare = 0;
   for (const p of parts) {
     if (!p.own) { if (p.m > 0) fare += fareFor(p.m, sunday); continue; }
-    const t = tables[p.line] || {}, f = t[`${p.from} ${p.to}`] ?? t[`${p.to} ${p.from}`];
+    const t = tables[p.line] || {}, f = Array.isArray(t) ? byStations(t, p.n, sunday) : t[`${p.from} ${p.to}`] ?? t[`${p.to} ${p.from}`];
     if (f === undefined) return null;
     fare += f - (p.line === 'LN11' && dmrc && [p.from, p.to].includes(SIKANDERPUR) ? 11 : 0);
   }

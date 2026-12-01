@@ -220,9 +220,10 @@ test('station layout: along the platform, between both tracks, at rail height or
 
 test('real data for every line: a trip plan per track, every station built, trains on the rail', () => {
   const schedule = JSON.parse(readFileSync(new URL('../data/schedule.json', import.meta.url)));
+  Object.assign(schedule.lines, JSON.parse(readFileSync(new URL('../data/nmrc.json', import.meta.url))).schedule.lines);  // as the page adds it
   const consists = JSON.parse(readFileSync(new URL('../config/consists.json', import.meta.url)));
   const files = readdirSync(new URL('../data/track/', import.meta.url)).filter(f => f.endsWith('.geojson'));
-  assert.equal(files.length, 13);
+  assert.equal(files.length, 14);
   for (const file of files) {
     const fc = JSON.parse(readFileSync(new URL(`../data/track/${file}`, import.meta.url)));
     for (const t of fc.features.filter(f => f.properties.kind === 'track')) {

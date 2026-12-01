@@ -183,7 +183,7 @@
 </head>
 <body>
 <div id="map"></div>
-<p id="intro" role="status" hidden>Every Delhi Metro train, where DMRC’s timetable has it now.<small id="introCount"></small></p>
+<p id="intro" role="status" hidden>Every Delhi Metro and Noida Metro train, where the timetable has it now.<small id="introCount"></small></p>
 <section id="card" aria-labelledby="cardName" hidden></section>
 <datalist id="stationNames"></datalist>
 <div id="follow" hidden><span id="followText" role="status"></span>
@@ -258,7 +258,7 @@
   <div class="small">Underground sections are drawn at their depth, seen through the map. Click a station, or search for one,
     to fly to it. Right-drag (on a phone, two fingers) to tilt and turn. Hold still on the map to drop a pin and see the
     nearest station.</div>
-  <div class="small">Track and stations &copy; OpenStreetMap contributors; station order and run times from DMRC.
+  <div class="small">Track and stations &copy; OpenStreetMap contributors; station order and run times from DMRC, and for the Aqua Line from NMRC.
     Viaduct height, tunnel depth, station buildings and cars are drawn to typical sizes; the livery is approximate.</div>
   </details>
   </div></div>
@@ -379,6 +379,9 @@ function nowIst() {
   return { t, day: DAY_OF_WEEK[dow] };
 }
 
+// DMRC's names are capitals ("RAJIV CHOWK"): shown as words.
+const words = s => s.toLowerCase().replace(/(^|[\s(\-./])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
+
 async function getJson(url) {
   const r = await fetch(url);
   if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
@@ -388,8 +391,14 @@ async function getJson(url) {
 // One entry per line, pattern and direction (track, heights, trip plan, departures), plus the static scene.
 // Every line with a timetable is drawn; schedule key "LN5:1" is LN5's second pattern.
 async function load() {
-  const [schedule, consists, network, entrances, facts, places, turnbacks, fareTables] = await Promise.all(
-    ['../data/schedule.json', '../config/consists.json', '../data/network.json', '../data/entrances.json', '../data/stations.json', '../data/places.json', '../data/turnbacks.json', '../data/fares.json'].map(getJson));
+  const [schedule, consists, network, entrances, facts, places, turnbacks, fareTables, nmrc] = await Promise.all(
+    ['../data/schedule.json', '../config/consists.json', '../data/network.json', '../data/entrances.json', '../data/stations.json', '../data/places.json', '../data/turnbacks.json', '../data/fares.json', '../data/nmrc.json'].map(getJson));
+  // Noida Metro's Aqua Line (NMRC's timings, see fetch_nmrc_timetable.py), in DMRC's shapes.
+  Object.assign(network.stations, nmrc.stations);
+  network.lines.push(...nmrc.lines);
+  network.interchanges = [...(network.interchanges || []), ...nmrc.interchanges];
+  Object.assign(schedule.lines, nmrc.schedule.lines);
+  for (const l of nmrc.lines) if (l.fare_by_stations) fareTables[l.code] = l.fare_by_stations;
   if (contrast) for (const l of network.lines) if (CONTRAST[l.code]) l.color = CONTRAST[l.code];
   const info = Object.fromEntries(network.lines.map(l => [l.code, l]));
   const codes = [...new Set(Object.keys(schedule.lines).map(k => k.split(':')[0]))];
@@ -512,9 +521,9 @@ async function load() {
   for (const x of network.interchanges || []) {
     const [A, B] = [[x.from, x.lines[0]], [x.to, x.lines[1]]].map(([st, line]) => built.get(`${info[line].color} ${st}`));
     if (A && B && A !== B) links.push(...interchangeLink(A, B));
-    const walk = x.minutes ? `${x.minutes} min` : 'no time given';
+    const walk = x.minutes ? `${x.estimated ? 'about ' : ''}${x.minutes} min` : 'no time given';
     const change = x.from === x.to ? `${name(x.lines[0])} and ${name(x.lines[1])}, ${walk}`
-      : `${name(x.lines[0])} here and ${name(x.lines[1])} at ${B ? B.name : x.to} by ${x.via.join(', ')}, ${walk}`;
+      : `${name(x.lines[0])} at ${words(A ? A.name : x.from)} and ${name(x.lines[1])} at ${words(B ? B.name : x.to)}, ${x.via.length ? `by ${x.via.join(', ')}` : 'a walk'}, ${walk}`;
     for (const code of new Set([x.from, x.to])) if (index[code]) index[code].changes.push(change);
   }
   // Street entrances where OSM maps them, each to the nearest of its station's lines' platforms.
@@ -572,7 +581,7 @@ const fly = o => (calm ? map.jumpTo(o) : map.flyTo(o));
 queueMicrotask(() => { new ResizeObserver(layout).observe($('panel')); layout(); });
 // Each line's colour with at least 4.5:1 contrast on white (DMRC's yellow, pink and grey have under 2:1).
 const CONTRAST = { LN1: '#b3191f', LN2: '#8a6a00', LN3: '#1f5fb0', LN4: '#1f5fb0', LN5: '#2e7d32', LN6: '#6a0dcc', LN7: '#b8327f',
-  LN7EXTN: '#b8327f', LN8: '#a3009f', LN8EXTN: '#a3009f', LN9: '#545b62', LN10: '#b84a00', LN11: '#004d80' };
+  LN7EXTN: '#b8327f', LN8: '#a3009f', LN8EXTN: '#a3009f', LN9: '#545b62', LN10: '#b84a00', LN11: '#004d80', AQUA: '#007c85' };
 // The whole network first, unless the link names a view; the opening flight goes in from there.
 const WHOLE = { center: [77.15, 28.6], zoom: 10.2, pitch: 45, bearing: 0 };
 const map = window.map = new maplibregl.Map({
@@ -624,8 +633,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
   map.addLayer({ id: 'track', type: 'line', source: 'track', paint: { 'line-color': ['get', 'color'], 'line-opacity': opening ? 0 : 0.55, 'line-width': 2 } });
   map.addLayer({ id: 'viaduct', type: 'fill-extrusion', source: 'scene', filter: part('pier'), paint: extrude('#9a958c') });
   // Station names, under each station's middle; MapLibre drops the ones that would overlap.
-  // DMRC's names are capitals ("RAJIV CHOWK"); shown as words. All of it goes in as text, not HTML.
-  const words = s => s.toLowerCase().replace(/(^|[\s(\-./])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
+  // Station names, as words (see words), go in as text, not HTML.
   map.addSource('names', { type: 'geojson', data: fc(index.map(st => ({ type: 'Feature', properties: { code: st.code, name: words(st.name), color: st.colors[0], colors: st.colors.join(' '), change: st.colors.length > 1 },
     geometry: { type: 'Point', coordinates: st.at } }))) });
   // A route-map stop under each name: white with a ring in the line's colour, an interchange's in ink.
@@ -677,9 +685,9 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
 
   // Where the departures come from: DMRC's journey planner, or for a direction it gave none, the estimate.
   const timetable = { dmrc: 'DMRC\u2019s timetable', mixed: 'DMRC\u2019s timetable (estimated where it gives none)' }[status_] || 'the estimated timetable';
-  $('source').textContent = status_ === 'dmrc' ? 'Timetable from DMRC\u2019s journey planner. Train positions are modelled.'
-    : status_ === 'mixed' ? 'Timetable from DMRC\u2019s journey planner, estimated for a few directions. Train positions are modelled.'
-    : 'Timetable estimated, not DMRC\u2019s. Train positions are modelled.';
+  $('source').textContent = (status_ === 'dmrc' ? 'Timetable from DMRC\u2019s journey planner'
+    : status_ === 'mixed' ? 'Timetable from DMRC\u2019s journey planner, estimated for a few directions'
+    : 'Timetable estimated, not DMRC\u2019s') + ', and the Aqua Line\u2019s from NMRC\u2019s first and last trains and headways. Train positions are modelled.';
   // Where train k of d goes: the last stop of its trip, the line's end for most.
   const tripOn = (d, k, day) => (d.trips[day] && d.trips[day][k]) || [0, d.stops.length - 1], trip = (d, k) => tripOn(d, k, state.day);
   const towards = (d, k) => (d.wrap ? 'round the ring' : `to ${words(d.stops[k === undefined ? d.stops.length - 1 : trip(d, k)[1]].name)}`);
@@ -808,11 +816,11 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
       li.append(stripe, dir);
       list.append(li);
     }
-    rows.push(list, el('div', 'small aside', `Counting down by the map\u2019s clock and ${timetable}. Tap a time to follow that train.`));
+    rows.push(list, el('div', 'small aside', `Counting down by the map\u2019s clock and ${st.lines.includes('Aqua Line') ? 'NMRC\u2019s first and last trains and headways' : timetable}. Tap a time to follow that train.`));
     // The rest folded under one heading: open on a wide screen, shut on a phone, as the visitor left it.
     const more = [];
     if (st.changes.length) {
-      more.push(el('h3', '', 'Changing lines (DMRC\u2019s walking time)'));
+      more.push(el('h3', '', 'Changing lines (walking time)'));
       const ch = el('ul', '');
       for (const c of st.changes) ch.append(el('li', '', c));
       more.push(ch);
@@ -837,7 +845,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     fareTo.addEventListener('change', showFare);
     fareTo.addEventListener('keydown', e => { if (e.key === 'Enter') showFare(); });
     if (fareTo.value) showFare();
-    more.push(el('h3', '', 'Fare'), fareBox, fareOut, el('div', 'small aside', 'By DMRC’s distance slabs over the shortest way, and its own tables for the Airport Express and Rapid Metro, each part of a trip paid apart; checked against its journey planner. A fare at a slab’s edge can be one slab out.'));
+    more.push(el('h3', '', 'Fare'), fareBox, fareOut, el('div', 'small aside', 'By DMRC’s distance slabs over the shortest way, its own tables for the Airport Express and Rapid Metro, and NMRC’s by stations travelled for the Aqua Line, each part of a trip paid apart; checked against DMRC’s journey planner. A fare at a slab’s edge can be one slab out.'));
     // Lifts and escalators: how many, and those DMRC lists as not working.
     const lifts = (stationInfo[st.code] || {}).lifts || {}, down = (stationInfo[st.code] || {}).lifts_down || [];
     if (Object.keys(lifts).length) {
@@ -908,7 +916,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
       x.fillStyle = css('--ink'); x.font = `600 ${15 * k}px Hind, system-ui, sans-serif`; x.textBaseline = 'middle';
       x.fillText(`Delhi Metro at ${hhmm(state.t)}, ${state.day} timetable: ${$('total').textContent} trains running`, 12 * k, h + bar / 2);
       x.fillStyle = css('--soft'); x.font = `400 ${11 * k}px Hind, system-ui, sans-serif`; x.textAlign = 'right';
-      x.fillText('© OpenStreetMap contributors, OpenFreeMap, DMRC, Open-Meteo', w - 12 * k, h + bar / 2);
+      x.fillText('© OpenStreetMap contributors, OpenFreeMap, DMRC, NMRC, Open-Meteo', w - 12 * k, h + bar / 2);
       cv.toBlob(blob => {
         const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `delhi-metro-${hhmm(state.t).replace(':', '')}.png` });
         a.click();

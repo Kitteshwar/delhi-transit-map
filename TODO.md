@@ -151,7 +151,7 @@ at "Interaction".
 
 ## Data and accuracy
 
-- [ ] Noida's Aqua Line (NMRC): a second fetcher for its timetable.
+- [x] Noida's Aqua Line (NMRC): a second fetcher for its timetable (`fetch_nmrc_timetable.py`).
 - [ ] OSM-mapped platforms and foot bridges where they exist, in place of the generated ones.
 - [x] Phase 4 extensions (Majlis Park to Maujpur, Janakpuri West to RK Ashram, Aerocity to
   Tughlakabad) as sections open; keep `network.json` current. `check_dmrc.py` says when DMRC's
