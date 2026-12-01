@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { heights, crossings, LEVEL_M, heightAt, inTunnel, ribbon, carPoses, trackSections, viaduct, pierClear, interchangeLink, entranceLink, splay, lean, leftOf, ISLAND_G, STACK_M, LIFT_OUT_M, stationShape, smooth, ringSeam, DECK_M, DEPTH_M, RAMP_M, STEP, CAR_W, turnLoop, LOOP_R } from '../web/scene.js';
+import { heights, crossings, LEVEL_M, heightAt, inTunnel, ribbon, carPoses, trackSections, viaduct, pierClear, interchangeLink, entranceLink, splay, lean, leftOf, ISLAND_G, STACK_M, LIFT_OUT_M, stationShape, smooth, ringSeam, DECK_M, DEPTH_M, RAMP_M, STEP, CAR_W, turnLoop, LOOP_R, osmTurn } from '../web/scene.js';
 import { CAR_M, GAP_M, BOGIE_M, TRAIN_M, plan, slice } from '../web/motion.js';
 
 const M = 6371008.8 * Math.PI / 180, KX = M * Math.cos(28.6 * Math.PI / 180);
@@ -269,4 +269,32 @@ test('a turning loop joins the end of the arriving track to the start of the dep
   near(t.piece.s[t.piece.s.length - 1], t.s[t.s.length - 1] - 250 - 390, 1e-6);  // the new part alone: all but 250 m of a, 390 m of b
   // Tracks that do not end together get no loop.
   assert.equal(turnLoop(a, { ...b, coords: b.coords.map(([lon, lat]) => [lon - 0.001, lat]) }, 200, 200), null);
+});
+
+test('a turn on OSM\'s track: out past the crossover, change ends, back over it onto the other track', () => {
+  const M = 111195, k = M * Math.cos(28.6 * Math.PI / 180), P = (x, y) => [77 + x / k, 28.6 + y / M], back = ([lon, lat]) => [(lon - 77) * k, (lat - 28.6) * M];
+  const flat = (L, z = 12) => ({ h: Array(Math.floor(L / STEP) + 2).fill(z), tunnel: Array(Math.floor(L / STEP) + 2).fill(false) });
+  // Routes end at the platforms (y = 0); OSM's tail tracks go on to y = 400, a crossover joins them
+  // from x = 2, y = 150 back to x = -2, y = 100. OSM's east way lies 3 m east of the route.
+  const a = { coords: [P(2, -1000), P(2, 0)], s: [0, 1000], H: flat(1000), front: 1000 };
+  const b = { coords: [P(-2, 0), P(-2, -1000)], s: [0, 1000], H: flat(1000, 12), front: 0 };
+  const legs = [[P(5, 0), P(5, 150), P(5, 340)], [P(5, 340), P(5, 150), P(-2, 100), P(-2, 0)]];
+  const t = osmTurn(a, b, legs, 190, 200, 200);
+  assert.equal(t.phases.length, 2);
+  const [one, two] = t.phases, at = (ph, d) => back(slice(ph.coords, ph.s, d, d)[0]);
+  near(at(one, one.sIn)[0], 2, 0.01); near(at(one, one.sIn)[1], 0, 0.01);        // from the arriving front, on the route
+  near(at(one, one.sIn - 150)[1], -150, 0.01);                                    // its cars behind it on the route
+  near(at(one, one.sOut)[0], 5, 0.01); near(at(one, one.sOut)[1], 340, 0.01);    // out to the change of ends, on OSM's way
+  assert.ok(Math.abs(at(one, one.sIn + 30)[0] - 3.5) < 0.01);                      // eased across, half way at 30 m
+  near(at(two, two.sIn)[1], 150, 0.01);                                           // its new front, a train's length back from there
+  near(at(two, two.sOut)[0], -2, 0.01); near(at(two, two.sOut)[1], 0, 0.01);    // to the departing front
+  near(at(two, two.sOut + 150)[1], -150, 0.01);                                   // and on along the departing route
+  assert.ok(one.H.h.every(z => Math.abs(z - 12) < 1e-9) && two.H.h.every(z => Math.abs(z - 12) < 1e-9));
+  // Drawn: the way out, and the way back from where it leaves the way out.
+  assert.equal(t.pieces.length, 2);
+  assert.ok(back(t.pieces[1].coords[0])[1] <= 150 + 0.01 && back(t.pieces[1].coords[0])[1] >= 149);
+  // A loop is one phase, front to front.
+  const loop = osmTurn(a, b, [[P(2, 0), P(30, 100), P(0, 150), P(-30, 100), P(-2, 0)]], 0, 200, 200);
+  assert.equal(loop.phases.length, 1);
+  near(at(loop.phases[0], loop.phases[0].sOut)[0], -2, 0.01);
 });

@@ -413,3 +413,50 @@ export function turnLoop(a, b, keepA, keepB) {
   return { coords, s, H, sIn: a.front - startA, sOut: offB + b.front,
            piece: { coords: mid.map(ll), s: midS, H: sample(midS[midS.length - 1], across) } };
 }
+
+// A turn on OSM's own track (fetch_osm_turnbacks.py): out from the arriving front along legs[0] to
+// where the train stops to change ends, then back along legs[1] (its first `skip` metres retrace the
+// end of legs[0]) to the departing front. a and b as turnLoop. Each leg is eased onto the route's
+// track over its first (or last) BLEND metres, where OSM's way and the route lie a few metres apart.
+// Returns {phases: [{coords, s, H, sIn, sOut}], pieces: [{coords, s, H}]}: the way the train's
+// front runs in each phase, and the new track to draw.
+const BLEND = 60;
+export function osmTurn(a, b, legs, skip, keepA, keepB) {
+  const o = legs[0][0], kx = M_PER_DEG * Math.cos(o[1] * Math.PI / 180);
+  const xy = ([lon, lat]) => [(lon - o[0]) * kx, (lat - o[1]) * M_PER_DEG], ll = ([x, y]) => [o[0] + x / kx, o[1] + y / M_PER_DEG];
+  const lengths = pts => pts.reduce((acc, p, i) => (i ? [...acc, acc[i - 1] + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1])] : [0]), []);
+  const dense = P => P.flatMap((p, i) => {  // a point every 5 m at most, so the easing below is smooth
+    if (!i) return [p];
+    const q = P[i - 1], n = Math.max(1, Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / 5));
+    return Array.from({ length: n }, (_, k) => [q[0] + (p[0] - q[0]) * (k + 1) / n, q[1] + (p[1] - q[1]) * (k + 1) / n]);
+  });
+  const ease = (pts, to, fromEnd, over) => {  // move the leg's start (or end) onto `to`, fading out over `over` metres
+    const P = dense(pts.map(xy)), d = lengths(P), L = d[d.length - 1], at = fromEnd ? P[P.length - 1] : P[0], T = xy(to);
+    return P.map((p, i) => { const f = Math.max(0, 1 - (fromEnd ? L - d[i] : d[i]) / over); return [p[0] + (T[0] - at[0]) * f, p[1] + (T[1] - at[1]) * f]; });
+  };
+  const sample = (L, at) => { const H = { h: [], tunnel: [] }; for (let d = 0; d <= L + STEP; d += STEP) { const [z, t] = at(Math.min(d, L)); H.h.push(z); H.tunnel.push(t); } return H; };
+  const aEnd = slice(a.coords, a.s, a.front, a.front)[0], bEnd = slice(b.coords, b.s, b.front, b.front)[0];
+  const outLen = lengths(legs[0].map(xy)).at(-1);
+  const out = ease(legs[0], aEnd, false, Math.min(BLEND, Math.max(outLen - skip, 5)));
+  const back = legs.length > 1 ? ease(legs[1], bEnd, true, BLEND) : null;
+  const zA = heightAt(a.H, a.front), zB = heightAt(b.H, b.front), deep = inTunnel(a.H, a.front) || inTunnel(b.H, b.front);
+  // The route's track behind the arriving front, and on past the departing front.
+  const startA = Math.max(0, a.front - keepA), head = slice(a.coords, a.s, startA, a.front).map(xy);
+  const tail = slice(b.coords, b.s, b.front, Math.min(b.front + keepB, b.s[b.s.length - 1])).map(xy);
+  const way = (pts, z) => { const s = lengths(pts); return { coords: pts.map(ll), s, H: sample(s.at(-1), z) }; };
+  const lenHead = lengths(head).at(-1);
+  const zOut = d => (d <= lenHead ? [heightAt(a.H, startA + d), inTunnel(a.H, startA + d)] : [zA, deep]);
+  if (!back) {  // round a loop: the one leg goes from front to front
+    const loop = ease(out.map(ll), bEnd, true, BLEND), P = [...head, ...loop.slice(1), ...tail.slice(1)], end = lenHead + lengths(loop).at(-1);
+    const turn = way(P, d => (d <= lenHead ? zOut(d) : d >= end ? [heightAt(b.H, b.front + d - end), inTunnel(b.H, b.front + d - end)] : [zA + (zB - zA) * (d - lenHead) / (end - lenHead), deep]));
+    return { phases: [{ ...turn, sIn: lenHead, sOut: end }], pieces: [way(loop, d => [zA + (zB - zA) * d / (end - lenHead), deep])] };
+  }
+  const first = way([...head, ...out.slice(1)], zOut);
+  const backLen = lengths(back).at(-1);
+  const zBack = d => (d <= backLen ? [zA + (zB - zA) * Math.max(0, d - skip) / Math.max(backLen - skip, 1), deep] : [heightAt(b.H, b.front + d - backLen), inTunnel(b.H, b.front + d - backLen)]);
+  const second = way([...back, ...tail.slice(1)], zBack);
+  // The track to draw: all of the way out, and the way back after the stretch it retraces.
+  const backS = lengths(back), rest = back.filter((p, i) => backS[i] >= skip - 0.5);  // from the joint, where it leaves the way out
+  return { phases: [{ ...first, sIn: lenHead, sOut: first.s.at(-1) }, { ...second, sIn: skip, sOut: backLen }],
+           pieces: [way(out, () => [zA, deep]), way(rest, d => [zA + (zB - zA) * d / Math.max(lengths(rest).at(-1), 1), deep])] };
+}

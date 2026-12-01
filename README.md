@@ -63,13 +63,15 @@ published timetable exists, so train positions are modelled.
   grab poles, ceiling lights and a lit route strip over each door in the line's colour, and
   standing passengers at the peaks. In tunnel the headlamps throw a beam ahead and the windows
   light the tunnel walls. The pantographs spark now and then.
-- **Turning loops**: past each end of every line but the Pink Line ring, both tracks carry on into
-  a loop of 60 m radius at the end's height (on the viaduct, at the street or in tunnel), drawn
-  like the rest of the track. A train that ends its run at a line's end goes round the loop onto
-  the other track, waits at its platform, and is the train that next leaves from there, so a
-  followed train carries on back down the line. The loops are drawn to one size, not traced from
-  each terminus's real track, which OSM's route data does not include. Rapid Metro's Cyber City end, where its
-  tracks already run one way round, gets none. Trains that turn back part way along (Yellow Line
+- **Turning back at the ends**: a train that ends its run at a line's end goes on past the
+  platform onto the other track, waits at its platform, and is the train that next leaves from
+  there, so a followed train carries on back down the line. At 9 ends (Rithala, Samaypur Badli,
+  Noida Electronic City, Yamuna Bank, Satguru Ram Singh Marg, Shiv Vihar, Maujpur-Babarpur,
+  Botanical Garden and Rapid Metro's Sector 55-56) it does so on OpenStreetMap's own tail tracks and
+  crossovers: out past the crossover, a minute to change ends, and back over it. At the others OSM
+  maps no track past the platforms joined to the other track, so both tracks carry on into a
+  standard loop of 60 m radius at the end's height, drawn like the rest of the track. Rapid
+  Metro's Cyber City end, where its tracks end 693 m apart, gets neither. Trains that turn back part way along (Yellow Line
   trains at Vishwavidyalaya, for one) wait with their lamps swapped and move across as they leave.
 - **Driver's view**: while following a train, the camera can ride ahead of its cab at a driver's
   eye height, looking down the line. Underground it stays at street level over the tunnel, as
@@ -120,6 +122,9 @@ flowchart LR
   OSM --> E[fetch_osm_entrances.py] --> EN[("data/entrances.json")]
   T --> E
   EN --> W
+  OSM --> TB[fetch_osm_turnbacks.py] --> TJ[("data/turnbacks.json")]
+  T --> TB
+  TJ --> W
   OSM --> PL[fetch_osm_places.py] --> PJ[("data/places.json")]
   T --> PL
   PJ --> W
@@ -139,6 +144,7 @@ flowchart LR
 | DMRC's website API (undocumented) | 254 stations, each line's station order, station-to-station run times | `data/network.json` | 2026-11-17 |
 | OpenStreetMap, through Overpass | Track geometry, stop positions, platform outlines, tunnel and viaduct stretches | `data/track/*.geojson` | 2026-11-24 (Blue Line 2026-11-18) |
 | OpenStreetMap, through Overpass | Station entrances (railway=subway_entrance) and their gate numbers | `data/entrances.json` | 2026-11-26 |
+| OpenStreetMap, through Overpass | Tail tracks and crossovers past the ends of 9 lines' platforms, as a way for trains to turn back | `data/turnbacks.json` | 2026-12-01 |
 | OpenStreetMap, through Overpass | 200 notable places (with a wikidata tag) within 1.5 km of 91 stations, for the search | `data/places.json` | 2026-11-30 |
 | OpenFreeMap (OpenMapTiles schema, OSM data) | Building outlines and heights, loaded live | not stored | live |
 | [Open-Meteo](https://open-meteo.com) (CC BY 4.0) | Hourly temperature, rain, visibility and conditions, and the day's sunrise and sunset, loaded live | not stored | live |
@@ -189,7 +195,7 @@ python3 -m http.server 8765 --bind 127.0.0.1   # then open http://127.0.0.1:8765
 ```
 
 To rebuild the data: `extract_dmrc_network.py`, then
-`fetch_osm_track.py --line LN1 --line LN2 ...`, then `fetch_osm_entrances.py`, `fetch_osm_places.py`, `fetch_station_facts.py`, `headways.py` and
+`fetch_osm_track.py --line LN1 --line LN2 ...`, then `fetch_osm_entrances.py`, `fetch_osm_turnbacks.py`, `fetch_osm_places.py`, `fetch_station_facts.py`, `headways.py` and
 `fetch_dmrc_timetable.py`. Tests:
 `python3 -m unittest discover -s tests` and `node --test tests/*.mjs`.
 
@@ -360,6 +366,17 @@ Asks Overpass for every `railway=subway_entrance` node in the Delhi NCR box and 
 station whose OSM stop node (from `data/track/*.geojson`) is nearest, within 250 m, keeping its
 gate number (`ref`) where OSM has one. Writes `data/entrances.json`:
 `{"stations": {"RCK": [{"at": [77.2193402, 28.6340158], "ref": "2"}, ...]}}`. Entrances (c) OpenStreetMap
+contributors, ODbL.
+
+## fetch_osm_turnbacks.py
+
+For each end of each line (rings excepted), looks on OSM's subway, light-rail and monorail ways
+for how a train turns back: from where the arriving train's front stops to where the departing
+train's front stands, either straight round a loop, or out past a joint (a crossover or a
+turnout) to a point a train's length and 15 m beyond it, then back through the joint onto the
+other track. Trains take no joint sharper than 35 degrees. Writes `data/turnbacks.json`:
+`{"ends": [{"line": "LN1", "station": "RI", "kind": "reverse", "legs": [[[lon, lat], ...], [...]], "skip": 198}, ...]}`,
+the second leg's first `skip` metres retracing the first's end. Track (c) OpenStreetMap
 contributors, ODbL.
 
 ## fetch_osm_places.py
