@@ -213,7 +213,7 @@ python3 -m http.server 8765 --bind 127.0.0.1   # then open http://127.0.0.1:8765
 
 To rebuild the data: `extract_dmrc_network.py`, then
 `fetch_osm_track.py --line LN1 --line LN2 ...`, then `fetch_osm_entrances.py`, `fetch_osm_turnbacks.py`, `fetch_dmrc_fares.py`, `fetch_osm_places.py`, `fetch_station_facts.py`, `headways.py` and
-`fetch_dmrc_timetable.py`. Tests:
+`fetch_dmrc_timetable.py`; `check_dmrc.py` says when DMRC has changed since. Tests:
 `python3 -m unittest discover -s tests` and `node --test tests/*.mjs`.
 
 ## Credits and licence
@@ -453,6 +453,28 @@ gives no trains for keeps its estimate; `sources` in the output says which.
 ```
 python3 fetch_dmrc_timetable.py --date 2026-11-28
 ```
+
+## check_dmrc.py
+
+Checks the data against DMRC now, for the two things that go stale, and exits 1 when either is
+off. The network: DMRC's line and station lists against `data/network.json`, so a Phase 4 section
+opening (a new line, a terminus that moves, new stations) says to re-run `extract_dmrc_network.py`
+and the steps after it. Drift: at 5 stations along each line and direction, the next train the
+journey planner has leaving there now, against the map's next one (the stored departure plus the
+hop times, as `web/motion.js` runs it). DMRC publishes no live running data, so this measures the
+timetable and the hop times, not late trains. About 130 questions, under a minute.
+
+```
+python3 check_dmrc.py             # now
+python3 check_dmrc.py --at 18:30  # another time today, IST
+```
+
+On 2 Dec 2026 at 18:30 the network matched. Of Phase 4, Majlis Park to Maujpur runs as part of
+the Pink Line ring, Janakpuri West to RK Ashram is open only as far as Krishna Park Extension,
+and Aerocity to Tughlakabad is not on DMRC's list. Over 124 stations the median gap was 40 s and the
+largest 353 s (Samaypur Badli-bound Yellow Line trains at Rohini Sector 18, 19), 31 over two minutes: the hop sums run
+a few minutes off DMRC's own times along the longer lines, and Rapid Metro's planner now runs every
+6 minutes against the 7 min 20 s fetched for 28 Nov.
 
 ## headways.py
 

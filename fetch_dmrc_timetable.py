@@ -126,6 +126,21 @@ def trips(n, off, departures, leg):
     return sorted(out)
 
 
+def directions(schedule, lines, track_dir):
+    """Each schedule key and direction as the map runs it (Rapid Metro's reverse skips its loop):
+    (key, direction, stop codes in order, hop seconds from the first stop to each, line colour)."""
+    jobs = []
+    for key in schedule["lines"]:
+        code, _, pattern = key.partition(":")
+        features = [f["properties"] for f in json.loads((track_dir / f"{code}.geojson").read_text())["features"]
+                    if f["properties"]["pattern"] == int(pattern or 0)]
+        for direction in ("forward", "reverse"):
+            seq = [s["code"] for s in sorted((s for s in features if s["kind"] == "stop" and s["direction"] == direction), key=lambda s: s["seq"])]
+            hops = next(f["hops"] for f in features if f["kind"] == "track" and f["direction"] == direction)
+            jobs.append((key, direction, seq, [sum(h["seconds"] for h in hops[:i]) for i in range(len(seq))], lines[code]["color_name"]))
+    return jobs
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--network", type=Path, default=HERE / "data" / "network.json")
@@ -138,18 +153,7 @@ def main(argv=None):
     lines = {ln["code"]: ln for ln in json.loads(args.network.read_text())["lines"]}
     schedule = json.loads(args.schedule.read_text())
 
-    # The first two stops of each direction as the map runs it (Rapid Metro's reverse skips its loop).
-    jobs = []
-    for key in schedule["lines"]:
-        code, _, pattern = key.partition(":")
-        stops = [f["properties"] for f in json.loads((args.track_dir / f"{code}.geojson").read_text())["features"]
-                 if f["properties"]["kind"] == "stop" and f["properties"]["pattern"] == int(pattern or 0)]
-        for direction in ("forward", "reverse"):
-            seq = [s["code"] for s in sorted((s for s in stops if s["direction"] == direction), key=lambda s: s["seq"])]
-            hops = next(f["properties"]["hops"] for f in json.loads((args.track_dir / f"{code}.geojson").read_text())["features"]
-                        if f["properties"]["kind"] == "track" and f["properties"]["direction"] == direction
-                        and f["properties"]["pattern"] == int(pattern or 0))
-            jobs.append((key, direction, seq, [sum(h["seconds"] for h in hops[:i]) for i in range(len(seq))], lines[code]["color_name"]))
+    jobs = directions(schedule, lines, args.track_dir)
 
     def one(job):
         key, direction, seq, off, color = job
