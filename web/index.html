@@ -18,6 +18,17 @@
     unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
   /* Signboard slate on white; the only colours are the lines' own. */
   :root { --ink: #1c2b39; --soft: #5b6b7a; --paper: #fff; --rail: #e3e7ec; --fill: #f1f3f6; --red: #c0282c; }
+  /* Dark: the same signboard slate, lit at night. */
+  :root.dark { --ink: #e8edf2; --soft: #9aa8b6; --paper: #141c24; --rail: #2c3946; --fill: #1d2833; --red: #ff7a73; color-scheme: dark; }
+  .dark .maplibregl-ctrl-group, .dark .maplibregl-ctrl-attrib, .dark .maplibregl-popup-content { background: var(--paper); color: var(--ink); }
+  .dark .maplibregl-ctrl-attrib a { color: var(--soft); }
+  .dark .maplibregl-ctrl button .maplibregl-ctrl-icon, .dark .maplibregl-ctrl-attrib-button { filter: invert(1); }
+  .dark .maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: var(--paper); }
+  .dark .maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: var(--paper); }
+  .dark .maplibregl-popup-close-button { color: var(--ink); }
+  /* A line's roundel: its number on its colour, as on the route maps in the stations. */
+  .roundel { display: inline-grid; place-items: center; flex: none; width: 17px; height: 17px; border-radius: 50%;
+             font-size: 10.5px; font-weight: 600; line-height: 1; padding-top: 1px; box-sizing: border-box; vertical-align: -3px; }
   html, body, #map { margin: 0; height: 100%; }
   body { font: 400 13px/1.4 Hind, system-ui, sans-serif; color: var(--ink); }
   button, input { font: inherit; color: inherit; }
@@ -61,7 +72,7 @@
   .running .soft { display: block; margin-top: 2px; font-size: 12px; }
   #intro { position: absolute; left: 50%; bottom: 16%; z-index: 1; transform: translateX(-50%); width: min(640px, calc(100% - 32px));
            margin: 0; text-align: center; font-size: clamp(20px, 3.2vw, 30px); font-weight: 600; line-height: 1.25; color: var(--ink);
-           text-shadow: 0 0 2px #fff, 0 0 12px #fff, 0 0 24px #fff; pointer-events: none; transition: opacity .8s ease; }
+           text-shadow: 0 0 2px var(--paper), 0 0 12px var(--paper), 0 0 24px var(--paper); pointer-events: none; transition: opacity .8s ease; }
   #intro.gone { opacity: 0; }
   #intro small { display: block; margin-top: 6px; font-size: 15px; font-weight: 400; color: var(--soft); }
   .soft { color: var(--soft); }
@@ -91,7 +102,7 @@
   .lines .status { grid-column: 2 / -1; margin-top: -3px; color: var(--red); font-size: 11.5px; }
   .lines li.disrupted .name { color: var(--red); }
   .lines li.idle .strip { opacity: .45; }
-  .lines button.name { padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+  .lines button.name { padding: 0; border: 0; background: none; text-align: left; cursor: pointer; display: flex; gap: 6px; align-items: center; }
   .lines button.name:hover { text-decoration: underline; }
   .lines li.focus .name { font-weight: 600; }
   .lines.focusing li:not(.focus) { opacity: .4; }
@@ -104,6 +115,8 @@
   #card h2 { margin: 0 28px 2px 0; font-size: 18px; line-height: 1.2; font-weight: 600; }
   #card h3 { margin: 12px 0 4px; font-size: 12px; font-weight: 600; color: var(--soft); }
   #card ul { list-style: none; margin: 0; padding: 0; }
+  #card .of { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+  #card .of span:not(.roundel) { display: inline-flex; gap: 5px; align-items: center; }
   #card li { margin: 3px 0; display: flex; gap: 8px; align-items: baseline; }
   #card .when { display: block; margin-top: 1px; font-variant-numeric: tabular-nums; font-weight: 600; }
   #card .when > span { white-space: nowrap; }
@@ -198,7 +211,8 @@
   <div class="row"><button id="now" class="link" type="button">Jump to now</button>
     <button id="whole" class="link" type="button">Show the whole network</button>
     <button id="dayRun" class="link" type="button">Play the day</button>
-    <button id="share" class="link" type="button">Copy a link to this view</button></div>
+    <button id="share" class="link" type="button">Copy a link to this view</button>
+    <button id="photo" class="link" type="button">Save a picture</button></div>
   <h2 id="lines-title">Trains running</h2>
   <div class="small">Each dot is a train, above its line one way and below it the other.</div>
   <ul id="counts" class="lines" aria-labelledby="lines-title"><li>Loading the timetable&hellip;</li></ul>
@@ -217,6 +231,7 @@
   <summary>Display</summary>
   <label><input id="calm" type="checkbox"> Reduce motion: trains paused until you press play, no camera flights</label>
   <label><input id="contrast" type="checkbox"> High-contrast line colours</label>
+  <label><input id="dark" type="checkbox"> Dark theme</label>
   <div class="small">Keyboard: Tab to the map, then arrows move it, + and &minus; zoom, and Shift with the arrows turns and tilts it.</div>
   </details>
   <details id="more">
@@ -237,7 +252,7 @@ import { plan, profile, along, trainFront, doorsAt, nextDepartures, tripSpan, ri
 import { heights, crossings, viaduct, pierClear, interchangeLink, entranceLink, stationShape, leftOf, splay, ISLAND_G, carPoses, trackSections, smooth, ringSeam, heightAt, inTunnel, turnLoop, osmTurn } from './scene.js';
 import { findStations } from './search.js';
 import { project, timeAt, matchTrain, onTrack, nearestStation, toFront, metresApart } from './live.js';
-import { snapSheet, nearestDot, walkText, fade } from './ui.js';
+import { snapSheet, nearestDot, walkText, fade, lineMark, darkText } from './ui.js';
 import { trainLayer, PEOPLE_ZOOM } from './train3d.js';
 import { weatherUrl, serviceDate, readWeather, weatherAt, describe, strength } from './weather.js';
 
@@ -421,10 +436,10 @@ async function load() {
         stations.push(shape);
         // One search entry per station code, with every line through it.
         const entry = (index[st.properties.code] ||= { code: st.properties.code, name: st.properties.name, osmName: st.properties.osm_name,
-          at: st.geometry.coordinates, bearing: shape.bearing, lines: [], colors: [], changes: [], gates: [],
+          at: st.geometry.coordinates, bearing: shape.bearing, lines: [], of: [], colors: [], marks: [], changes: [], gates: [],
           hours: network.stations[st.properties.code] ? [network.stations[st.properties.code].opening_time, network.stations[st.properties.code].closing_time] : null });
-        if (!entry.lines.includes(info[code].color_name)) entry.lines.push(info[code].color_name);
-        if (!entry.colors.includes(color)) entry.colors.push(color);
+        if (!entry.lines.includes(info[code].color_name)) { entry.lines.push(info[code].color_name); entry.of.push({ name: info[code].color_name, color, mark: lineMark(code) }); }
+        if (!entry.colors.includes(color)) { entry.colors.push(color); entry.marks.push(lineMark(code)); }
       }
     }
   });
@@ -515,6 +530,16 @@ const state = { ...nowIst(), ...(shared.t !== undefined && { t: shared.t }), ...
 const saved = k => localStorage.getItem(`dtm.${k}`);
 let calm = saved('calm') ? saved('calm') === '1' : matchMedia('(prefers-reduced-motion: reduce)').matches;
 const contrast = saved('contrast') === '1';
+// Dark theme: the system's choice until changed here. The map's colours follow it once it is loaded.
+let dark = saved('dark') ? saved('dark') === '1' : matchMedia('(prefers-color-scheme: dark)').matches, applyTheme = () => {};
+document.documentElement.classList.toggle('dark', dark);
+$('dark').checked = dark;
+$('dark').addEventListener('change', e => {
+  dark = e.target.checked; localStorage.setItem('dtm.dark', dark ? '1' : '0');
+  document.documentElement.classList.toggle('dark', dark);
+  applyTheme();
+});
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 if (calm) state.playing = false;
 $('calm').checked = calm; $('contrast').checked = contrast;
 $('calm').addEventListener('change', e => {
@@ -572,7 +597,9 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
   // MapLibre extrusions cannot go below the street; the three.js layer draws what is under it.
   map.addSource('scene', { type: 'geojson', data: fc(scene.filter(f => f.properties.base >= 0)) });
   // The route at street level: visible where the line runs in tunnel.
-  map.addLayer({ id: 'track', type: 'line', source: 'track', paint: { 'line-color': ['get', 'color'], 'line-opacity': 0.55, 'line-width': 2 } });
+  // The opening draws the lines in (see reveal); they start hidden then.
+  const opening = !shared.station && !shared.train && !shared.camera && !calm;
+  map.addLayer({ id: 'track', type: 'line', source: 'track', paint: { 'line-color': ['get', 'color'], 'line-opacity': opening ? 0 : 0.55, 'line-width': 2 } });
   map.addLayer({ id: 'viaduct', type: 'fill-extrusion', source: 'scene', filter: part('pier'), paint: extrude('#9a958c') });
   // Station names, under each station's middle; MapLibre drops the ones that would overlap.
   // DMRC's names are capitals ("RAJIV CHOWK"); shown as words. All of it goes in as text, not HTML.
@@ -583,11 +610,12 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
   map.addLayer({ id: 'stops', type: 'circle', source: 'names', minzoom: 11,
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 3, 16, 5.5], 'circle-color': '#ffffff',
              'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 11, 1.5, 16, 2.5],
-             'circle-stroke-color': ['case', ['get', 'change'], '#1c2b39', ['get', 'color']], 'circle-pitch-alignment': 'map' } });
+             'circle-stroke-color': ['case', ['get', 'change'], '#1c2b39', ['get', 'color']], 'circle-pitch-alignment': 'map',
+             'circle-opacity': opening ? 0 : 1, 'circle-stroke-opacity': opening ? 0 : 1 } });
   map.addLayer({ id: 'names', type: 'symbol', source: 'names', minzoom: 12.5,
     layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 12.5, 11, 17, 14],
               'text-anchor': 'top', 'text-offset': [0, 0.6], 'text-max-width': 9, 'text-padding': 4 },
-    paint: { 'text-color': '#1c2b39', 'text-halo-color': '#ffffff', 'text-halo-width': 1.6 } });
+    paint: { 'text-color': '#1c2b39', 'text-halo-color': '#ffffff', 'text-halo-width': 1.6, 'text-opacity': opening ? 0 : 1 } });
   const trains = trainLayer(map, [77.19, 28.6]);
   map.addLayer(trains);
   trains.setTrack(spines);
@@ -653,6 +681,12 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
   }
   const hold = (d, k) => (d.hold && d.hold[state.day][k]) || null;
   const el = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
+  const roundel = (color, mark) => {
+    const r = el('span', 'roundel', mark);
+    Object.assign(r.style, { background: color, color: darkText(color) ? '#1c2b39' : '#fff' });
+    r.setAttribute('aria-hidden', 'true');  // the line's name is beside it
+    return r;
+  };
 
   // Station card: the next trains each way by the map's clock, changes of line, gates and hours.
   const card = { st: null, ticks: [] };
@@ -662,7 +696,8 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     close.setAttribute('aria-label', 'Close the station card');
     close.addEventListener('click', closeCard);
     const name = Object.assign(el('h2', '', words(st.name)), { id: 'cardName' });
-    const lineList = el('div', 'soft', st.lines.join(', '));
+    const lineList = el('div', 'soft of');
+    for (const l of st.of) { const item = el('span', ''); item.append(roundel(l.color, l.mark), l.name); lineList.append(item); }
     rows.push(close, name, lineList, el('h3', '', 'Next trains, leaving in minutes and seconds'));
     const list = el('ul', '');
     // Re-drawn when the first listed train leaves, or the day or the clock goes back; the times tick.
@@ -726,6 +761,32 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     try { await navigator.clipboard.writeText(link); $('share').textContent = 'Link copied'; }
     catch { history.replaceState(null, '', viewHash(true)); $('share').textContent = 'The link is in the address bar'; }
     setTimeout(() => { $('share').textContent = 'Copy a link to this view'; }, 2500);
+  });
+  // Save a picture: the part of the map not under the panel, with what it shows and the credits in a
+  // strip below, as a PNG. Read straight after the map draws, while the frame is still there.
+  $('photo').addEventListener('click', () => {
+    map.once('render', () => {
+      const src = map.getCanvas(), k = src.width / src.clientWidth, pad = map.getPadding();
+      const sx = Math.round((phone() ? 0 : pad.left) * k), w = src.width - sx, h = src.height - Math.round((phone() ? pad.bottom : 0) * k), bar = Math.round(46 * k);
+      const cv = Object.assign(document.createElement('canvas'), { width: w, height: h + bar }), x = cv.getContext('2d');
+      x.drawImage(src, sx, 0, w, h, 0, 0, w, h);
+      const hz = Number(haze.style.opacity) || 0;
+      if (hz) { x.globalAlpha = hz; x.fillStyle = (haze.style.background.match(/rgba\([^)]*\)/) || ['transparent'])[0]; x.fillRect(0, 0, w, h); x.globalAlpha = 1; }
+      if (rain.on) x.drawImage(rainCv, sx, 0, w, h, 0, 0, w, h);
+      x.fillStyle = css('--paper'); x.fillRect(0, h, w, bar);
+      x.fillStyle = css('--ink'); x.font = `600 ${15 * k}px Hind, system-ui, sans-serif`; x.textBaseline = 'middle';
+      x.fillText(`Delhi Metro at ${hhmm(state.t)}, ${state.day} timetable: ${$('total').textContent} trains running`, 12 * k, h + bar / 2);
+      x.fillStyle = css('--soft'); x.font = `400 ${11 * k}px Hind, system-ui, sans-serif`; x.textAlign = 'right';
+      x.fillText('© OpenStreetMap contributors, OpenFreeMap, DMRC, Open-Meteo', w - 12 * k, h + bar / 2);
+      cv.toBlob(blob => {
+        const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `delhi-metro-${hhmm(state.t).replace(':', '')}.png` });
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        $('photo').textContent = 'Picture saved';
+        setTimeout(() => { $('photo').textContent = 'Save a picture'; }, 2500);
+      });
+    });
+    map.triggerRepaint();
   });
   const byCode = Object.fromEntries(index.map(st => [st.code, st]));
   const goTo = (st, move = true) => {
@@ -891,6 +952,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     g.li = el('li', '');
     // The name picks the line out; a dot on the strip follows that train.
     g.btn = Object.assign(el('button', 'name', g.name), { type: 'button', title: `Pick out the ${g.name}` });
+    g.btn.prepend(roundel(g.color, lineMark(g.codes[0])));
     g.btn.setAttribute('aria-pressed', 'false');
     g.btn.addEventListener('click', () => focusLine(g));
     const dotAt = e => { const r = g.strip.getBoundingClientRect();
@@ -930,7 +992,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
   const searchBox = $('search'), list = $('results');
   let shown = [], active = -1, searchable = null;
   const items = () => searchable ||= [...index,
-    ...groups.map(g => ({ kind: 'line', name: g.name, alt: lines.filter(l => g.codes.includes(l.code)).flatMap(l => [l.name, l.color_name]), colors: [g.color], g, order: 1, code: '' })),
+    ...groups.map(g => ({ kind: 'line', name: g.name, alt: lines.filter(l => g.codes.includes(l.code)).flatMap(l => [l.name, l.color_name]), colors: [g.color], marks: [lineMark(g.codes[0])], g, order: 1, code: '' })),
     ...places.filter(p => byCode[p.code]).map(p => ({ ...p, kind: 'place', st: byCode[p.code], order: 2, code: '' }))];
   const keyOf = x => `${x.kind || 'station'}:${x.kind ? x.name : x.code}`;
   const recent = () => { try { return JSON.parse(saved('recent') || '[]'); } catch { return []; } };
@@ -961,11 +1023,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     list.replaceChildren(...shown.map((x, i) => {
       const li = Object.assign(document.createElement('li'), { id: `result-${i}` });
       li.setAttribute('role', 'option');
-      for (const c of x.colors || []) {
-        const swatch = Object.assign(document.createElement('span'), { className: 'swatch' });
-        swatch.style.background = c;
-        li.append(swatch);
-      }
+      (x.colors || []).forEach((c, k) => li.append(roundel(c, (x.marks || [])[k] || '')));
       li.append(` ${x.name}`);
       if (x.kind === 'place') li.append(el('span', 'soft', ` near ${words(x.st.name)}`));
       li.addEventListener('mousedown', ev => { ev.preventDefault(); choose(x); });  // before the box loses focus
@@ -1032,9 +1090,10 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     if (!w) return;
     if (cv.width !== w) { cv.width = w; cv.height = h; }
     const x = cv.getContext('2d'), most = Math.max(1, ...busy.counts), inset = 8 * devicePixelRatio, bw = (w - 2 * inset) / busy.counts.length;
+    const soft = css('--soft'), pale = dark ? '#3a4857' : '#d5dbe2';  // up to the clock, and after it
     x.clearRect(0, 0, w, h);
     busy.counts.forEach((c, i) => {
-      x.fillStyle = 18000 + i * 300 <= state.t ? '#5b6b7a' : '#d5dbe2';  // --soft, and a paler step of it
+      x.fillStyle = 18000 + i * 300 <= state.t ? soft : pale;
       x.fillRect(inset + i * bw, h - c / most * h, Math.max(bw - devicePixelRatio, devicePixelRatio), c / most * h);
     });
   };
@@ -1067,11 +1126,23 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     return out;
   };
   // After dark the map dims and the trains and stations light up, by the map's clock.
+  // Dark, the basemap's light and dark swap (a brightness range from high to low inverts it).
   const setNight = n => {
-    map.setPaintProperty('osm', 'raster-brightness-max', 1 - 0.62 * n);
-    map.setPaintProperty('buildings', 'fill-extrusion-color', n > 0.5 ? '#6b7280' : '#dfe2e6');
+    map.setPaintProperty('osm', 'raster-brightness-min', dark ? 0.7 - 0.3 * n : 0);
+    map.setPaintProperty('osm', 'raster-brightness-max', dark ? 0.05 : 1 - 0.62 * n);
+    map.setPaintProperty('buildings', 'fill-extrusion-color', dark ? '#3a4552' : n > 0.5 ? '#6b7280' : '#dfe2e6');
     trains.setNight(n);
   };
+  applyTheme = () => {
+    const ink = css('--ink'), paper = css('--paper');
+    map.setPaintProperty('stops', 'circle-color', paper);
+    map.setPaintProperty('stops', 'circle-stroke-color', ['case', ['get', 'change'], ink, ['get', 'color']]);
+    map.setPaintProperty('names', 'text-color', ink);
+    map.setPaintProperty('names', 'text-halo-color', paper);
+    setNight(night || 0);
+    busy.key = null;  // redrawn in the theme's colours
+  };
+  applyTheme();
   // Weather from Open-Meteo near the middle of the view, by the map's clock on today's date: haze and
   // fog dim the view towards the horizon, rain falls (not with reduced motion), and the day's own
   // sunrise and sunset set the night. Without it (offline, or the service down) the map goes on
@@ -1289,20 +1360,40 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     if (!calm) map.once('moveend', () => { if (dayRun) map.easeTo({ bearing: map.getBearing() + 90, duration: 58000, easing: x => x }); });
   });
 
-  // A shared link opens its card or follows its train; else the opening: from the whole network into
-  // Rajiv Chowk, the busiest interchange, with one sentence over the map until the flight lands or
-  // the visitor takes over.
+  // The opening: each line drawn from one end to the other in turn, over the whole network, then the
+  // stations and the trains fade in. The track is thinned to a point every 40 m for it.
+  const reveal = () => new Promise(resolve => {
+    const thin = d => { const c = [], s = []; d.coords.forEach((p, i) => { if (!i || i === d.coords.length - 1 || d.s[i] - s[s.length - 1] >= 40) { c.push(p); s.push(d.s[i]); } }); return { coords: c, s }; };
+    const runs = groups.map(g => dirs.filter(d => d.color === g.color && d.dir === 'forward').map(thin));
+    map.addSource('reveal', { type: 'geojson', data: fc([]) });
+    map.addLayer({ id: 'reveal', type: 'line', source: 'reveal', paint: { 'line-color': ['get', 'color'], 'line-width': 2.5, 'line-opacity': 0.85 } }, 'stops');
+    trains.setFade(0);
+    const EACH = 700, GAP = 250, ALL = (groups.length - 1) * GAP + EACH, t0 = performance.now();
+    const step = now => {
+      const e = now - t0, feats = [];
+      groups.forEach((g, i) => {
+        const f = Math.min(Math.max((e - i * GAP) / EACH, 0), 1);
+        if (f) for (const r of runs[i]) feats.push({ type: 'Feature', properties: { color: g.color }, geometry: { type: 'LineString', coordinates: slice(r.coords, r.s, 0, f * r.s[r.s.length - 1]) } });
+      });
+      map.getSource('reveal').setData(fc(feats));
+      if (e < ALL) return requestAnimationFrame(step);
+      if (!focus) map.setPaintProperty('track', 'line-opacity', 0.55);
+      for (const [layer, props] of [['stops', ['circle-opacity', 'circle-stroke-opacity']], ['names', ['text-opacity']]]) for (const p of props) map.setPaintProperty(layer, p, 1);
+      setTimeout(() => { map.removeLayer('reveal'); map.removeSource('reveal'); }, 400);  // once the track has faded in under it
+      const f0 = performance.now(), up = now2 => { const f = Math.min((now2 - f0) / 800, 1); trains.setFade(f); if (f < 1) requestAnimationFrame(up); else resolve(); };
+      requestAnimationFrame(up);
+    };
+    requestAnimationFrame(step);
+  });
+  // A shared link opens its card or follows its train; else the opening, with one sentence over the
+  // map until it has played or the visitor takes over.
   if (shared.station && byCode[shared.station]) goTo(byCode[shared.station], !shared.camera);
   else if (shared.train && (([di, k]) => dirs[di] && k < dirs[di].deps[state.day].length && trainAt(dirs[di], k))(shared.train.split(':').map(Number))) startFollow(shared.train);
   else if (!shared.camera) {
     const intro = $('intro'), done = () => { intro.classList.add('gone'); setTimeout(() => { intro.hidden = true; }, 900); };
     intro.hidden = false;
-    const rck = byCode.RCK;
-    if (calm) setTimeout(done, 5000);
-    else {
-      setTimeout(() => map.flyTo({ center: rck.at, zoom: 16.2, pitch: 62, bearing: -25, duration: 7000, curve: 1.3, essential: false }), 1200);
-      setTimeout(() => map.once('moveend', () => setTimeout(done, 2500)), 1300);
-    }
+    if (opening) reveal().then(() => setTimeout(done, 2500));
+    else setTimeout(done, 5000);
     for (const ev of ['mousedown', 'touchstart', 'wheel', 'keydown']) addEventListener(ev, done, { once: true, passive: true });
   }
   requestAnimationFrame(frame);

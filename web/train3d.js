@@ -170,7 +170,7 @@ export function runs(sections, keep) {
 const WIN_Z = [2.1, 3.0];
 const ALONG = new THREE.Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1);  // a shape in (y, z), its extrusion along x
 function body(x0, x1, holes = []) {
-  const r = ROOF_R, b = SILL, t = ROOF, flat = g => { g = g.toNonIndexed(); g.deleteAttribute('uv'); return g; };
+  const r = ROOF_R, b = SILL, t = ROOF, flat = g => { if (g.index) g = g.toNonIndexed(); g.deleteAttribute('uv'); return g; };
   const roof = new THREE.Shape();  // the rounded top, its underside the ceiling
   roof.moveTo(-W, t - r); roof.lineTo(W, t - r); roof.quadraticCurveTo(W, t, W - r, t);
   roof.lineTo(-W + r, t); roof.quadraticCurveTo(-W, t, -W, t - r); roof.closePath();
@@ -693,7 +693,7 @@ export function trainLayer(map, origin) {
   const dotGeometry = new THREE.BufferGeometry();
   dotGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * MAX_TRAINS), 3));
   dotGeometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(3 * MAX_TRAINS), 3));
-  const dotMaterial = (extra) => new THREE.PointsMaterial({ map: disc, alphaTest: 0.5, sizeAttenuation: false, depthTest: false, depthWrite: false, ...extra });
+  const dotMaterial = (extra) => new THREE.PointsMaterial({ map: disc, alphaTest: 0.5, transparent: true, sizeAttenuation: false, depthTest: false, depthWrite: false, ...extra });
   const rings = new THREE.Points(dotGeometry, dotMaterial({ color: 0xffffff })), dots = new THREE.Points(dotGeometry, dotMaterial({ vertexColors: true }));
   rings.renderOrder = 10; dots.renderOrder = 11;
   for (const d of [rings, dots]) d.frustumCulled = false;
@@ -1025,6 +1025,11 @@ export function trainLayer(map, origin) {
       map.triggerRepaint();
     },
     // How dark it is (0 day, 1 night): the light falls, car windows and station glass light up.
+    // How visible the zoomed-out train dots are, 0 to 1: they fade in at the opening.
+    setFade(f) {
+      for (const m of [rings.material, dots.material]) { m.opacity = f; m.alphaTest = 0.5 * Math.max(f, 0.02); }
+      map.triggerRepaint();
+    },
     setNight(n) {
       sky.intensity = 2.2 - 1.5 * n; sun.intensity = 2.0 - 1.7 * n;
       for (const m of [MATERIALS.glass, ...(statics['station.window'] ? [statics['station.window'].material] : []),

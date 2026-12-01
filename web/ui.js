@@ -27,3 +27,13 @@ export function walkText(name, m) {
 
 // A #rrggbb colour taken fraction f of the way to white.
 export const fade = (hex, f) => `#${[1, 3, 5].map(i => Math.round(255 - (255 - parseInt(hex.slice(i, i + 2), 16)) * (1 - f)).toString(16).padStart(2, '0')).join('')}`;
+
+// The mark in a line's roundel: its DMRC line number (Blue's two codes are 3 and 4, an extension
+// keeps its line's), A for the Airport Express and R for Rapid Metro.
+export const lineMark = code => (code === 'LN10' ? 'A' : code === 'LN11' ? 'R' : code.replace(/^LN(\d+).*$/, '$1'));
+
+// Whether text on a #rrggbb background reads better dark than white (relative luminance over 0.4).
+export function darkText(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4;
+}

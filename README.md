@@ -18,9 +18,12 @@ published timetable exists, so train positions are modelled.
   same on the map, and the station card says where such a train ends. Pink Line trains go round
   the ring continuously. A time slider, 1x to 300x speed, weekday, Saturday and Sunday timetables,
   and a Now button.
-- **A first look**: the map opens on the whole network and flies into Rajiv Chowk, with one line
-  saying what it shows. Trains running now is the panel's big number. Play the day runs 05:00 to
+- **A first look**: the map opens on the whole network and draws each line in from one end to the
+  other, then the stations and the trains fade in, with one line saying what it shows (with
+  reduced motion, all of it at once). Trains running now is the panel's big number. Play the day runs 05:00 to
   01:00 in a minute over the whole network. Zoomed out, each train is a dot in its line's colour.
+- **Save a picture**: a PNG of the map beside the panel, with the time, the timetable day and the
+  trains running in a strip below it, and the credits.
 - **Share a view**: the address carries the time, day, camera and the open station or followed
   train, so a copied link (Copy a link to this view) opens the same view.
 - **Line status**: a line DMRC does not report as running normally says so in the legend, with
@@ -90,7 +93,10 @@ published timetable exists, so train positions are modelled.
   straight line and an estimated walk (a third longer, at 80 m a minute).
 - **Display settings**: Reduce motion pauses the clock and jumps the camera instead of flying it
   (on by default when the system asks for reduced motion). High contrast darkens the light line
-  colours. Tab to the map to move it with the keyboard.
+  colours. Dark theme (the system's choice until changed) darkens the panel and turns the basemap
+  dark, apart from the night dimming. Tab to the map to move it with the keyboard.
+- **Line roundels**: each line's number on its colour (A for the Airport Express, R for Rapid
+  Metro), in the legend, the search results and the station card.
 - **Where to tap**: every station has a route-map stop and its name; from close in, an outline in
   its line's colour round its platforms and roof marks the area a tap opens. Under the pointer, and
   while its card is open, the outline fills in.

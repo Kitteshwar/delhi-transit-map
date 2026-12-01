@@ -123,14 +123,16 @@ at "Interaction".
 
 ## Design, round 2
 
-- [ ] A typeface chosen for the page: one Devanagari-plus-Latin family (Mukta, Hind or Baloo 2) set
-  well, instead of the system font with Hindi in a fallback face.
-- [ ] A dark theme as a setting, separate from the night dimming: dark panel, dark basemap.
-- [ ] Line swatches as DMRC's signage roundels (the line's letter in its colour) in the legend,
-  search results and the card.
-- [ ] An opening reveal: the network drawn line by line, then the trains fading in, in place of the
+- [x] A typeface chosen for the page: one Devanagari-plus-Latin family (Mukta, Hind or Baloo 2) set
+  well, instead of the system font with Hindi in a fallback face. Hind, served from web/fonts,
+  was already in place.
+- [x] A dark theme as a setting, separate from the night dimming: dark panel, dark basemap.
+- [x] Line swatches as DMRC's signage roundels (the line's letter in its colour) in the legend,
+  search results and the card. The mark is the line's number (A for the Airport Express, R for
+  Rapid Metro), as letters clash (Green and Grey, Red and Rapid).
+- [x] An opening reveal: the network drawn line by line, then the trains fading in, in place of the
   flight.
-- [ ] Save a picture: the current view rendered with a caption (time, day, trains running).
+- [x] Save a picture: the current view rendered with a caption (time, day, trains running).
 
 ## Features for riders, round 2
 

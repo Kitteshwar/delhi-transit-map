@@ -1,7 +1,7 @@
 // Offline tests for web/ui.js. Run: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { snapSheet, nearestDot, walkText, fade } from '../web/ui.js';
+import { snapSheet, nearestDot, walkText, fade, lineMark, darkText } from '../web/ui.js';
 
 test('the sheet settles at the nearest stop, or the next one the way it was flicked', () => {
   const stops = [60, 380, 590];
@@ -32,4 +32,13 @@ test('fade moves a colour towards white', () => {
   assert.equal(fade('#3b76c0', 0), '#3b76c0');
   assert.equal(fade('#3b76c0', 1), '#ffffff');
   assert.equal(fade('#000000', 0.75), '#bfbfbf');
+});
+
+test('each line has its own mark, and light colours take dark text', () => {
+  assert.deepEqual(['LN1', 'LN3', 'LN4', 'LN7EXTN', 'LN9', 'LN10', 'LN11'].map(lineMark), ['1', '3', '4', '7', '9', 'A', 'R']);
+  assert.equal(darkText('#f6d71a'), true);   // Yellow
+  assert.equal(darkText('#ed91c9'), true);   // Pink
+  assert.equal(darkText('#3b76c0'), false);  // Blue
+  assert.equal(darkText('#c0282c'), false);  // Red
+  assert.equal(darkText('#808080'), false);  // Grey: white reads at 3.9:1, dark at 5.3:1, but it is a mid tone
 });
