@@ -811,6 +811,7 @@ export function trainLayer(map, origin) {
     // Upload only the instances in use: the whole buffers (room for MAX_CARS in each of 30 meshes)
     // are 8 MB, too much to send to the GPU every frame at a 120 Hz refresh.
     const upload = (attribute, count) => {
+      if (!count) return;  // three.js reads a range of length 0 as "to the end": the whole buffer, every frame
       attribute.clearUpdateRanges();
       attribute.addUpdateRange(0, count * attribute.itemSize);
       attribute.needsUpdate = true;
