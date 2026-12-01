@@ -2,13 +2,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../web/vendor/three.module.min.js';
-import { carGeometries, LEAVES, DOOR_OPEN_M, WHEEL, WHEEL_MARK, WHEELS_AT, PERSON, sweep, runs, PROFILES, pantographGeometry, overheadLines, MAST, noseGeometry, carDetail, hasPantograph, simplify, sleeperSpots, stationGeometry, linkGeometry, footprint, inside } from '../web/train3d.js';
+import { carGeometries, LEAVES, DOOR_OPEN_M, WHEEL, WHEEL_MARK, WHEELS_AT, PERSON, sweep, runs, PROFILES, pantographGeometry, overheadLines, MAST, noseGeometry, carDetail, hasPantograph, simplify, sleeperSpots, stationGeometry, linkGeometry, footprint, inside, BEAM, GLOW, SPARK, sparkAt, RIDER_SPOTS } from '../web/train3d.js';
 import { CAR_M, GAP_M } from '../web/motion.js';
 import { CAR_W } from '../web/scene.js';
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} != ${b}`);
 
-const MIDDLE = ['band', 'body', 'dark', 'doorway', 'glass', 'grey', 'pinstripe'];
+const MIDDLE = ['band', 'body', 'dark', 'doorway', 'glass', 'grey', 'lights', 'pinstripe', 'poles', 'route', 'seats'];
 
 test('every part of both kinds of car fits it: length, width, height and above the rail', () => {
   const { middle, cab, low } = carGeometries();
@@ -287,4 +287,40 @@ test('mast stands beside the track and reaches over it at messenger height', () 
   const bb = MAST.boundingBox;
   near(bb.min.z, 0); near(bb.max.z, 0.28 + 6.7 + 0.6);
   assert.ok(bb.max.y > 2.3 && bb.min.y < 0 && bb.min.y > -0.1);  // pole on the left, arms out to the track centre
+});
+
+test('the body is open behind each side window, and the inside is fitted out', () => {
+  const { middle, cab } = carGeometries(), p = middle.body.getAttribute('position').array;
+  const covers = (x, z, side) => {  // whether a side-wall triangle covers (x, z)
+    for (let i = 0; i < p.length; i += 9) {
+      if (![1, 4, 7].every(j => Math.abs(p[i + j] - side * CAR_W / 2) < 1e-4)) continue;
+      const [ax, az, bx, bz, cx, cz] = [p[i], p[i + 2], p[i + 3], p[i + 5], p[i + 6], p[i + 8]];
+      const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz), u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d, v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d;
+      if (u >= -1e-9 && v >= -1e-9 && u + v <= 1 + 1e-9) return true;
+    }
+    return false;
+  };
+  for (const x of [-9.85, -6.5, -1, 4.5, 9.85]) for (const side of [1, -1]) assert.ok(!covers(x, 2.55, side), `window at ${x}`);
+  assert.ok(covers(-2.75, 1.5, 1) && covers(0, 3.2, -1) && covers(-5.5, 2.55, 1), 'the wall is there below, above and between the windows');
+  for (const name of ['seats', 'poles', 'lights', 'route']) for (const g of [middle[name], cab[name]]) {
+    const { min, max } = g.boundingBox;
+    assert.ok(Math.max(-min.y, max.y) < CAR_W / 2 && min.z >= 1.0 && max.z <= 3.85 - 0.55, name);
+  }
+  assert.ok(cab.seats.boundingBox.max.x < 9.4, 'no seats in the cab');
+  for (const { m } of RIDER_SPOTS) {
+    const at = new THREE.Vector3().setFromMatrixPosition(m);
+    assert.ok(Math.abs(at.y) <= 0.6 && Math.abs(at.x) <= 9.5 && Math.abs(at.z - 1.04) < 1e-9);
+  }
+});
+
+test('in tunnel a beam runs ahead of the cab and the walls glow; a spark where the collector meets the wire', () => {
+  const beam = BEAM.boundingBox, glow = GLOW.boundingBox, spark = SPARK.boundingBox;
+  assert.ok(beam.min.x >= CAR_M / 2 && beam.max.x > 40 && beam.max.y <= 1.51 && beam.min.z > -0.2);  // over the tunnel floor
+  assert.equal(BEAM.getAttribute('color').count, BEAM.getAttribute('position').count);
+  assert.ok(Math.max(-glow.min.y, glow.max.y) < PROFILES.tube[1][0] && glow.min.z > 0 && glow.max.z < 6);
+  assert.ok(Math.abs(spark.max.z + spark.min.z - 2 * 5.27) < 1e-6 && spark.max.y <= 0.41);
+  let flashes = 0;
+  for (let i = 0; i < 8000; i++) flashes += sparkAt('3:17', 1, i / 8);
+  assert.ok(Math.abs(flashes / 8000 - 1 / 16) < 0.01, `${flashes}`);
+  assert.equal(sparkAt('3:17', 1, 12.3), sparkAt('3:17', 1, 12.3));
 });

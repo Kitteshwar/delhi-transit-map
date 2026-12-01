@@ -51,10 +51,26 @@ published timetable exists, so train positions are modelled.
 - **Up close**: wheels turn with the train's speed and cars lean into curves. From zoom 16.5,
   passengers gather on the platforms (more in the 08:00-10:00 and 17:00-20:00 peaks, a guessed
   shape of the day) and board while the doors are open.
-- **Night**: after sunset by the map's clock (worked out for Delhi and the date), the basemap dims
-  and car windows, lamps and concourses light up.
+- **Night**: after sunset by the map's clock, the basemap dims and car windows, lamps and
+  concourses light up. Sunrise and sunset are Open-Meteo's for the day, or worked out for Delhi
+  and the date when the page cannot reach it.
+- **Weather**: Open-Meteo's hourly weather at five points across the network (Dwarka, Rajiv Chowk,
+  Noida, Gurugram, Rohini), blended for the middle of the view and read by the map's clock on
+  today's date. Haze and fog dim the view towards the horizon, rain falls (not with reduced
+  motion), and the panel says what it is and the temperature. Open-Meteo is free, needs no key and
+  answers browsers, so this works from GitHub Pages. Its grid is about 10 km.
+- **Trains up close, round 2**: through the windows the inside of each car shows, with benches,
+  grab poles, ceiling lights and a lit route strip over each door in the line's colour, and
+  standing passengers at the peaks. In tunnel the headlamps throw a beam ahead and the windows
+  light the tunnel walls. The pantographs spark now and then. A train that ends its trip waits at
+  the platform, changes ends (its white and red lamps swap) and is the train that next leaves the
+  other way from there, so a followed train carries on back down the line; it moves across to the
+  departure track as it leaves, as the map has no crossovers.
+- **Driver's view**: while following a train, the camera can ride ahead of its cab at a driver's
+  eye height, looking down the line. Underground it stays at street level over the tunnel, as
+  MapLibre's camera cannot go below ground.
 - **Sound**: with Sound on, a followed train plays the door chime and the doors-closing
-  announcement at 1x and 10x.
+  announcement, and sounds its horn 150 m before a tunnel mouth, at 1x and 10x.
 - **Panel**: a rail on the left on desktop, a sheet on phones that you drag by its grip and that
   settles closed, at half the screen or open. Each line in the legend is a strip map with its
   running trains as dots, one way above the line and the other below; click a dot to follow that
@@ -107,7 +123,8 @@ flowchart LR
   DMRC --> D[fetch_dmrc_timetable.py] --> SC
   T --> D
   C["config/consists.json<br/>coaches, power"] --> W
-  N --> W["web/index.html<br/>motion.js, scene.js,<br/>train3d.js, search.js, ui.js"]
+  N --> W["web/index.html<br/>motion.js, scene.js,<br/>train3d.js, search.js, ui.js,<br/>weather.js"]
+  OM["Open-Meteo<br/>hourly weather,<br/>sunrise and sunset"] --> W
   T --> W
   SC --> W
 ```
@@ -119,6 +136,7 @@ flowchart LR
 | OpenStreetMap, through Overpass | Station entrances (railway=subway_entrance) and their gate numbers | `data/entrances.json` | 2026-11-26 |
 | OpenStreetMap, through Overpass | 200 notable places (with a wikidata tag) within 1.5 km of 91 stations, for the search | `data/places.json` | 2026-11-30 |
 | OpenFreeMap (OpenMapTiles schema, OSM data) | Building outlines and heights, loaded live | not stored | live |
+| [Open-Meteo](https://open-meteo.com) (CC BY 4.0) | Hourly temperature, rain, visibility and conditions, and the day's sunrise and sunset, loaded live | not stored | live |
 | English Wikipedia station articles (CC BY-SA), found from OSM's station nodes; OSM | Island or side platforms, depths underground; station building and area outlines | `data/stations.json` | 2026-11-30 |
 | DMRC press releases, Wikipedia | Coaches per train, third-rail power on Rapid Metro | `config/consists.json` (sources inside) | 2026-11 |
 | DMRC's journey planner (undocumented) | Every departure, and where each train starts and ends, for 28 Nov 2026 | `data/schedule.json` | 2026-11-30 |

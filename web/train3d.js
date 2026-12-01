@@ -17,6 +17,7 @@ import { CAR_M, BOGIE_M } from './motion.js';
 import { CAR_W } from './scene.js';
 
 const MAX_CARS = 4000;   // the estimated weekday peak runs about 2,700 cars on all lines; headroom for overlaps
+const MAX_RIDERS = 4000; // standing passengers, in the cars drawn in full
 const HALF = CAR_M / 2;  // car frame: x along the car (front +x), y to its left, z up, metres,
 const W = CAR_W / 2;     // origin on the rail at the car's middle
 const BODY_HALF = HALF - 0.1;
@@ -164,17 +165,29 @@ export function runs(sections, keep) {
   return out.filter(r => r.length > 1);
 }
 
-// Body from x0 to x1: straight sides from SILL, roof rounded at the corners.
-function body(x0, x1) {
-  const r = ROOF_R, b = SILL, t = ROOF, s = new THREE.Shape();
-  s.moveTo(-W, b); s.lineTo(W, b); s.lineTo(W, t - r); s.quadraticCurveTo(W, t, W - r, t);
-  s.lineTo(-W + r, t); s.quadraticCurveTo(-W, t, -W, t - r); s.closePath();
-  const g = new THREE.ExtrudeGeometry(s, { depth: x1 - x0, bevelEnabled: false, curveSegments: 6 });  // already non-indexed
-  g.deleteAttribute('uv');
-  // The shape is drawn in (x, y) and extruded along z; turn it so the car runs along x.
-  g.applyMatrix4(new THREE.Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1));
-  g.translate(x0, 0, 0);
-  return merge([g]);
+// Body from x0 to x1: straight sides from SILL, roof rounded at the corners, a floor, and the sides
+// open where the windows ([x, width] in `holes`, WIN_Z high) are, so the inside shows through the glass.
+const WIN_Z = [2.1, 3.0];
+const ALONG = new THREE.Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1);  // a shape in (y, z), its extrusion along x
+function body(x0, x1, holes = []) {
+  const r = ROOF_R, b = SILL, t = ROOF, flat = g => { g = g.toNonIndexed(); g.deleteAttribute('uv'); return g; };
+  const roof = new THREE.Shape();  // the rounded top, its underside the ceiling
+  roof.moveTo(-W, t - r); roof.lineTo(W, t - r); roof.quadraticCurveTo(W, t, W - r, t);
+  roof.lineTo(-W + r, t); roof.quadraticCurveTo(-W, t, -W, t - r); roof.closePath();
+  const top = new THREE.ExtrudeGeometry(roof, { depth: x1 - x0, bevelEnabled: false, curveSegments: 6 }).applyMatrix4(ALONG).translate(x0, 0, 0);
+  const end = new THREE.Shape();
+  end.moveTo(-W, b); end.lineTo(W, b); end.lineTo(W, t - r); end.quadraticCurveTo(W, t, W - r, t);
+  end.lineTo(-W + r, t); end.quadraticCurveTo(-W, t, -W, t - r); end.closePath();
+  const ends = [x0, x1].map(x => flat(new THREE.ShapeGeometry(end, 6)).applyMatrix4(ALONG).translate(x, 0, 0));
+  const wall = new THREE.Shape();  // a side, drawn in (x, z)
+  wall.moveTo(x0, b); wall.lineTo(x1, b); wall.lineTo(x1, t - r); wall.lineTo(x0, t - r); wall.closePath();
+  for (const [x, w] of holes) {
+    const h = new THREE.Path();
+    h.moveTo(x - w / 2, WIN_Z[0]); h.lineTo(x + w / 2, WIN_Z[0]); h.lineTo(x + w / 2, WIN_Z[1]); h.lineTo(x - w / 2, WIN_Z[1]); h.closePath();
+    wall.holes.push(h);
+  }
+  const sides = bothSides(side => flat(new THREE.ShapeGeometry(wall)).rotateX(Math.PI / 2).translate(0, side * W, 0));
+  return merge([flat(top), ...ends, ...sides, box(x1 - x0, 2 * W, 0.04, (x0 + x1) / 2, 0, b + 0.02)]);
 }
 
 // Triangles ([x, y, z] corners) as a geometry, each wound to face away from the point `inside`.
@@ -341,9 +354,11 @@ export function carGeometries() {
   const windows = cab => WINDOWS.filter(([x]) => !cab || x < NOSE_X)
     .flatMap(([x, w]) => bothSides(side => box(w, 0.03, 0.9, x, side * (W + 0.015), 2.55)));
   const common = cab => {
-    const end = cab ? NOSE_X : BODY_HALF;
+    const end = cab ? NOSE_X : BODY_HALF, inner = [-BODY_HALF + 0.4, cab ? NOSE_X - 0.3 : BODY_HALF - 0.4];
+    const cuts = [inner[0], ...DOORS_X.flatMap(x => [x - 0.85, x + 0.85]), inner[1]];
+    const benches = cuts.flatMap((a, i) => (i % 2 === 0 && cuts[i + 1] - a > 0.3 ? [[a, cuts[i + 1]]] : []));
     return {
-      body: cab ? merge([body(-BODY_HALF, NOSE_X), noseGeometry()]) : body(-BODY_HALF, BODY_HALF),
+      body: cab ? merge([body(-BODY_HALF, NOSE_X, WINDOWS.filter(([x]) => x < NOSE_X)), noseGeometry()]) : body(-BODY_HALF, BODY_HALF, WINDOWS),
       doorway: merge(DOORS_X.flatMap(x => bothSides(side => box(1.42, 0.01, 2.0, x, side * (W + 0.005), 2.05)))),  // seen when open
       glass: merge([
         ...windows(cab),
@@ -371,6 +386,17 @@ export function carGeometries() {
         ...[-5.5, 5.5].map(x => box(3.0, 1.8, 0.3, x, 0, ROOF + 0.15)),            // roof air-conditioning units
         ...(cab ? [box(0.5, 2.6, 0.5, BODY_HALF - 0.35, 0, 0.75)] : []),           // skirt under the nose
       ]),
+      // Inside, seen through the windows: benches along the sides between the doors, grab poles by
+      // the doors and rails above the aisle, two ceiling light strips, and over each door the lit
+      // route strip, in the line's colour.
+      seats: merge(benches.flatMap(([a, b]) => bothSides(side => merge([
+        box(b - a, 0.45, 0.42, (a + b) / 2, side * (W - 0.3), SILL + 0.25), box(b - a, 0.06, 0.5, (a + b) / 2, side * (W - 0.1), SILL + 0.7)])))),
+      poles: merge([
+        ...DOORS_X.flatMap(x => [-0.75, 0.75].flatMap(dx => bothSides(side => box(0.04, 0.04, ROOF - ROOF_R - SILL, x + dx, side * (W - 0.55), (SILL + ROOF - ROOF_R) / 2)))),
+        ...bothSides(side => box(inner[1] - inner[0], 0.035, 0.035, (inner[0] + inner[1]) / 2, side * 0.55, ROOF - ROOF_R - 0.25)),
+      ]),
+      lights: merge(bothSides(side => box(inner[1] - inner[0], 0.25, 0.03, (inner[0] + inner[1]) / 2, side * 0.75, ROOF - ROOF_R - 0.03))),
+      route: merge(DOORS_X.flatMap(x => bothSides(side => box(1.3, 0.02, 0.16, x, side * (W - 0.04), ROOF - ROOF_R - 0.12)))),
     };
   };
   return {
@@ -395,6 +421,47 @@ export function carGeometries() {
     ...lowGeometry(),
   };
 }
+// In tunnel: the headlamps' beam, a cone from the front of the cab 32 m down the line, fading out;
+// and the light from a car's windows on the tunnel walls either side, brightest beside its middle.
+export const BEAM = (() => {
+  const g = new THREE.ConeGeometry(1.5, 32, 16, 1, true).toNonIndexed().rotateZ(Math.PI / 2).translate(BODY_HALF + 0.3 + 16, 0, 1.45);
+  const p = g.getAttribute('position'), col = new Float32Array(3 * p.count);
+  for (let i = 0; i < p.count; i++) { const f = 1 - (p.getX(i) - BODY_HALF - 0.3) / 32; col.set([f, 0.92 * f, 0.75 * f], 3 * i); }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.deleteAttribute('uv');
+  g.computeBoundingBox();
+  return g;
+})();
+export const GLOW = (() => {
+  const walls = bothSides(side => {
+    const g = new THREE.PlaneGeometry(24, 4.4, 12, 4).toNonIndexed().rotateX(Math.PI / 2).translate(0, side * 2.8, 2.5);
+    const p = g.getAttribute('position'), col = new Float32Array(3 * p.count);
+    for (let i = 0; i < p.count; i++) {
+      const f = (1 - Math.abs(p.getX(i)) / 12) ** 2 * Math.max(1 - Math.abs(p.getZ(i) - 2.4) / 2.2, 0);
+      col.set([f, 0.85 * f, 0.6 * f], 3 * i);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    return g;
+  });
+  return merge(walls, ['position', 'normal', 'color']);
+})();
+// An arc where the pantograph's collector meets the wire, and when it flashes: for an eighth of a
+// second of the map's clock, about one in 16, the same each time the clock passes it.
+export const SPARK = merge([0, 1, 2].map(k => box(k === 0 ? 0.8 : 0.06, k === 1 ? 0.8 : 0.06, k === 2 ? 0.5 : 0.06, PANTO_X - 0.1, 0, CONTACT_M - 0.03)));
+export function sparkAt(train, car, t) {
+  let h = 2166136261;
+  for (const ch of `${train}:${car}:${Math.floor(t * 8)}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);  // spread the bits
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296 < 1 / 16;
+}
+// Where standing passengers are in a car, in the aisle, filled in order as the car gets busier;
+// each with a clothes colour (an index into the layer's palette).
+export const RIDER_SPOTS = (() => {
+  let seed = 11;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  return Array.from({ length: 18 }, () => ({ m: new THREE.Matrix4().makeRotationZ(rnd() * 6.28).setPosition(-9.5 + 19 * rnd(), -0.6 + 1.2 * rnd(), SILL + 0.04), c: Math.floor(rnd() * 8) }));
+})();
+
 // The door leaves in four sets, [side (1 left, -1 right), the way each slides open along the car].
 export const LEAVES = [[1, -1], [1, 1], [-1, -1], [-1, 1]];
 
@@ -568,11 +635,13 @@ export function trainLayer(map, origin) {
   const wheels = new THREE.InstancedMesh(WHEEL, mat(0x303338, { roughness: 0.85 }), MAX_CARS * WHEELS_AT.length);
   const marks = new THREE.InstancedMesh(WHEEL_MARK, mat(0x9ba1a8, { roughness: 0.6 }), MAX_CARS * WHEELS_AT.length);
   const MATERIALS = {
-    body: mat(0xd3d8de, { metalness: 0.35, roughness: 0.35 }), doors: onTop(mat(0xc3c9d0, { metalness: 0.3, roughness: 0.4 }), 1),
-    glass: onTop(mat(0x18202b, { metalness: 0.3, roughness: 0.15 }), 2), band: onTop(mat(0xffffff), 3), pinstripe: onTop(mat(0xffffff), 3),
+    body: mat(0xd3d8de, { metalness: 0.35, roughness: 0.35, side: THREE.DoubleSide }), doors: onTop(mat(0xc3c9d0, { metalness: 0.3, roughness: 0.4 }), 1),
+    glass: onTop(mat(0x18202b, { metalness: 0.3, roughness: 0.15, transparent: true, opacity: 0.55, depthWrite: false }), 2), band: onTop(mat(0xffffff), 3), pinstripe: onTop(mat(0xffffff), 3),
     dark: mat(0x303338, { roughness: 0.85 }), grey: mat(0x9ba1a8, { roughness: 0.6 }), face: onTop(mat(0x45494f, { roughness: 0.6 }), 1),
     red: onTop(mat(0xd0202a), 2), display: onTop(new THREE.MeshBasicMaterial({ color: 0xff8c1a }), 2), headlamp: lamp(3), taillamp: lamp(3),
     ladies: onTop(mat(0xe75480), 2), doorway: onTop(mat(0x2a2f36, { roughness: 0.8 }), 1),
+    seats: mat(0x9aa4ad, { metalness: 0.5, roughness: 0.35 }), poles: mat(0xd8dde2, { metalness: 0.6, roughness: 0.25 }),
+    lights: new THREE.MeshBasicMaterial({ color: 0xf2f5fa }), route: new THREE.MeshBasicMaterial({ color: 0xffffff }),
   };
   const meshes = {};
   const add = (name, geometry, material, capacity = MAX_CARS) => {
@@ -587,17 +656,22 @@ export function trainLayer(map, origin) {
   for (const w of [wheels, marks]) { w.frustumCulled = false; w.count = 0; }
   add('low', g.low, new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.25, roughness: 0.45 }));
   add('pantographs', pantographGeometry(), new THREE.MeshStandardMaterial({ color: 0x2b2d30, metalness: 0.4, roughness: 0.5 }));
+  const shine = opacity => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  add('sparks', SPARK, new THREE.MeshBasicMaterial({ color: 0xe4f2ff }));
+  add('beam', BEAM, shine(0.35));
+  add('glow', GLOW, shine(0.4));
+  add('riders', PERSON, new THREE.MeshStandardMaterial({ roughness: 0.8 }), MAX_RIDERS);
   // Per-car colours: lamps lit or not, and the band and stripe in the line's colour.
-  const COLOURED = ['cab.headlamp', 'cab.taillamp', 'low', ...['middle', 'cab'].flatMap(k => [`${k}.band`, `${k}.pinstripe`])];
+  const COLOURED = ['cab.headlamp', 'cab.taillamp', 'low', 'riders', ...['middle', 'cab'].flatMap(k => [`${k}.band`, `${k}.pinstripe`, `${k}.route`])];
   for (const name of COLOURED) meshes[name].setColorAt(0, new THREE.Color());  // creates the colour buffer
   const liveries = new Map();
   const livery = hex => liveries.get(hex) || liveries.set(hex, { band: new THREE.Color(hex), pin: new THREE.Color(hex).lerp(new THREE.Color(0xffffff), 0.45) }).get(hex);
   // Parts every car of a kind gets; lamps and the women's-coach panels depend on the car.
   const PARTS = Object.fromEntries(['middle', 'cab'].map(kind =>
-    [kind, Object.keys(g[kind]).filter(p => !['headlamp', 'taillamp', 'ladies', 'band', 'pinstripe'].includes(p)).map(p => `${kind}.${p}`)]));
+    [kind, Object.keys(g[kind]).filter(p => !['headlamp', 'taillamp', 'ladies', 'band', 'pinstripe', 'route'].includes(p)).map(p => `${kind}.${p}`)]));
   const LIT = new THREE.Color(0xfff3c4), OFF = new THREE.Color(0x5a5f66), RED = new THREE.Color(0xff2020), RED_OFF = new THREE.Color(0x4a1414);
   const frustum = new THREE.Frustum();
-  let placed = [];
+  let placed = [], clock = 0;
   const pool = [];
 
   // Everything but the cars, which are placed relative to `eye` themselves (see render).
@@ -683,7 +757,7 @@ export function trainLayer(map, origin) {
     if (mesh.count < mesh.instanceMatrix.count) mesh.setMatrixAt(mesh.count++, matrix);
   };
   // Fill the car meshes for this frame: all as boxes when vp is null, else only those in its view.
-  const slid = new THREE.Matrix4(), slide = new THREE.Matrix4(), spun = new THREE.Matrix4(), wheelAt = new THREE.Matrix4(), turn = new THREE.Matrix4();
+  const slid = new THREE.Matrix4(), slide = new THREE.Matrix4(), spun = new THREE.Matrix4(), wheelAt = new THREE.Matrix4(), turn = new THREE.Matrix4(), riderAt = new THREE.Matrix4();
   const drawCars = (vp, width, height) => {
     for (const mesh of Object.values(meshes)) mesh.count = 0;
     const tint = (mesh, colour) => { mesh.setColorAt(mesh.count, colour); put(mesh, c.r); };
@@ -704,12 +778,24 @@ export function trainLayer(map, origin) {
       });
       tint(meshes[`${kind}.band`], c.livery.band);
       tint(meshes[`${kind}.pinstripe`], c.livery.pin);
+      tint(meshes[`${kind}.route`], c.livery.band);
       if (kind === 'cab') {
-        tint(meshes['cab.headlamp'], c.lead ? LIT : OFF);
-        tint(meshes['cab.taillamp'], c.last && !c.lead ? RED : RED_OFF);
+        // White lamps at the end it runs to, red at the other: swapped while it changes ends at a terminus.
+        const ahead = c.turned ? c.last : c.lead;
+        tint(meshes['cab.headlamp'], ahead ? LIT : OFF);
+        tint(meshes['cab.taillamp'], ahead ? RED_OFF : RED);
         if (c.lead) put(meshes['cab.ladies'], c.r);
       }
       if (c.panto) put(meshes.pantographs, c.r);
+      if (c.panto && c.moving && sparkAt(c.train, c.car, clock)) put(meshes.sparks, c.r);
+      if (c.b.z < -2) {  // in tunnel
+        put(meshes.glow, c.r);
+        if (c.lead && !c.turned) put(meshes.beam, c.r);
+      }
+      for (let i = 0, n = Math.round(c.load * RIDER_SPOTS.length); i < n; i++) {
+        meshes.riders.setColorAt(meshes.riders.count, CLOTHES[RIDER_SPOTS[i].c]);
+        put(meshes.riders, riderAt.multiplyMatrices(c.r, RIDER_SPOTS[i].m));
+      }
       for (const [x, y] of WHEELS_AT) {  // each wheel turned by the distance run
         spun.multiplyMatrices(c.r, wheelAt.makeTranslation(x, y, WHEEL_R).multiply(turn.makeRotationY(c.spin)));
         put(wheels, spun); put(marks, spun);
@@ -980,7 +1066,8 @@ export function trainLayer(map, origin) {
     },
     // poses from scene.js carPoses: one per car, in any order. Drawn at the next render, which
     // picks each car's detail for the camera then.
-    setCars(poses) {
+    setCars(poses, t = 0) {
+      clock = t;
       const roll = new THREE.Matrix4();
       placed = poses.map((p, i) => {
         const c = (pool[i] ||= { m: new THREE.Matrix4(), r: new THREE.Matrix4(), a: new THREE.Vector3(), b: new THREE.Vector3() });
@@ -992,7 +1079,7 @@ export function trainLayer(map, origin) {
         c.b.set(lb[0], lb[1], zf + RAIL_TOP);
         // Doors open on the platform side, p.side of the way the train runs (1 left), the car's own
         // other side when it is turned round.
-        Object.assign(c, { train: p.train ?? null, lead: p.lead, last: p.last, panto: !p.thirdRail && hasPantograph(p.car, p.cars), livery: livery(p.color || '#3b76c0'),
+        Object.assign(c, { train: p.train ?? null, car: p.car, moving: !!p.moving, turned: !!p.turned, load: p.load || 0, lead: p.lead, last: p.last, panto: !p.thirdRail && hasPantograph(p.car, p.cars), livery: livery(p.color || '#3b76c0'),
                            open: p.open || 0, doorSide: (flip ? -1 : 1) * (p.side || 1), spin: (flip ? -1 : 1) * (p.s || 0) / WHEEL_R });
         return c;
       });

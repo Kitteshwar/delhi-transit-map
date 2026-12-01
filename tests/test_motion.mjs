@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { profile, along, plan, trainFront, doorsAt, DOOR_S, nextDepartures, tripSpan, countRunning, ringTurns, nightAt, arrivals, waiting, secs, trainLength, DWELL, CAR_M, GAP_M } from '../web/motion.js';
+import { profile, along, plan, trainFront, doorsAt, DOOR_S, nextDepartures, tripSpan, countRunning, ringTurns, turnbacks, nightAt, arrivals, waiting, secs, trainLength, DWELL, CAR_M, GAP_M } from '../web/motion.js';
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} != ${b}`);
 
@@ -139,4 +139,19 @@ test('countRunning counts the trains shown at each step', () => {
   const spans = [[0, 100], [50, 250], [100, 100], [300, 400], [-50, -10]];
   assert.deepEqual(countRunning(spans, 0, 300, 50), [1, 2, 3, 1, 1, 1, 1]);
   assert.deepEqual(countRunning([], 0, 100, 50), [0, 0, 0]);
+});
+
+test('nightAt takes sunrise and sunset when given', () => {
+  const winter = new Date(2026, 11, 1), sun = [7 * 3600, 17 * 3600];
+  assert.equal(nightAt(6 * 3600, winter, sun), 1);             // an hour before sunrise
+  assert.equal(nightAt(7 * 3600, winter, sun), 0.5);           // half way through dawn
+  assert.equal(nightAt(17 * 3600 + 1800, winter, sun), 1);
+  assert.equal(nightAt(12 * 3600, winter, sun), 0);
+});
+
+test('a train arriving at the end of its trip turns back to the next free departure in reach', () => {
+  // Arrivals at 100, 400 and 410; departures at 150 (too soon), 300, 700 and 5000 (too late).
+  assert.deepEqual(turnbacks([400, 100, 410], [700, 150, 300, 5000]), [0, 2, null]);
+  assert.deepEqual(turnbacks([], [1, 2]), []);
+  assert.deepEqual(turnbacks([0], [120]), [0]);
 });

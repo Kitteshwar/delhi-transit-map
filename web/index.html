@@ -114,10 +114,14 @@
   #follow { position: absolute; left: 50%; bottom: 36px; z-index: 1; transform: translateX(-50%); max-width: calc(100% - 24px);
             box-sizing: border-box; display: flex; gap: 12px; align-items: center; padding: 8px 12px; border-left: 4px solid var(--c, var(--ink));
             background: var(--paper); border-radius: 8px; box-shadow: 0 1px 2px #1c2b391f, 0 10px 28px #1c2b3924; }
+  #follow .link { white-space: nowrap; }
   #card[hidden], #follow[hidden] { display: none; }  /* their own display would override hidden */
   @media (prefers-reduced-motion: reduce) { #intro, .icon svg { transition: none; } }
   body.rail #intro, body.rail #follow { left: calc(50% + 170px); }  /* centred on the map beside the rail */
   #prefs label { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
+  /* Weather over the map: haze heavier towards the horizon, and rain. Under the pins and popups. */
+  #haze, #rain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #haze { opacity: 0; }
   .link:disabled { color: var(--soft); cursor: default; text-decoration: none; }
   .pin { font: 13px/1.4 Hind, system-ui, sans-serif; color: var(--ink); }
   .pin h3 { margin: 0 16px 2px 0; font-size: 14px; font-weight: 600; }
@@ -152,7 +156,8 @@
 <p id="intro" role="status" hidden>Every Delhi Metro train, where DMRC’s timetable has it now.<small id="introCount"></small></p>
 <section id="card" aria-labelledby="cardName" hidden></section>
 <div id="follow" hidden><span id="followText" role="status"></span>
-  <button id="sound" class="link" type="button" aria-pressed="false" title="Door chimes and announcements, at 1x and 10x">Sound off</button>
+  <button id="cab" class="link" type="button" aria-pressed="false">Driver&rsquo;s view</button>
+  <button id="sound" class="link" type="button" aria-pressed="false" title="Door chimes, announcements and the horn, at 1x and 10x">Sound off</button>
   <button id="unfollow" class="link" type="button">Stop following</button></div>
 <div id="panel">
   <div class="grip" aria-hidden="true"></div>
@@ -171,6 +176,7 @@
   <div class="time"><span id="clock">--:--</span><span class="soft">IST</span><span id="fps" class="soft"></span>
     <span class="running"><span id="total">&ndash;</span><span class="soft">trains running</span></span></div>
   <div id="source" class="note">Timetable estimated, not DMRC's. Train positions are modelled.</div>
+  <div id="weather" class="small" hidden></div>
   <canvas id="busy" role="img" aria-label="Trains running through the day"></canvas>
   <input id="slider" type="range" min="18000" max="90000" step="60" aria-label="Time of day">
   <div class="row">
@@ -224,12 +230,13 @@
   </div></div>
 </div>
 <script type="module">
-import { plan, trainFront, doorsAt, nextDepartures, tripSpan, ringTurns, secs, slice, trainLength, nightAt, waiting, countRunning, DWELL } from './motion.js';
-import { heights, crossings, viaduct, pierClear, interchangeLink, entranceLink, stationShape, leftOf, splay, ISLAND_G, carPoses, trackSections, smooth, ringSeam } from './scene.js';
+import { plan, trainFront, doorsAt, nextDepartures, tripSpan, ringTurns, secs, slice, trainLength, nightAt, waiting, countRunning, arrivals, turnbacks, DWELL } from './motion.js';
+import { heights, crossings, viaduct, pierClear, interchangeLink, entranceLink, stationShape, leftOf, splay, ISLAND_G, carPoses, trackSections, smooth, ringSeam, heightAt, inTunnel } from './scene.js';
 import { findStations } from './search.js';
 import { project, timeAt, matchTrain, onTrack, nearestStation, toFront, metresApart } from './live.js';
 import { snapSheet, nearestDot, walkText, fade } from './ui.js';
 import { trainLayer, PEOPLE_ZOOM } from './train3d.js';
+import { weatherUrl, serviceDate, readWeather, weatherAt, describe, strength } from './weather.js';
 
 const DAYS = ['weekday', 'saturday', 'sunday'];
 const DAY_OF_WEEK = ['sunday', 'weekday', 'weekday', 'weekday', 'weekday', 'weekday', 'saturday'];
@@ -494,7 +501,7 @@ const CONTRAST = { LN1: '#b3191f', LN2: '#8a6a00', LN3: '#1f5fb0', LN4: '#1f5fb0
 const WHOLE = { center: [77.15, 28.6], zoom: 10.2, pitch: 45, bearing: 0 };
 const map = window.map = new maplibregl.Map({
   container: 'map', ...(shared.camera || WHOLE), maxPitch: 80,
-  attributionControl: { compact: true },  // the credits fold behind the i button; see below
+  attributionControl: { compact: true, customAttribution: '<a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>' },  // folds behind the i button; see below
   maxZoom: 20,  // closer in, a steeply tilted camera drops below the 12-19 m viaducts and roofs and cuts through them
   antialias: true,  // off by default; without it rails and edges seen at a slant are jagged
   style: {
@@ -570,7 +577,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     : status_ === 'mixed' ? 'Timetable from DMRC\u2019s journey planner, estimated for a few directions. Train positions are modelled.'
     : 'Timetable estimated, not DMRC\u2019s. Train positions are modelled.';
   // Where train k of d goes: the last stop of its trip, the line's end for most.
-  const trip = (d, k) => (d.trips[state.day] && d.trips[state.day][k]) || [0, d.stops.length - 1];
+  const tripOn = (d, k, day) => (d.trips[day] && d.trips[day][k]) || [0, d.stops.length - 1], trip = (d, k) => tripOn(d, k, state.day);
   const towards = (d, k) => (d.wrap ? 'round the ring' : `to ${words(d.stops[k === undefined ? d.stops.length - 1 : trip(d, k)[1]].name)}`);
   const dirName = d => `${d.lineName} ${d.wrap ? 'round the ring' : `towards ${d.stops[d.stops.length - 1].name}`}`;
   const lateOf = (d, k) => d.delays.get(`${state.day}:${k}`) || 0;
@@ -579,6 +586,32 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     const turns = d.turns && d.turns[state.day];
     return turns ? [turns.held[k] ? 0 : -DWELL, turns.stay[k]] : tripSpan(d.p, ...trip(d, k));
   };
+  // Turning back: a train that ends its trip waits at the platform with its lamps swapped and is the
+  // one that next leaves the other way from there (see turnbacks), instead of vanishing while
+  // another appears. hold: until when it waits (seconds from its departure); next: the departure it
+  // works ([direction, train]). Not on the rings, which run round.
+  for (const day of DAYS) {
+    const at = new Map(), slot = key => at.get(key) || at.set(key, { arrive: [], leave: [] }).get(key);
+    dirs.forEach((d, di) => {
+      if (d.turns) return;
+      d.hold = { ...d.hold, [day]: [] };
+      d.next = { ...d.next, [day]: [] };
+      const me = d.dir === 'forward' ? 'f' : 'b', them = me === 'f' ? 'b' : 'f';
+      d.deps[day].forEach((dep, k) => {
+        const [a, b] = tripOn(d, k, day);
+        slot(`${d.code} ${d.stops[b].code} ${me}`).arrive.push([di, k, dep + (b < d.p.legs.length ? d.p.legs[b].start : d.p.total) - DWELL]);
+        slot(`${d.code} ${d.stops[a].code} ${them}`).leave.push([di, k, dep + (a ? d.p.legs[a].start : 0)]);
+      });
+    });
+    for (const { arrive, leave } of at.values()) {
+      turnbacks(arrive.map(x => x[2]), leave.map(x => x[2])).forEach((j, i) => {
+        if (j === null) return;
+        const [di, k] = arrive[i], [dj, kj, t] = leave[j], d = dirs[di], until = t - DWELL - d.deps[day][k];
+        if (until > tripSpan(d.p, ...tripOn(d, k, day))[1]) { d.hold[day][k] = until; d.next[day][k] = [dj, kj]; }
+      });
+    }
+  }
+  const hold = (d, k) => (d.hold && d.hold[state.day][k]) || null;
   const el = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
 
   // Station card: the next trains each way by the map's clock, changes of line, gates and hours.
@@ -670,8 +703,23 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
   // the map, or Stop following, ends it. follow.ready waits for the flight there to land.
   let follow = null;
   const trainAt = (d, k) => {
-    const tau = state.t - d.deps[state.day][k] - lateOf(d, k), front = trainFront(d.p, tau, ...span(d, k));
+    const tau = state.t - d.deps[state.day][k] - lateOf(d, k), sp = span(d, k), h = hold(d, k);
+    if (h !== null && tau > sp[1] && tau <= h) return { tau: sp[1], front: trainFront(d.p, sp[1], ...sp), turned: true };  // changing ends
+    const front = trainFront(d.p, tau, ...sp);
     return front === null ? null : { tau, front };
+  };
+  // Driver's view: the camera 2 m ahead of the cab at a driver's eye height, 3 m over the rails
+  // (underground, 2 m over the street: MapLibre's camera stays above ground), looking down the line.
+  // MapLibre places its camera from the centre it looks at, a zoom and a pitch: worked back from the
+  // eye here, with its default 36.87 degree field of view (1.5 screen heights to the centre).
+  const cabView = (d, front) => {
+    const s0 = Math.min(front + 2, d.s[d.s.length - 1] - 5), [a] = slice(d.coords, d.s, s0 - 5, s0 - 5), [b] = slice(d.coords, d.s, s0 + 5, s0 + 5);
+    const bearing = Math.atan2((b[0] - a[0]) * Math.cos(a[1] * Math.PI / 180), b[1] - a[1]) * 180 / Math.PI, pitch = 85;
+    const eye = slice(d.coords, d.s, s0, s0)[0], h = Math.max(heightAt(d.H, s0) + 3, 2), far = h / Math.cos(pitch * Math.PI / 180);
+    const ahead = far * Math.sin(pitch * Math.PI / 180), br = bearing * Math.PI / 180, kx = 111320 * Math.cos(eye[1] * Math.PI / 180);
+    const center = [eye[0] + ahead * Math.sin(br) / kx, eye[1] + ahead * Math.cos(br) / 111320];
+    const zoom = Math.log2(40075016.686 * Math.cos(center[1] * Math.PI / 180) * 1.5 * map.getCanvas().clientHeight / (512 * far));
+    return { center, zoom, pitch, bearing };
   };
   const view = (d, front) => {
     const mid = Math.max(front - trainLength(d.cars) / 2, 10), [a] = slice(d.coords, d.s, mid - 10, mid - 10), [b] = slice(d.coords, d.s, mid + 10, mid + 10);
@@ -691,7 +739,19 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     placedAt = null;
     saveView();
   };
-  function stopFollow() { if (!follow) return; follow = null; sound.was = null; $('follow').hidden = true; saveView(); }
+  function stopFollow() { if (!follow) return; follow = null; sound.was = null; $('follow').hidden = true; setCab(false); saveView(); }
+  const setCab = on => {
+    if (follow) follow.cab = on;
+    $('cab').setAttribute('aria-pressed', String(on));
+    $('cab').textContent = on ? 'View from above' : 'Driver’s view';
+    if (on) { map.setMaxPitch(85); map.setMaxZoom(23); } else { map.setMaxZoom(20); map.setMaxPitch(80); }
+  };
+  $('cab').addEventListener('click', () => {
+    if (!follow) return;
+    setCab(!follow.cab);
+    const at = trainAt(follow.d, follow.k);
+    if (at) map.jumpTo(follow.cab ? cabView(follow.d, at.front) : { ...view(follow.d, at.front), zoom: 17.6, pitch: 68 });
+  });
   $('unfollow').addEventListener('click', stopFollow);
   for (const ev of ['dragstart', 'rotatestart']) map.on(ev, e => { if (e.originalEvent) stopFollow(); });  // the user's own move
   // Sound, off until switched on: a two-note chime as the doors open, three falling notes and an
@@ -710,10 +770,22 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.18, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.9);
     o.connect(g).connect(sound.ctx.destination); o.start(t0); o.stop(t0 + 1);
   });
+  // The horn: two notes together, rough-edged, for a second.
+  const horn = () => {
+    const c = sound.ctx, t0 = c.currentTime, g = c.createGain(), f = c.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.value = 1400;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.12, t0 + 0.05); g.gain.setValueAtTime(0.12, t0 + 1.1); g.gain.linearRampToValueAtTime(0, t0 + 1.3);
+    for (const hz of [311, 370]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz; o.connect(f); o.start(t0); o.stop(t0 + 1.35); }
+    f.connect(g).connect(c.destination);
+  };
   const say = text => { if (!window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(text); u.lang = 'en-IN'; speechSynthesis.speak(u); };
   const hear = (d, k, at) => {
     const stop = doorsAt(d.p, at.tau, ...span(d, k));
     const now = stop ? `${stop.stop} ${stop.open > 0 ? 'open' : 'shut'} ${d.p.legs[stop.stop] && d.p.legs[stop.stop].start - at.tau < 6 ? 'closing' : ''}` : 'running';
+    // The horn once as the front comes within 150 m of a tunnel mouth.
+    const portal = !stop && !inTunnel(d.H, at.front) && inTunnel(d.H, at.front + 150);
+    if (portal && !sound.portal && sound.on && state.speed <= 10 && state.playing) horn();
+    sound.portal = portal;
     const was = sound.was; sound.was = now;
     if (!sound.on || state.speed > 10 || !state.playing || was === null || was === now) return;
     if (stop && now.includes('open') && !(was || '').includes('open')) chime([[659, 0], [523, 0.35]]);
@@ -726,7 +798,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
   const followText = (d, k, at) => {
     const stop = doorsAt(d.p, at.tau, ...span(d, k)), late = lateOf(d, k);
     const i = stop ? stop.stop : d.p.front.findIndex(f => f > at.front);
-    const where = stop ? `At ${words(d.stops[i].name)}.` : i >= 0 ? `Next stop ${words(d.stops[i].name)}.` : '';
+    const where = at.turned ? `Changing ends at ${words(d.stops[i].name)} to go back.` : stop ? `At ${words(d.stops[i].name)}.` : i >= 0 ? `Next stop ${words(d.stops[i].name)}.` : '';
     const live = late ? ` Live: ${Math.abs(late) < 30 ? 'on time' : `${Math.round(Math.abs(late) / 60)} min ${late > 0 ? 'late' : 'early'}`}.` : '';
     return `Following a ${d.lineName} train ${towards(d, k)}. ${where}${live}`;
   };
@@ -903,7 +975,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     busy.key = `${state.day} ${Math.floor(state.t / 300)}`;
     if (busy.day !== state.day) {
       busy.day = state.day;
-      busy.counts = countRunning(dirs.flatMap(d => d.deps[state.day].map((dep, k) => span(d, k).map(x => dep + lateOf(d, k) + x))), 18000, END, 300);
+      busy.counts = countRunning(dirs.flatMap(d => d.deps[state.day].map((dep, k) => [span(d, k)[0], hold(d, k) ?? span(d, k)[1]].map(x => dep + lateOf(d, k) + x))), 18000, END, 300);
       const most = Math.max(...busy.counts);
       cv.setAttribute('aria-label', `Trains running through the day: the most, ${most}, at ${hhmm(18000 + 300 * busy.counts.indexOf(most))}`);
     }
@@ -950,38 +1022,89 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     map.setPaintProperty('buildings', 'fill-extrusion-color', n > 0.5 ? '#6b7280' : '#dfe2e6');
     trains.setNight(n);
   };
+  // Weather from Open-Meteo near the middle of the view, by the map's clock on today's date: haze and
+  // fog dim the view towards the horizon, rain falls (not with reduced motion), and the day's own
+  // sunrise and sunset set the night. Without it (offline, or the service down) the map goes on
+  // without weather and works out the sun's times.
+  let weather = null, weatherKey = null;
+  fetch(weatherUrl()).then(r => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+    .then(j => { weather = readWeather(j, serviceDate()); placedAt = null; })
+    .catch(() => {});
+  const haze = Object.assign(document.createElement('div'), { id: 'haze' }), rainCv = Object.assign(document.createElement('canvas'), { id: 'rain' });
+  for (const x of [rainCv, haze]) { x.setAttribute('aria-hidden', 'true'); map.getCanvas().after(x); }
+  const rain = { level: 0, drops: [], last: 0, on: false };
+  function weatherTick() {
+    if (!weather) return;
+    const c = map.getCenter(), key = `${Math.floor(state.t / 120)} ${c.lng.toFixed(2)} ${c.lat.toFixed(2)} ${night} ${calm}`;
+    if (key === weatherKey) return;
+    weatherKey = key;
+    const w = weatherAt(weather, [c.lng, c.lat], state.t), k = strength(w), n = night || 0;
+    $('weather').hidden = false;
+    show($('weather'), `Weather by the map’s clock: ${describe(w)}, ${Math.round(w.temp)}°C near the middle of the map (Open-Meteo).`);
+    const mix = (a, b) => Math.round(a + (b - a) * n), rgb = `${mix(222, 38)}, ${mix(217, 44)}, ${mix(204, 54)}`;
+    haze.style.background = `linear-gradient(to bottom, rgba(${rgb}, 1) 0%, rgba(${rgb}, .45) 75%)`;
+    haze.style.opacity = (0.55 * k.haze).toFixed(3);
+    rain.level = k.rain;
+    if (rain.level && !rain.on && !calm) { rain.on = true; rain.last = performance.now(); requestAnimationFrame(fall); }
+  }
+  // Rain: streaks falling across the view in real time, however fast the clock runs.
+  function fall(now) {
+    const cv = rainCv, w = cv.clientWidth * devicePixelRatio, h = cv.clientHeight * devicePixelRatio, x = cv.getContext('2d');
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    x.clearRect(0, 0, w, h);
+    if (!rain.level || calm) { rain.on = false; return; }
+    const dt = Math.min((now - rain.last) / 1000, 0.1), n = Math.round(600 * rain.level);
+    rain.last = now;
+    while (rain.drops.length < n) rain.drops.push({ x: Math.random() * w, y: Math.random() * h, v: (0.9 + 0.3 * Math.random()) * h, l: (12 + 10 * Math.random()) * devicePixelRatio });
+    x.strokeStyle = `rgba(190, 202, 218, ${(0.25 + 0.3 * rain.level).toFixed(2)})`;
+    x.lineWidth = devicePixelRatio;
+    x.beginPath();
+    for (const drop of rain.drops.slice(0, n)) {
+      drop.y += drop.v * dt; drop.x += 0.12 * drop.v * dt;
+      if (drop.y > h) { drop.y -= h + drop.l; drop.x = Math.random() * w; }
+      x.moveTo(drop.x, drop.y); x.lineTo(drop.x - 0.12 * drop.l, drop.y - drop.l);
+    }
+    x.stroke();
+    requestAnimationFrame(fall);
+  }
   function frame(now) {
     if (state.playing) state.t = Math.min(state.t + (now - last) / 1000 * state.speed, END);
     last = now;
     requestAnimationFrame(frame);
+    weatherTick();
     if (placedAt === `${state.day} ${state.t}`) return;
     placedAt = `${state.day} ${state.t}`;
     const cars = [], counts = Object.fromEntries(lines.map(l => [l.code, 0])), standing = new Map();
+    const load = Math.min(arrivals(state.t) / 0.12, 1);  // how full the cars are: standing room at the peaks
     dirs.forEach((d, di) => {
       const deps = d.deps[state.day];
       deps.forEach((dep, k) => {
         const at = trainAt(d, k);  // a live correction runs it late or early
         if (!at) return;
         const stop = doorsAt(d.p, at.tau, ...span(d, k));
-        if (stop) standing.set(`${di} ${stop.stop}`, (stop.stop < d.p.legs.length ? d.p.legs[stop.stop].start : Infinity) - at.tau);
-        const extra = { color: focus && d.color !== focus.color ? (d.pale ||= fade(d.color, 0.75)) : d.color, thirdRail: d.thirdRail, train: `${di}:${k}`, open: stop ? stop.open : 0, side: stop ? d.doorSide[stop.stop] : 1 };
+        if (stop && !at.turned) standing.set(`${di} ${stop.stop}`, (stop.stop < d.p.legs.length ? d.p.legs[stop.stop].start : Infinity) - at.tau);
+        const extra = { color: focus && d.color !== focus.color ? (d.pale ||= fade(d.color, 0.75)) : d.color, thirdRail: d.thirdRail, train: `${di}:${k}`, open: stop ? stop.open : 0, side: stop ? d.doorSide[stop.stop] : 1,
+          turned: !!at.turned, moving: !stop, load };
         for (const c of carPoses(d.coords, d.s, at.front, d.H, d.cars, d.wrap)) cars.push(Object.assign(c, extra));
         counts[d.code]++;
         const g = groupOf[d.code], [o, share] = g.share[d.code], f = Math.min(Math.max(at.front / d.s[d.s.length - 1], 0), 1);
         (g.dots ||= []).push([o + share * (d.dir === 'forward' ? f : 1 - f), d.dir === 'forward', `${di}:${k}`]);
       });
     });
-    trains.setCars(cars);
+    trains.setCars(cars, state.t);
     if (map.getZoom() >= PEOPLE_ZOOM - 0.3) trains.setPassengers(crowds(standing));
-    const n = Math.round(nightAt(state.t) * 50) / 50;
+    const n = Math.round(nightAt(state.t, new Date(), weather && weather.sun) * 50) / 50;
     if (n !== night) { night = n; setNight(n); }
     if (follow) {
+      // A train that turned back at a terminus goes on as the departure it works.
+      const next = !trainAt(follow.d, follow.k) && follow.d.next && follow.d.next[state.day][follow.k];
+      if (next && trainAt(dirs[next[0]], next[1])) { [follow.d, follow.k] = [dirs[next[0]], next[1]]; saveView(); }
       const at = trainAt(follow.d, follow.k);
       if (!at) stopFollow();
       else {
         show($('followText'), followText(follow.d, follow.k, at));
         hear(follow.d, follow.k, at);
-        if (follow.ready) map.jumpTo(view(follow.d, at.front));
+        if (follow.ready) map.jumpTo(follow.cab ? cabView(follow.d, at.front) : view(follow.d, at.front));
       }
     }
     if (card.st && (state.day !== card.day || state.t >= card.until || state.t < card.from)) renderCard();

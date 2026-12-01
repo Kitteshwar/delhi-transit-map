@@ -144,15 +144,29 @@ export function secs(hms) {
   return h * 3600 + m * 60 + x;
 }
 // How dark it is in Delhi at t seconds after midnight IST on `date` (0 day, 1 night), with half an
-// hour of dusk and dawn either side of sunset and sunrise, from the sun's declination that day.
-export function nightAt(t, date = new Date()) {
+// hour of dusk and dawn either side of sunset and sunrise: those given in `sun` ([rise, set] in
+// seconds), else worked out from the sun's declination that day.
+export function nightAt(t, date = new Date(), sun = null) {
   const day = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 86400000);
   const dec = 23.44 * Math.PI / 180 * Math.sin(2 * Math.PI * (284 + day) / 365), lat = 28.6 * Math.PI / 180;
   const half = Math.acos(-Math.tan(lat) * Math.tan(dec)) / Math.PI * 12 * 3600;  // half the day, seconds
   const noon = 12 * 3600 + 22 * 60;  // solar noon in IST: Delhi is 5.3 degrees west of IST's meridian
-  const x = ((t % 86400) + 86400) % 86400, rise = noon - half, set = noon + half, dusk = 1800;
+  const x = ((t % 86400) + 86400) % 86400, [rise, set] = sun || [noon - half, noon + half], dusk = 1800;
   const light = Math.min(Math.max((x - rise + dusk) / (2 * dusk), 0), 1) * Math.min(Math.max((set + dusk - x) / (2 * dusk), 0), 1);
   return 1 - light;
+}
+
+// Which departure each arriving train turns back to work, at the station where its trip ends: the
+// earliest one not yet taken that leaves at least `least` seconds after it arrives and within
+// `most`, taken in order of arrival. Times in seconds; per arrival, the departure's index or null
+// (it goes out of service).
+export function turnbacks(arrive, leave, least = 120, most = 1200) {
+  const order = leave.map((t, j) => j).sort((a, b) => leave[a] - leave[b]), taken = new Set(), out = arrive.map(() => null);
+  for (const k of arrive.map((t, k) => k).sort((a, b) => arrive[a] - arrive[b])) {
+    const j = order.find(j => !taken.has(j) && leave[j] >= arrive[k] + least && leave[j] <= arrive[k] + most);
+    if (j !== undefined) { taken.add(j); out[k] = j; }
+  }
+  return out;
 }
 
 // Passengers arriving at one platform each second at time of day t: busiest in the 08-10 and 17-20

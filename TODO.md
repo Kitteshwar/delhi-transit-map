@@ -95,20 +95,25 @@ at "Interaction".
 
 ## Trains and animation, round 2
 
-- [ ] Weather from a live source: Open-Meteo (free, no key, allows browser requests, so it works from
+- [x] Weather from a live source: Open-Meteo (free, no key, allows browser requests, so it works from
   GitHub Pages; OpenWeatherMap needs a key a static site cannot keep secret). Rain, fog and haze
   drawn on the map, subtle and off under reduce motion. Sunrise and sunset from its daily data in
   place of the sun-angle formula in `nightAt`, which stays as the offline fallback. Its grid is about
   10 km, so a handful of points across the network (Dwarka, Rajiv Chowk, Noida, Gurugram) blended
   between, not one per station. Hourly values follow the map's clock; its 16-day forecast and
   archive cover other dates, and past the forecast the weather freezes at the last known value.
-- [ ] Headlight beams in tunnels and a glow on the tunnel walls as a train passes.
-- [ ] Train interior through the windows up close: seats, standing passengers at peak, the lit route
+  Done for today's date only: the map's clock has a time and a timetable day, not a date, so the
+  forecast's later days and the archive are not used. Past the hours fetched it holds the last one.
+- [x] Headlight beams in tunnels and a glow on the tunnel walls as a train passes.
+- [x] Train interior through the windows up close: seats, standing passengers at peak, the lit route
   strip.
-- [ ] Terminal turnback: a train arriving at a terminus pauses, swaps its lights end for end and
-  leaves the other way, instead of vanishing while a new one appears.
-- [ ] Pantograph sparks, and a horn before a tunnel for a followed train.
-- [ ] Driver's view: a camera in the cab of the followed train, looking forward.
+- [x] Terminal turnback: a train arriving at a terminus pauses, swaps its lights end for end and
+  leaves the other way, instead of vanishing while a new one appears. It waits on its arrival
+  track and moves across to the departure track as it leaves (no crossovers on the map); not on
+  the Pink Line ring, which runs round.
+- [x] Pantograph sparks, and a horn before a tunnel for a followed train.
+- [x] Driver's view: a camera in the cab of the followed train, looking forward. Underground it
+  rides at street level, as MapLibre's camera cannot go below ground.
 
 ## Design, round 2
 
