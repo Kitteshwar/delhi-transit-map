@@ -67,8 +67,8 @@ published timetable exists, so train positions are modelled.
   a loop of 60 m radius at the end's height (on the viaduct, at the street or in tunnel), drawn
   like the rest of the track. A train that ends its run at a line's end goes round the loop onto
   the other track, waits at its platform, and is the train that next leaves from there, so a
-  followed train carries on back down the line. Delhi's termini really reverse on crossovers and
-  sidings; the loop shows the change of track without one. Rapid Metro's Cyber City end, where its
+  followed train carries on back down the line. The loops are drawn to one size, not traced from
+  each terminus's real track, which OSM's route data does not include. Rapid Metro's Cyber City end, where its
   tracks already run one way round, gets none. Trains that turn back part way along (Yellow Line
   trains at Vishwavidyalaya, for one) wait with their lamps swapped and move across as they leave.
 - **Driver's view**: while following a train, the camera can ride ahead of its cab at a driver's
