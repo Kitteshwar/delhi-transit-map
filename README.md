@@ -77,7 +77,7 @@ published timetable exists, so train positions are modelled.
   Metro's Cyber City end, where its tracks end 693 m apart, gets neither. Trains that turn back part way along (Yellow Line
   trains at Vishwavidyalaya, for one) wait with their lamps swapped and move across as they leave.
 - **Driver's view**: while following a train, the camera can ride ahead of its cab at a driver's
-  eye height, looking down the line. Underground it stays at street level over the tunnel, as
+  eye height, looking down the line. Underground it rides above the train instead, as
   MapLibre's camera cannot go below ground.
 - **Sound**: with Sound on, a followed train plays the door chime and the doors-closing
   announcement, and sounds its horn 150 m before a tunnel mouth, at 1x and 10x.

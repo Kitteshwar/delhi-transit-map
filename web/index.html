@@ -134,6 +134,7 @@
             background: var(--paper); border-radius: 8px; box-shadow: 0 1px 2px #1c2b391f, 0 10px 28px #1c2b3924; }
   #follow .link { white-space: nowrap; }
   #followText { flex: 1; min-width: 0; }
+  #followText.under::after { content: ' Underground: seen from above until the train comes out.'; color: var(--soft); }
   #follow { width: min(560px, calc(100% - 24px)); }  /* positioned from the middle, it would get only half the width */
   #card[hidden], #follow[hidden] { display: none; }  /* their own display would override hidden */
   @media (prefers-reduced-motion: reduce) { #intro, .icon svg { transition: none; } }
@@ -166,7 +167,8 @@
     #panel.min #toggle svg { transform: none; }
     #results { top: auto; bottom: 100%; margin: 0 0 4px; }  /* the list opens upwards, over the map */
     #card { top: 8px; bottom: auto !important; }
-    #follow { top: 8px; bottom: auto !important; }
+    #follow { top: 8px; bottom: auto !important; flex-wrap: wrap; gap: 2px 14px; padding: 6px 10px; font-size: 12px; }
+    #followText { flex-basis: 100%; }  /* the text on its own line, the three buttons in a row under it */
     .maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { bottom: var(--sheet, 64px); }
     #search { font-size: 16px; }  /* under 16px, iOS zooms the page in when the box is tapped */
     /* Less on a phone: no frame rate or explanations, the card's extras folded. */
@@ -971,6 +973,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     if (!at) return;
     closeCard();
     follow = { d, k, ready: false };
+    if (phone() && !$('panel').classList.contains('min')) slide(true);  // the map, not the sheet, while following
     $('follow').style.setProperty('--c', d.color);
     $('follow').hidden = false;
     show($('followText'), followText(d, k, at));  // not the last train's words until the next frame
@@ -987,11 +990,19 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
     $('cab').textContent = on ? 'View from above' : 'Driver’s view';
     if (on) { map.setMaxPitch(85); map.setMaxZoom(23); } else { map.setMaxZoom(20); map.setMaxPitch(80); }
   };
+  // MapLibre's camera cannot go below the street, so in tunnel a driver's view would look along the
+  // street through the buildings: there the camera rides above the train instead, and goes back into
+  // the cab when the train comes out.
+  const camFor = (d, at) => {
+    const t = on(d, at), under = !at.path && inTunnel(d.H, at.front);
+    $('followText').classList.toggle('under', !!follow && follow.cab && under);
+    return follow.cab && !under ? cabView(t, at.front) : { ...view(t, at.front), ...(follow.cab ? { zoom: 18, pitch: 60 } : {}) };
+  };
   $('cab').addEventListener('click', () => {
     if (!follow) return;
     setCab(!follow.cab);
     const at = trainAt(follow.d, follow.k);
-    if (at) map.jumpTo(follow.cab ? cabView(on(follow.d, at), at.front) : { ...view(on(follow.d, at), at.front), zoom: 17.6, pitch: 68 });
+    if (at) map.jumpTo(follow.cab ? camFor(follow.d, at) : { ...view(on(follow.d, at), at.front), zoom: 17.6, pitch: 68 });
   });
   $('unfollow').addEventListener('click', stopFollow);
   for (const ev of ['dragstart', 'rotatestart']) map.on(ev, e => { if (e.originalEvent) stopFollow(); });  // the user's own move
@@ -1372,7 +1383,7 @@ Promise.all([load(), new Promise(r => map.on('load', r))]).then(([{ timetable: s
       else {
         show($('followText'), followText(follow.d, follow.k, at));
         hear(follow.d, follow.k, at);
-        if (follow.ready) map.jumpTo(follow.cab ? cabView(on(follow.d, at), at.front) : view(on(follow.d, at), at.front));
+        if (follow.ready) map.jumpTo(camFor(follow.d, at));
       }
     }
     if (card.st && (state.day !== card.day || state.t >= card.until || state.t < card.from)) renderCard();
