@@ -330,10 +330,23 @@ export function pantographGeometry() {
 
 // Overhead line mast, origin on the deck or bed at the track centre: a steel pole on the track's
 // left, which on Delhi's left-running lines is the outer side, with arms out over the track.
+// A box without the faces pointing along the given axes (e.g. [[0, 0, -1]] for the bottom): faces
+// nobody sees, on a part drawn thousands of times.
+function boxWithout(dropped, ...args) {
+  const g = box(...args), n = g.getAttribute('normal'), keep = [];
+  for (let i = 0; i < n.count; i += 3) if (!dropped.some(([x, y, z]) => n.getX(i) * x + n.getY(i) * y + n.getZ(i) * z > 0.9)) keep.push(i, i + 1, i + 2);
+  const out = new THREE.BufferGeometry();
+  for (const name of ['position', 'normal']) {
+    const a = g.getAttribute(name);
+    out.setAttribute(name, new THREE.BufferAttribute(new Float32Array(keep.flatMap(i => [a.getX(i), a.getY(i), a.getZ(i)])), 3));
+  }
+  return out;
+}
+// 11,930 of them on the network, so 18 triangles each (it was 36): the pole without its foot, and
+// one cantilever without its two ends; the arm steadying the contact wire, 8 cm thick, is left out.
 export const MAST = merge([
-  box(0.3, 0.3, RAIL_TOP + MESSENGER_M + 0.6, 0, 2.3, (RAIL_TOP + MESSENGER_M + 0.6) / 2),
-  box(0.1, 2.4, 0.1, 0, 1.15, RAIL_TOP + MESSENGER_M),      // cantilever holding the messenger wire
-  box(0.08, 2.35, 0.08, 0, 1.15, RAIL_TOP + CONTACT_M + 0.3),  // arm steadying the contact wire
+  boxWithout([[0, 0, -1]], 0.3, 0.3, RAIL_TOP + MESSENGER_M + 0.6, 0, 2.3, (RAIL_TOP + MESSENGER_M + 0.6) / 2),
+  boxWithout([[0, 1, 0], [0, -1, 0]], 0.1, 2.4, 0.1, 0, 1.15, RAIL_TOP + MESSENGER_M),  // cantilever holding the messenger wire
 ]);
 
 // The overhead wires for one track spine ({p: local [x, y], z}) as pairs of points for line

@@ -265,7 +265,8 @@ Track, stations and the map background (c) OpenStreetMap contributors, ODbL; the
 OpenFreeMap's vector tiles drawn with its Positron and Dark styles (`web/basemap.json`, from
 `fetch_basemap.py`), after OpenMapTiles' Positron and Dark Matter. Station order and
 run times from DMRC. [three.js](https://threejs.org) (MIT) is in `web/vendor/`; the Hind typeface
-(Indian Type Foundry, SIL Open Font License, see `web/fonts/OFL.txt`) is in `web/fonts/`;
+(Indian Type Foundry, SIL Open Font License, see `web/fonts/OFL.txt`) is in `web/fonts/`, with
+the map's Noto Sans label glyphs from OpenFreeMap (Google, SIL Open Font License) in `web/fonts/glyphs/`;
 [MapLibre GL JS](https://maplibre.org) 4.7.1 (BSD, see `web/vendor/maplibre-gl.LICENSE.txt`) is in `web/vendor/` too. This project's code is GPL-3.0
 (see `LICENSE`).
 

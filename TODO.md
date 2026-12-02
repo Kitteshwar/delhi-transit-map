@@ -194,17 +194,21 @@ at "Interaction".
 
 ## Round 3: fix first
 
-- [ ] The page waits for the basemap: the trains are shown only after MapLibre's `load` event, which
+- [x] The page waits for the basemap: the trains are shown only after MapLibre's `load` event, which
   never came in a test where OpenFreeMap's tiles failed, so the page stayed on "Loading the
   timetable". Show the trains once the data is in, whatever the basemap does, and serve the
-  station-name font (Noto Sans glyphs, a few hundred KB) from `web/` so names show too.
+  station-name font (Noto Sans glyphs, a few hundred KB) from `web/` so names show too. Now on
+  MapLibre's `style.load`, and the Noto Sans glyphs the page uses (Regular, Bold, Italic: Latin,
+  Latin extended, Devanagari, punctuation; 1.1 MB, each range fetched only when drawn) are in
+  `web/fonts/glyphs/`. Checked with every OpenFreeMap request blocked: trains and names show.
 - [ ] Sunday timetable: `fetch_dmrc_timetable.py` found the planner giving the same times every day,
   but DMRC's press release says Pink, Magenta and Grey start at 7 AM on Sundays. Fetch a Sunday and
   compare; fetch weekends apart if they differ.
 - [ ] Re-fetch the timetable: `check_dmrc.py` found Rapid Metro every 6 minutes against the 7 min
   20 s fetched for 28 Nov.
-- [ ] A simpler overhead-line mast: the masts are 430,000 of the 1.9 million triangles a frame in
-  close views.
+- [x] A simpler overhead-line mast: the masts are 430,000 of the 1.9 million triangles a frame in
+  close views. 18 triangles a mast instead of 36 (no faces nobody sees, no steady arm): Rajiv
+  Chowk close in, 1.89 to 1.67 million.
 
 ## Round 3: data and accuracy
 

@@ -302,6 +302,7 @@ test('mast stands beside the track and reaches over it at messenger height', () 
   const bb = MAST.boundingBox;
   near(bb.min.z, 0); near(bb.max.z, 0.28 + 6.7 + 0.6);
   assert.ok(bb.max.y > 2.3 && bb.min.y < 0 && bb.min.y > -0.1);  // pole on the left, arms out to the track centre
+  assert.equal(MAST.getAttribute('position').count / 3, 18);  // drawn 11,930 times: no face nobody sees
 });
 
 test('the body is open behind each side window, and the inside is fitted out', () => {
