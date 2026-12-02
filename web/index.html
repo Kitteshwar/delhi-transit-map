@@ -781,13 +781,47 @@ Promise.all([load(contrast), new Promise(r => map.on('load', r))]).then(([{ time
   map.addSource('ghost', { type: 'geojson', data: fc([]) });
   map.addLayer({ id: 'ghost', type: 'circle', source: 'ghost',
     paint: { 'circle-radius': 9, 'circle-color': '#ffffff', 'circle-opacity': 0.8, 'circle-stroke-width': 3, 'circle-stroke-color': '#1c2b39', 'circle-blur': 0.1 } });
-  let journey = null;
+  let journey = null, paintLines = () => {}, drawing = 0;
+  // While a trip is on the map the network is hidden: no other track or train dots, only the trip's
+  // stations. stations: the codes to keep, or null to bring everything back.
+  const quiet = stations => {
+    if (!stations) { paintLines(); trains.setFade(1); return; }
+    const keep = ['case', ['in', ['get', 'code'], ['literal', stations]], 1, 0];
+    map.setPaintProperty('track', 'line-opacity', 0);
+    for (const [layer, props] of [['stops', ['circle-opacity', 'circle-stroke-opacity']], ['names', ['text-opacity']]])
+      for (const prop of props) map.setPaintProperty(layer, prop, keep);
+    trains.setFade(0);  // the ring shows where the trip's train is
+  };
+  // The trip drawn in from where it starts to where it ends, as the opening draws the lines; then the
+  // ring that rides it appears. At once with reduced motion.
+  const drawTrip = features => {
+    const run = ++drawing, lens = features.map(f => f.geometry.coordinates.reduce((m, p, i, a) => m + (i ? metresApart(a[i - 1], p) : 0), 0));
+    const total = lens.reduce((a, b) => a + b, 0) || 1, ms = Math.min(Math.max(1200, total / 15), 3000), t0 = performance.now();
+    map.getSource('ghost').setData(fc([]));
+    const step = now => {
+      if (run !== drawing || !journey) return;  // planned again, or closed
+      let left = calm ? total : Math.min((now - t0) / ms, 1) ** 0.8 * total;
+      const shown = [];
+      features.forEach((f, i) => {
+        if (left <= 0) return;
+        const c = f.geometry.coordinates;
+        let acc = 0; const dist = c.map((p, k) => (acc += k ? metresApart(c[k - 1], p) : 0));
+        shown.push(left >= lens[i] ? f : { ...f, geometry: { type: 'LineString', coordinates: slice(c, dist, 0, left) } });
+        left -= lens[i];
+      });
+      map.getSource('journey').setData(fc(shown));
+      if (left < 0 || (!calm && now - t0 < ms)) return requestAnimationFrame(step);
+      moveGhost(true);
+    };
+    requestAnimationFrame(step);
+  };
   const stationNamed = text => index.find(x => words(x.name) === text) || findStations(index, text, 1)[0];
   const nameOf = code => words(byCode[code] ? byCode[code].name : code);
   // With no trip the layers are off: empty, they still cost draw calls (see tests/perf).
-  const showJourney = (features = []) => {
-    map.getSource('journey').setData(fc(features));
-    if (!features.length) map.getSource('ghost').setData(fc([]));
+  const showJourney = (features = [], stations = null) => {
+    map.getSource('journey').setData(fc(features.length ? [] : features));
+    if (features.length) drawTrip(features); else { drawing++; map.getSource('ghost').setData(fc([])); }
+    quiet(features.length ? stations : null);
     for (const id of ['journey-casing', 'journey', 'journey-walk', 'ghost']) map.setLayoutProperty(id, 'visibility', features.length ? 'visible' : 'none');
   };
   showJourney();
@@ -799,6 +833,7 @@ Promise.all([load(contrast), new Promise(r => map.on('load', r))]).then(([{ time
     if (!r) { $('tripSum').textContent = `No train gets from ${words(a.name)} to ${words(b.name)} after ${hhmm(state.t)} today.`; return showJourney(); }
     if (!r.legs.length) { $('tripSum').textContent = 'That is the same station.'; return showJourney(); }
     journey = { r, P, day: state.day };
+    ghostShown = false;
     const f = routeFare(route(fares, a.code, b.code), state.day === 'sunday', fareTables);
     $('tripSum').textContent = `${words(a.name)} to ${words(b.name)}: leave ${hhmm(r.legs[0].dep)}, arrive ${hhmm(r.arrive)}, ${Math.round((r.arrive - r.legs[0].dep) / 60)} min${f ? `, ₹${f}` : ''}`;
     const features = [];
@@ -823,8 +858,7 @@ Promise.all([load(contrast), new Promise(r => map.on('load', r))]).then(([{ time
       $('tripLegs').append(li);
     }
     $('tripNote').textContent = `By the map’s clock (${hhmm(state.t)}, ${state.day}) and ${timetable}, with DMRC’s walking time at each change; the fare is DMRC’s for the shortest way. The white ring rides it. Tap a time to follow that train.`;
-    showJourney(features);
-    moveGhost();
+    showJourney(features, [...new Set(r.legs.flatMap(l => (l.trip !== undefined ? P.trips[l.trip].stops.slice(l.i, l.j + 1) : [l.from, l.to])))]);
     if (move) {
       const pts = features.flatMap(x => x.geometry.coordinates), lon = pts.map(p => p[0]), lat = pts.map(p => p[1]);
       map.fitBounds([[Math.min(...lon), Math.min(...lat)], [Math.max(...lon), Math.max(...lat)]], { padding: phone() ? { top: 60, bottom: $('trip').offsetHeight + 40, left: 40, right: 40 } : { top: 80, bottom: 80, left: 380, right: 80 }, maxZoom: 15, pitch: 30, animate: !calm });
@@ -847,8 +881,10 @@ Promise.all([load(contrast), new Promise(r => map.on('load', r))]).then(([{ time
     }
     return at;
   };
-  const moveGhost = () => {
-    if (!journey) return;
+  let ghostShown = false;
+  const moveGhost = (start = false) => {
+    if (start) ghostShown = true;
+    if (!journey || !ghostShown) return;
     const on = journey.day === state.day && state.t <= journey.r.arrive + 600;  // gone ten minutes after it arrives
     map.getSource('ghost').setData(fc(on ? [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: ghostAt() } }] : []));
   };
@@ -1052,12 +1088,16 @@ Promise.all([load(contrast), new Promise(r => map.on('load', r))]).then(([{ time
   // A line picked out (by its name in the legend, or found in the search): the others fade on the
   // map and in the legend, and the camera fits it. Its name again brings the others back.
   let focus = null;
-  const focusLine = (g, keep = false) => {
-    focus = focus === g && !keep ? null : g;
+  // The lines and stations as the legend's focus has them (all, or one picked out).
+  paintLines = () => {
     const c = focus && focus.color;
     map.setPaintProperty('track', 'line-opacity', c ? ['case', ['==', ['get', 'color'], c], 0.9, 0.08] : 0.55);
     for (const [layer, props] of [['stops', ['circle-opacity', 'circle-stroke-opacity']], ['names', ['text-opacity']]])
       for (const prop of props) map.setPaintProperty(layer, prop, c ? ['case', ['in', c, ['get', 'colors']], 1, 0.2] : 1);
+  };
+  const focusLine = (g, keep = false) => {
+    focus = focus === g && !keep ? null : g;
+    if (!journey) paintLines();  // a trip on the map keeps the rest hidden until it closes
     for (const x of groups) { x.li.classList.toggle('focus', x === focus); x.btn.setAttribute('aria-pressed', String(x === focus)); }
     $('counts').classList.toggle('focusing', !!focus);
     placedAt = null;  // its trains in colour, the others' faded

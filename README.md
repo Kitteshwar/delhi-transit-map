@@ -122,7 +122,9 @@ published timetable exists, so train positions are modelled.
 - **Plan a trip**: from the panel or a station's card, the fastest way between two stations by the
   map's clock and the timetable it runs (`web/plan.js`: every train's hop between stops, scanned in
   order of leaving), with DMRC's walking time at each change of line (two minutes where DMRC gives
-  none, marked "about"), drawn on the map with DMRC's fare. A white ring rides it: on the front of
+  none, marked "about"), drawn on the map with DMRC's fare. While it is open the rest of the network
+  is hidden (other track, stations and train dots), and the trip draws itself in from where it starts
+  to where it ends, as the lines do when the map opens; closing it brings the network back. A white ring rides it: on the front of
   each train it takes, at the station while it waits, along the foot bridge when it walks. A time
   in the list follows that train. On a phone the card sits over the sheet's bar; swiped down it
   folds to its one-line summary, swiped up it opens again. Rajiv Chowk to Noida Sector 51 at 08:30
