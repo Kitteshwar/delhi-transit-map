@@ -56,9 +56,10 @@ class NmrcTest(unittest.TestCase):
         self.assertEqual(wk["forward"][-1], "23:55:00")
         self.assertEqual(wk["reverse"][0], "06:00:00")
         self.assertNotIn("reverse_stops", wk)
-        self.assertEqual(e["sunday"]["forward"][:2], ["08:00:00", "08:10:00"])  # C's 08:04 is the 08:00 from Sector 51
+        self.assertEqual(e["sunday"]["forward"][:2], ["08:00:00", "08:15:00"])  # C's 08:04 is the 08:00 from Sector 51; 15 min at weekends
         self.assertNotIn("forward_stops", e["sunday"])
         self.assertEqual(wk["forward"][wk["forward"].index("08:00:00") + 1], "08:06:35")  # the peak
+        self.assertEqual(wk["forward"][wk["forward"].index("20:02:05") + 1], "20:12:05")  # off peak from 20:00
 
 
 if __name__ == "__main__":

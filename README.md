@@ -169,7 +169,8 @@ flowchart LR
 | OpenStreetMap, through Overpass | 200 notable places (with a wikidata tag) within 1.5 km of 91 stations, for the search | `data/places.json` | 2026-11-30 |
 | OpenFreeMap (OpenMapTiles schema, OSM data) | Building outlines and heights, loaded live | not stored | live |
 | [Open-Meteo](https://open-meteo.com) (CC BY 4.0) | Hourly temperature, rain, visibility and conditions, and the day's sunrise and sunset, loaded live | not stored | live |
-| English Wikipedia station articles (CC BY-SA), found from OSM's station nodes; OSM | Island or side platforms, depths underground; station building and area outlines | `data/stations.json` | 2026-11-30 |
+| English Wikipedia station articles (CC BY-SA), found from OSM's station nodes; OSM | Island or side platforms (OSM's own platforms at 20 stations, Wikipedia's elsewhere), depths underground; station building and area outlines | `data/stations.json` | 2026-12-02 |
+| OpenStreetMap, through Overpass | The foot bridge and skywalk ways for the 2 changes between different stations | `data/walks.json` | 2026-12-02 |
 | DMRC press releases, Wikipedia | Coaches per train, third-rail power on Rapid Metro | `config/consists.json` (sources inside) | 2026-11 |
 | DMRC's journey planner (undocumented) | Every departure, and where each train starts and ends, for 28 Nov 2026 | `data/schedule.json` | 2026-11-30 |
 | NMRC's Train Timings page (nmrcnoida.com) | The Aqua Line's first and last train at each station, its headways and its fare table; station positions from OSM | `data/nmrc.json` | 2026-12-02 |
@@ -218,7 +219,7 @@ python3 -m http.server 8765 --bind 127.0.0.1   # then open http://127.0.0.1:8765
 
 To rebuild the data: `extract_dmrc_network.py`, then
 `fetch_osm_track.py --line LN1 --line LN2 ...`, then `fetch_nmrc_timetable.py` and
-`fetch_osm_track.py --network data/nmrc.json --line AQUA`, then `fetch_osm_entrances.py`, `fetch_osm_turnbacks.py`, `fetch_dmrc_fares.py`, `fetch_osm_places.py`, `fetch_station_facts.py`, `headways.py` and
+`fetch_osm_track.py --network data/nmrc.json --line AQUA`, then `fetch_osm_entrances.py`, `fetch_osm_turnbacks.py`, `fetch_dmrc_fares.py`, `fetch_osm_places.py`, `fetch_station_facts.py`, `fetch_osm_walks.py`, `headways.py` and
 `fetch_dmrc_timetable.py`; `check_dmrc.py` says when DMRC has changed since. Tests:
 `python3 -m unittest discover -s tests` and `node --test tests/*.mjs`.
 
@@ -431,9 +432,39 @@ infobox fields: `platform` (Island or Side platform, per line where the field sa
 Rajiv Chowk: island for Yellow, side for Blue) and `depth`. Articles are cached in
 `.cache/osm/wikipedia.json`.
 
+Where OSM maps a line's platforms at a station (`railway=platform` or `public_transport=platform`
+ways, not bus stops), their position against the line's two tracks gives the type instead, and
+`platform_source` says `osm`: a platform wholly between the tracks is an island, and a platform
+just outside each track (within 6 m) makes side platforms. A station says nothing, and keeps
+Wikipedia's type, when a platform fits neither track (OSM's schematic platforms in some tunnels,
+as at Mandi House and JLN Stadium, or another line's at a four-track station such as Yamuna Bank),
+when one covers both tracks, or when only one track has a platform beside it (at Majlis Park the
+Magenta Line's other track is the far side of an island). On 2 Dec 2026 that gave 22 types at 20
+stations: the 15 Wikipedia also has all agree, and 7 are new (Noida Sector 51, Azadpur, Lajpat
+Nagar, Laxmi Nagar, Mayur Vihar Phase-1, Vishwavidyalaya, Welcome). OSM maps platforms at only
+about 30 of the 275 stations.
+
 ```
 python3 fetch_station_facts.py
 ```
+
+## fetch_osm_walks.py
+
+Writes `data/walks.json`: the real way for each change of line that is a walk between two
+stations, from OSM. For each one, the footways, steps and corridors around the two stations that
+are off the street (a bridge, tunnel, cover, indoor, layer or level tag, steps, corridors and
+platforms) make a graph, and the walk is its shortest way from within 150 m of one station's stop
+to within 150 m of the other's. The page draws the walkway along it, with a lift tower at each
+end, and the station card gives its length.
+
+```
+python3 fetch_osm_walks.py
+```
+
+On 2 Dec 2026: Sector 52 to Noida Sector 51, 466 m over the skywalk (OSM way 1466516027, reported
+as 400 m by the Times of India and 460 m by Millennium Post); Durgabai Deshmukh South Campus to
+Dhaula Kuan, 1,105 m over the covered foot bridge (OSM ways 740134978 and 691637290), for which
+DMRC allows 25 minutes.
 
 ## fetch_dmrc_timetable.py
 
@@ -498,9 +529,11 @@ python3 fetch_osm_track.py --network data/nmrc.json --line AQUA
 - Hop times are the gaps between the last train's times (given to the second) at one station and
   the next, the mean of the two directions where both are given: 43 minutes end to end.
 - Trains leave each end from the first train to the last at NMRC's headways: 6 min 35 s at the
-  peak, 10 min off peak, Monday to Friday. NMRC does not say when the peak is, nor the weekend
-  headway: the peak is taken as 08:00-11:00 and 17:00-21:00, as `config/headways.json` has
-  DMRC's, and the weekend as 10 minutes. Sunday starts at 08:00.
+  peak (since 1 Nov 2026) and 10 min off peak, Monday to Friday, from the page. The peak hours
+  and the weekend headway are not on it, so they come from NMRC as the press quoted it: the peak
+  is 08:00-11:00 and 17:00-20:00 (Hindustan Times, 5 Feb 2021), and Saturdays and Sundays run
+  every 15 minutes (Indian Express, 1 Jun 2019; Hindustan Times, 5 Feb 2021). Sunday starts at
+  08:00.
 - NMRC's first trains show two starting part way, at 06:00 on Monday to Saturday: Noida Sector 142
   towards the Depot and Sector 144 towards Sector 51. A station whose first train comes over two
   minutes before one from the end could reach it starts a train of its own.
@@ -509,11 +542,11 @@ python3 fetch_osm_track.py --network data/nmrc.json --line AQUA
   DMRC's lines pays each part apart.
 - Station positions are OSM's stop nodes on the Aqua Line routes, paired in order. OSM calls Noida
   Sector 50 "Rainbow Metro Station". The colour is OSM's `colour=aqua`, shown as #007c85 with high
-  contrast on. Trains are 4 coaches (Wikipedia). No women's coach is marked: neither NMRC's pages
-  nor Wikipedia say whether one is reserved.
-- The change between Sector 52 (Blue Line) and Noida Sector 51 is a walk over the foot bridge.
-  Neither operator gives a time, so it is put at 75 m a minute along 1.3 times the straight line
-  (5 minutes), marked `estimated`.
+  contrast on. Trains are 4 coaches (Wikipedia), with no coach reserved for women (NMRC, Indian
+  Express, 30 Jan 2019).
+- The change between Sector 52 (Blue Line) and Noida Sector 51 is the 400 m air-conditioned
+  skywalk opened on 28 Aug 2026, five minutes' walk (Times of India, 28 Aug 2026; Curly Tales,
+  22 Sep 2026). `fetch_osm_walks.py` draws it along OSM's path.
 
 ## headways.py
 

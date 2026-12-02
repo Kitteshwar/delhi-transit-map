@@ -9,16 +9,19 @@ Its text gives the headway: 6 min 35 s at the peak and 10 min off peak, Monday t
 
 - A hop's time is the gap between the last train's times at its two stations, the mean of the
   two directions where both are given (at each end only one is). Like DMRC's, it includes a dwell.
-- Trains leave each end from the first train to the last at those headways. NMRC does not say
-  when the peak is, nor the weekend headway: the peak is taken as 08:00-11:00 and 17:00-21:00
-  (config/headways.json's for DMRC) and the weekend as 10 minutes all day.
+- Trains leave each end from the first train to the last at those headways. The page does not
+  say when the peak is, nor the weekend headway, so these come from NMRC as the press quoted it:
+  the peak is 08:00-11:00 and 17:00-20:00, Monday to Friday (Hindustan Times, 5 Feb 2021, NMRC's
+  deputy general manager Sandhya Sharma), and Saturdays and Sundays run every 15 minutes (Indian
+  Express, 1 Jun 2019, NMRC's executive director P D Upadhyay; Hindustan Times, 5 Feb 2021). The
+  6 min 35 s peak replaced 7 min 30 s on 1 Nov 2026 (Hindustan Times, 1 Nov 2026).
 - A station whose first train comes before any from the end could reach it starts a train of its
   own: on NMRC's page, Noida Sector 142 towards the Depot and Sector 144 towards Sector 51.
 - Station positions are OSM's stop nodes on the Aqua Line routes, paired in order (NMRC's page
   gives none). All 21 stations are elevated (Wikipedia, Aqua Line).
-- The change at Noida Sector 51 to DMRC's Sector 52 (Blue Line) is a walk over the foot bridge
-  between them; neither operator gives a time, so it is put at 75 m a minute along 1.3 times the
-  straight line, marked estimated.
+- The change at Noida Sector 51 to DMRC's Sector 52 (Blue Line) is the 400 m air-conditioned
+  skywalk with travelators opened on 28 Aug 2026 (Times of India, 28 Aug 2026), which takes "just
+  five minutes" (Curly Tales, 22 Sep 2026). fetch_osm_walks.py draws its path from OSM.
 
 Then run fetch_osm_track.py --network data/nmrc.json --line AQUA for the track.
 """
@@ -33,17 +36,18 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-from fetch_osm_track import BBOX, HERE, USER_AGENT, dist_m, overpass, same_name
+from fetch_osm_track import BBOX, HERE, USER_AGENT, overpass, same_name
 from headways import departures, hms
 
 URL = "https://www.nmrcnoida.com/Passenger-Information/Metro-Rail/Train-Timings"
 CODE = "AQUA"
 PEAK_S, OFF_PEAK_S = 395, 600  # NMRC's page: "6 minutes 35 second during the peak hours and 10 minutes during off peak"
-BANDS = {"weekday": [["00:00", OFF_PEAK_S], ["08:00", PEAK_S], ["11:00", OFF_PEAK_S], ["17:00", PEAK_S], ["21:00", OFF_PEAK_S]],
-         "saturday": [["00:00", OFF_PEAK_S]], "sunday": [["00:00", OFF_PEAK_S]]}
+WEEKEND_S = 900  # "On Saturdays and Sundays, the frequency is ... 15 minutes" (NMRC, Indian Express 1 Jun 2019)
+BANDS = {"weekday": [["00:00", OFF_PEAK_S], ["08:00", PEAK_S], ["11:00", OFF_PEAK_S], ["17:00", PEAK_S], ["20:00", OFF_PEAK_S]],
+         "saturday": [["00:00", WEEKEND_S]], "sunday": [["00:00", WEEKEND_S]]}  # peak 8-11 and 5-8 (NMRC, Hindustan Times 5 Feb 2021)
 STARTS_S = 120  # a first train this much earlier than one from the end could be there starts there
 CHANGE_BLUE = "SFTN"  # DMRC's Sector 52 Noida, over the foot bridge from Noida Sector 51
-WALK_M_PER_MIN, WALK_DETOUR = 75, 1.3
+CHANGE_MIN = 5  # the skywalk "helps travellers cover the distance in just five minutes" (Curly Tales, 22 Sep 2026)
 DAYS_COLUMNS = {"weekday": 0, "saturday": 0, "sunday": 2}  # first-train columns: Monday to Saturday, Sunday
 
 
@@ -148,7 +152,6 @@ def fetch(cache_dir, max_age_s):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--network", type=Path, default=HERE / "data" / "network.json", help="DMRC's, for the change to the Blue Line")
     ap.add_argument("--out", type=Path, default=HERE / "data" / "nmrc.json")
     ap.add_argument("--cache-dir", type=Path, default=HERE / ".cache")
     ap.add_argument("--max-age-hours", type=float, default=24)
@@ -170,8 +173,6 @@ def main(argv=None):
     stations = {c: {"name": name, "lat": round(s["lat"], 6), "lon": round(s["lon"], 6), "type": "Elevated",
                     "interchange": c == codes[0], "opening_time": None, "closing_time": None, "lines": [CODE]}
                 for c, (name, _), s in zip(codes, rows, stops)}
-    blue = json.loads(args.network.read_text())["stations"][CHANGE_BLUE]
-    walk = dist_m((blue["lat"], blue["lon"]), (stations[codes[0]]["lat"], stations[codes[0]]["lon"]))
     out = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "source": f"NMRC, {URL}; station positions OpenStreetMap (route {route['id']})",
@@ -183,7 +184,7 @@ def main(argv=None):
                    "hops": [{"from": a, "to": b, "seconds": h} for a, b, h in zip(codes, codes[1:], hops)],
                    "fare_by_stations": [[None if up == math.inf else up, w, s] for up, w, s in slabs]}],
         "interchanges": [{"from": CHANGE_BLUE, "to": codes[0], "lines": ["LN3", CODE],
-                          "minutes": round(walk * WALK_DETOUR / WALK_M_PER_MIN), "via": [], "estimated": True}],
+                          "minutes": CHANGE_MIN, "via": []}],
         "schedule": {"lines": {CODE: timetable(rows, off)}, "sources": {f"{CODE} forward": "nmrc", f"{CODE} reverse": "nmrc"}},
         "warnings": warnings,
     }
