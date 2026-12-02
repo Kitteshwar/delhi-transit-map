@@ -20,7 +20,7 @@ self.addEventListener('fetch', e => {
 async function fresh(r) {
   const cache = await caches.open(PAGE);
   try {
-    const res = await fetch(r);
+    const res = await fetch(r, { cache: 'no-cache' });  // asks the server every time (a 304 when unchanged), so an edit is never hidden behind the browser's own cache
     if (res.ok) await cache.put(r, res.clone());
     return res;
   } catch (err) {

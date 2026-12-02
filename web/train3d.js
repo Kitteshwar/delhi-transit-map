@@ -46,6 +46,9 @@ const CHUNK = 50;          // track sections (10 m) per rails-and-sleepers chunk
 const MAX_CHUNKS = 600;    // chunks kept built; the least recently seen go first
 const BUILD_PER_FRAME = 6; // chunks built per frame, so zooming in does not stall
 const RAILS_ZOOM = 13.5, SLEEPERS_ZOOM = 15;  // rails and sleepers are below a pixel further out
+// Further out a station, viaduct or tunnel is a few pixels at most (the map's own line shows the
+// route), and the whole network's of them were most of a frame's triangles.
+const STRUCTURES_ZOOM = 12;
 const reach = zoom => 1500 * 2 ** (16 - zoom);  // rails and sleepers drawn this far from the view's middle
 // DMRC logo, traced from its SVG (the red ring with two bars joined by a slant): the red outline and
 // its four cut-outs as [across, up] in radii of the ring, and its triangles.
@@ -879,6 +882,7 @@ export function trainLayer(map, origin) {
     },
     render(gl, matrix) {
       const zoom = map.getZoom();
+      for (const [name, mesh] of Object.entries(statics)) if (name.startsWith('station.') || ['deck', 'bed', 'tube'].includes(name)) mesh.visible = zoom >= STRUCTURES_ZOOM;
       for (const name of ['wires', 'masts', 'conductor', 'station.steel', 'station.edge', 'station.window', 'station.outline']) if (statics[name]) statics[name].visible = zoom >= 14;
       // lastView (layer frame) picks, culls and chooses detail; the camera draws relative to eye,
       // the point under the map's centre, where coordinates are small enough for float32.

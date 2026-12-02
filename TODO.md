@@ -174,9 +174,10 @@ at "Interaction".
   and instancing the car meshes were already done (`train3d.js`). As a software GPU's frame rate says
   nothing about a phone's, the budget is draw calls, triangles and script time per frame instead
   (`tests/perf/run.mjs`, run in CI); a real phone would still confirm the frame rate.
-- [ ] Draw the stations' 3D only from close in: their merged meshes (the whole network, one per
-  material) are drawn at every zoom, 860,000 of the 867,000 triangles a frame with the whole
-  network in view, where they are under a pixel.
+- [x] Draw the stations' 3D only from close in: their merged meshes (the whole network, one per
+  material) were drawn at every zoom, where they are under a pixel. Now from zoom 12, with the
+  viaduct deck, track bed and tunnel: the whole network in view went from 867,000 triangles a frame
+  to 63,000, the picture the same but for a few pixels.
 - [x] A Lighthouse pass for accessibility and performance; fix what it flags. Run as axe-core (the
   accessibility checks Lighthouse uses) and a load timing, as Lighthouse itself is not installable
   here: axe flagged content outside landmarks, fixed (the panel is `main`, the map and the follow

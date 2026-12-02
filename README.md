@@ -237,8 +237,9 @@ machine: the WebGL draw calls and triangles per frame at three fixed views (coun
 paused, so they change only when the code does), and the script time per frame of the page's own
 work with the CPU slowed 4 times (placing the trains, and the 3D layer filling its meshes). Frames
 per second are not measured: without a GPU they say nothing about a phone. On 2 Dec 2026 the
-whole network drew 89 calls and 867,000 triangles a frame, Rajiv Chowk close in 270 calls and 1.9
-million; the page's frame took about 35 ms and the 3D layer 6-7 ms at 4x slower. `--update` sets
+whole network drew 77 calls and 63,000 triangles a frame (867,000 before the stations, viaducts
+and tunnels were left out below zoom 12), Rajiv Chowk close in 270 calls and 1.9 million, 430,000
+of them the overhead line's 11,930 masts; the page's frame took about 35 ms and the 3D layer 6-7 ms at 4x slower. `--update` sets
 the budget from a run, with 5% headroom on the counts and double on the times.
 
 All three run on every push (`.github/workflows/test.yml`). The page keeps itself for offline use
