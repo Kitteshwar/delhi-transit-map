@@ -50,6 +50,21 @@ test('door leaves: four sets, each on its side of the car and in its half of eve
   assert.ok(way.max.y < Math.min(...leaves.map(l => l.doors.boundingBox.max.y).filter(y => y > 0)));
 });
 
+test('the band and stripe stop at each doorway, and the door leaves carry their piece', () => {
+  const { leaves, middle, cab } = carGeometries();
+  for (const kind of [middle, cab]) for (const part of [kind.band, kind.pinstripe]) {
+    const xs = points(part).filter(([, y]) => Math.abs(y) > CAR_W / 2).map(([x]) => x);  // the sides, not the cab's face
+    for (const door of [-8.25, -2.75, 2.75, 8.25]) assert.ok(!xs.some(x => Math.abs(x - door) < 0.7), `nothing over the doorway at ${door}`);
+  }
+  leaves.forEach(({ band, pinstripe, doors }, k) => {
+    for (const g of [band, pinstripe]) {
+      const d = doors.boundingBox, b = g.boundingBox;
+      assert.ok(b.min.x >= d.min.x - 1e-6 && b.max.x <= d.max.x + 1e-6, `leaf ${k}: on its door`);
+      assert.ok(LEAVES[k][0] > 0 ? b.max.y > d.max.y : b.min.y < d.min.y, `leaf ${k}: on the door's face`);
+    }
+  });
+});
+
 test('interchange links: a raised walkway is a glazed bridge on columns, a tower stands on the street, tunnel ones are see-through', () => {
   const bridge = linkGeometry([{ a: [0, 0], b: [100, 0], z0: 5, z1: 5 }]);
   assert.deepEqual(Object.keys(bridge).sort(), ['concourse', 'pane', 'pier', 'roof', 'steel']);

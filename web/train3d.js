@@ -23,6 +23,7 @@ const W = CAR_W / 2;     // origin on the rail at the car's middle
 const BODY_HALF = HALF - 0.1;
 const DOORS_X = [-8.25, -2.75, 2.75, 8.25];
 export const DOOR_OPEN_M = 0.7;  // how far each leaf of a double door slides, clearing its half of the 1.4 m doorway
+const DOORWAY_HALF = 0.71;
 const GAUGE_HALF = 0.873;  // rail centre from track centre: broad gauge, 1676 mm between the rails
 const RAIL_TOP = 0.28;     // rail top above the deck or bed: 0.12 m sleeper, 0.16 m rail
 const CONTACT_M = 5.3;     // 25 kV contact wire above the rail top (typical; DMRC's design height is not public)
@@ -357,6 +358,9 @@ export function carGeometries() {
     const end = cab ? NOSE_X : BODY_HALF, inner = [-BODY_HALF + 0.4, cab ? NOSE_X - 0.3 : BODY_HALF - 0.4];
     const cuts = [inner[0], ...DOORS_X.flatMap(x => [x - 0.85, x + 0.85]), inner[1]];
     const benches = cuts.flatMap((a, i) => (i % 2 === 0 && cuts[i + 1] - a > 0.3 ? [[a, cuts[i + 1]]] : []));
+    // The band and stripe along the body, broken at each doorway: the door leaves carry their part.
+    const gaps = [-BODY_HALF, ...DOORS_X.flatMap(x => [x - DOORWAY_HALF, x + DOORWAY_HALF]), end];
+    const strip = (h, z) => gaps.flatMap((a, i) => (i % 2 === 0 ? bothSides(side => box(gaps[i + 1] - a, 0.02, h, (a + gaps[i + 1]) / 2, side * (W + 0.06), z)) : []));
     return {
       body: cab ? merge([body(-BODY_HALF, NOSE_X, WINDOWS.filter(([x]) => x < NOSE_X)), noseGeometry()]) : body(-BODY_HALF, BODY_HALF, WINDOWS),
       doorway: merge(DOORS_X.flatMap(x => bothSides(side => box(1.42, 0.01, 2.0, x, side * (W + 0.005), 2.05)))),  // seen when open
@@ -369,11 +373,11 @@ export function carGeometries() {
         ], INSIDE)] : []),
       ]),
       band: merge([
-        ...bothSides(side => box(end + BODY_HALF, 0.02, 0.3, (end - BODY_HALF) / 2, side * (W + 0.06), 1.7)),
+        ...strip(0.3, 1.7),
         ...(cab ? [faces(both(side => noseSide(side, 1.55, 1.85, 0.06)), INSIDE)] : []),
       ]),
       pinstripe: merge([
-        ...bothSides(side => box(end + BODY_HALF, 0.02, 0.06, (end - BODY_HALF) / 2, side * (W + 0.06), 1.93)),
+        ...strip(0.06, 1.93),
         ...(cab ? [faces(both(side => noseSide(side, 1.9, 1.96, 0.06)), INSIDE)] : []),
       ]),
       dark: merge([
@@ -417,6 +421,8 @@ export function carGeometries() {
     leaves: LEAVES.map(([side, dir]) => ({
       doors: merge(DOORS_X.map(x => box(0.7, 0.04, 2.0, x + dir * 0.36, side * (W + 0.02), 2.05))),
       glass: merge(DOORS_X.map(x => box(0.42, 0.02, 0.95, x + dir * 0.36, side * (W + 0.05), 2.5))),
+      band: merge(DOORS_X.map(x => box(0.7, 0.02, 0.3, x + dir * 0.36, side * (W + 0.05), 1.7))),
+      pinstripe: merge(DOORS_X.map(x => box(0.7, 0.02, 0.06, x + dir * 0.36, side * (W + 0.05), 1.93))),
     })),
     ...lowGeometry(),
   };
@@ -658,7 +664,7 @@ export function trainLayer(map, origin) {
     meshes[name] = m;
   };
   for (const kind of ['middle', 'cab']) for (const [part, geometry] of Object.entries(g[kind])) add(`${kind}.${part}`, geometry, MATERIALS[part]);
-  g.leaves.forEach((leaf, k) => { add(`leaf${k}.doors`, leaf.doors, MATERIALS.doors); add(`leaf${k}.glass`, leaf.glass, MATERIALS.glass); });
+  g.leaves.forEach((leaf, k) => { for (const part of ['doors', 'glass', 'band', 'pinstripe']) add(`leaf${k}.${part}`, leaf[part], MATERIALS[part]); });
   meshes.wheels = wheels; meshes.marks = marks;
   for (const w of [wheels, marks]) { w.frustumCulled = false; w.count = 0; }
   add('low', g.low, new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.25, roughness: 0.45 }));
@@ -669,7 +675,8 @@ export function trainLayer(map, origin) {
   add('glow', GLOW, shine(0.4));
   add('riders', PERSON, new THREE.MeshStandardMaterial({ roughness: 0.8 }), MAX_RIDERS);
   // Per-car colours: lamps lit or not, and the band and stripe in the line's colour.
-  const COLOURED = ['cab.headlamp', 'cab.taillamp', 'low', 'riders', ...['middle', 'cab'].flatMap(k => [`${k}.band`, `${k}.pinstripe`, `${k}.route`])];
+  const COLOURED = ['cab.headlamp', 'cab.taillamp', 'low', 'riders', ...['middle', 'cab'].flatMap(k => [`${k}.band`, `${k}.pinstripe`, `${k}.route`]),
+    ...LEAVES.flatMap((_, k) => [`leaf${k}.band`, `leaf${k}.pinstripe`])];
   for (const name of COLOURED) meshes[name].setColorAt(0, new THREE.Color());  // creates the colour buffer
   const liveries = new Map();
   const livery = hex => liveries.get(hex) || liveries.set(hex, { band: new THREE.Color(hex), pin: new THREE.Color(hex).lerp(new THREE.Color(0xffffff), 0.45) }).get(hex);
@@ -767,7 +774,7 @@ export function trainLayer(map, origin) {
   const slid = new THREE.Matrix4(), slide = new THREE.Matrix4(), spun = new THREE.Matrix4(), wheelAt = new THREE.Matrix4(), turn = new THREE.Matrix4(), riderAt = new THREE.Matrix4();
   const drawCars = (vp, width, height) => {
     for (const mesh of Object.values(meshes)) mesh.count = 0;
-    const tint = (mesh, colour) => { mesh.setColorAt(mesh.count, colour); put(mesh, c.r); };
+    const tint = (mesh, colour, at = c.r) => { mesh.setColorAt(mesh.count, colour); put(mesh, at); };
     let c;
     for (c of placed) {
       const detail = vp ? carDetail(vp, frustum, c.a, c.b, width, height) : 'low';
@@ -782,6 +789,8 @@ export function trainLayer(map, origin) {
         const at = side === c.doorSide && c.open > 0 ? slid.multiplyMatrices(c.r, slide.makeTranslation(dir * c.open * DOOR_OPEN_M, 0, 0)) : c.r;
         put(meshes[`leaf${k}.doors`], at);
         put(meshes[`leaf${k}.glass`], at);
+        tint(meshes[`leaf${k}.band`], c.livery.band, at);  // the band's piece on the door goes with it
+        tint(meshes[`leaf${k}.pinstripe`], c.livery.pin, at);
       });
       tint(meshes[`${kind}.band`], c.livery.band);
       tint(meshes[`${kind}.pinstripe`], c.livery.pin);
