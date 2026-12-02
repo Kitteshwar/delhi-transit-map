@@ -71,11 +71,13 @@ at "Interaction".
 
 ## Hosting, speed and upkeep
 
-- [ ] Move the basemap off tile.openstreetmap.org (OpenFreeMap vector tiles), whose policy allows
-  blocking heavy apps without notice.
-- [ ] Serve MapLibre locally like three.js, so the page does not depend on unpkg.
-- [ ] A service worker so the data loads once and the page opens offline.
-- [ ] A monthly GitHub Action that re-runs the fetchers and opens a pull request when data changes.
+- [x] Move the basemap off tile.openstreetmap.org (OpenFreeMap vector tiles), whose policy allows
+  blocking heavy apps without notice. OpenFreeMap's Positron and Dark styles (`fetch_basemap.py`).
+- [x] Serve MapLibre locally like three.js, so the page does not depend on unpkg.
+- [x] A service worker so the data loads once and the page opens offline (`web/sw.js`: the page's
+  own files network first, OpenFreeMap's versioned tiles cache first).
+- [x] A monthly GitHub Action that re-runs the fetchers and opens a pull request when data changes
+  (`.github/workflows/refresh-data.yml`, `refresh_data.sh`). Not yet run on GitHub.
 
 ## Interaction
 
@@ -164,11 +166,20 @@ at "Interaction".
 
 ## Engineering and upkeep, round 2
 
-- [ ] Visual regression: the Playwright screenshot script run in CI on a few fixed views, failing
-  on a pixel diff.
-- [ ] Performance budget: frames per second on a low-end phone profile; cull trains out of view and
-  instance the car meshes to cut draw calls.
-- [ ] A Lighthouse pass for accessibility and performance; fix what it flags.
-- [ ] Split `index.html`'s module into `panel.js`, `camera.js` and `story.js`.
-- [ ] `CONTRIBUTING.md`, and a data-provenance section in the README: which source feeds which
-  feature, with fetch dates.
+- [x] Visual regression: the Playwright screenshot script run in CI on a few fixed views, failing
+  on a pixel diff (`tests/visual/run.mjs`, `.github/workflows/test.yml`). The reference shots were
+  taken on the dev box; GitHub's runner may draw a little differently, so the first run there may
+  need `--update`.
+- [ ] Performance budget: frames per second on a low-end phone profile. Culling trains out of view
+  and instancing the car meshes were already done (`train3d.js`); the frame rate needs a real phone,
+  as the dev box draws with a software GPU.
+- [x] A Lighthouse pass for accessibility and performance; fix what it flags. Run as axe-core (the
+  accessibility checks Lighthouse uses) and a load timing, as Lighthouse itself is not installable
+  here: axe flagged content outside landmarks, fixed (the panel is `main`, the map and the follow
+  bar are regions); MapLibre's script was render-blocking, now `defer`.
+- [ ] Split `index.html`'s module into `panel.js`, `camera.js` and `story.js`. Done: `panel.js` (the
+  sheet) and `load.js` (loading and assembling the data, a quarter of the module). Left: the camera
+  and the opening story, which share the frame loop's state (the train followed, the card, the
+  clock) with the rest of the module.
+- [x] `CONTRIBUTING.md`, and a data-provenance section in the README: which source feeds which
+  feature, with fetch dates (the README's "Where the data comes from" table).

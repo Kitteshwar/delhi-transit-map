@@ -154,7 +154,7 @@ flowchart LR
   NJ --> W
   T --> D
   C["config/consists.json<br/>coaches, power"] --> W
-  N --> W["web/index.html<br/>motion.js, scene.js,<br/>train3d.js, search.js, ui.js,<br/>weather.js"]
+  N --> W["web/index.html<br/>load.js, panel.js, motion.js,<br/>scene.js, train3d.js, search.js,<br/>ui.js, weather.js, fare.js"]
   OM["Open-Meteo<br/>hourly weather,<br/>sunrise and sunset"] --> W
   T --> W
   SC --> W
@@ -167,7 +167,7 @@ flowchart LR
 | OpenStreetMap, through Overpass | Station entrances (railway=subway_entrance) and their gate numbers | `data/entrances.json` | 2026-11-26 |
 | OpenStreetMap, through Overpass | Tail tracks and crossovers past 10 line ends' platforms, as a way for trains to turn back | `data/turnbacks.json` | 2026-12-02 |
 | OpenStreetMap, through Overpass | 200 notable places (with a wikidata tag) within 1.5 km of 91 stations, for the search | `data/places.json` | 2026-11-30 |
-| OpenFreeMap (OpenMapTiles schema, OSM data) | Building outlines and heights, loaded live | not stored | live |
+| OpenFreeMap (OpenMapTiles schema, OSM data) | The basemap's vector tiles (drawn with OpenFreeMap's Positron and Dark styles), building outlines and heights, loaded live | `web/basemap.json` holds the styles' layers | live (styles 2026-12-02) |
 | [Open-Meteo](https://open-meteo.com) (CC BY 4.0) | Hourly temperature, rain, visibility and conditions, and the day's sunrise and sunset, loaded live | not stored | live |
 | English Wikipedia station articles (CC BY-SA), found from OSM's station nodes; OSM | Island or side platforms (OSM's own platforms at 20 stations, Wikipedia's elsewhere), depths underground; station building and area outlines | `data/stations.json` | 2026-12-02 |
 | OpenStreetMap, through Overpass | The foot bridge and skywalk ways for the 2 changes between different stations | `data/walks.json` | 2026-12-02 |
@@ -220,15 +220,32 @@ python3 -m http.server 8765 --bind 127.0.0.1   # then open http://127.0.0.1:8765
 To rebuild the data: `extract_dmrc_network.py`, then
 `fetch_osm_track.py --line LN1 --line LN2 ...`, then `fetch_nmrc_timetable.py` and
 `fetch_osm_track.py --network data/nmrc.json --line AQUA`, then `fetch_osm_entrances.py`, `fetch_osm_turnbacks.py`, `fetch_dmrc_fares.py`, `fetch_osm_places.py`, `fetch_station_facts.py`, `fetch_osm_walks.py`, `headways.py` and
-`fetch_dmrc_timetable.py`; `check_dmrc.py` says when DMRC has changed since. Tests:
-`python3 -m unittest discover -s tests` and `node --test tests/*.mjs`.
+`fetch_dmrc_timetable.py`; `check_dmrc.py` says when DMRC has changed since. `refresh_data.sh`
+runs them all in that order, then the tests, and carries on past a step that fails; a GitHub Action
+(`.github/workflows/refresh-data.yml`) runs it on the 1st of each month and opens a pull request
+with what changed. Tests: `python3 -m unittest discover -s tests` and `node --test tests/*.mjs`,
+and screenshots of four fixed views against `tests/visual/*.png`:
+
+```
+node tests/visual/run.mjs            # with the server above running; needs playwright-core
+node tests/visual/run.mjs --update   # after a change that is meant to change the picture
+```
+
+Both run on every push (`.github/workflows/test.yml`). The page keeps itself for offline use
+(`web/sw.js`): its own files come from the network while there is one, so an edit shows on the
+next reload; the basemap's tiles, fonts and sprites come from the browser's copy first.
+
+The page needs no build step: MapLibre GL JS and three.js are in `web/vendor/`, and only the
+basemap tiles, fonts and the weather come from other sites. See `CONTRIBUTING.md`.
 
 ## Credits and licence
 
-Track, stations and the map background (c) OpenStreetMap contributors, ODbL. Station order and
+Track, stations and the map background (c) OpenStreetMap contributors, ODbL; the background is
+OpenFreeMap's vector tiles drawn with its Positron and Dark styles (`web/basemap.json`, from
+`fetch_basemap.py`), after OpenMapTiles' Positron and Dark Matter. Station order and
 run times from DMRC. [three.js](https://threejs.org) (MIT) is in `web/vendor/`; the Hind typeface
 (Indian Type Foundry, SIL Open Font License, see `web/fonts/OFL.txt`) is in `web/fonts/`;
-[MapLibre GL JS](https://maplibre.org) (BSD) loads from unpkg. This project's code is GPL-3.0
+[MapLibre GL JS](https://maplibre.org) 4.7.1 (BSD, see `web/vendor/maplibre-gl.LICENSE.txt`) is in `web/vendor/` too. This project's code is GPL-3.0
 (see `LICENSE`).
 
 ## extract_dmrc_network.py
