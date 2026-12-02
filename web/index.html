@@ -407,8 +407,8 @@ const map = window.map = new maplibregl.Map({
       // OSM building outlines at their mapped (or OpenMapTiles' default) heights, faded in from zoom 14.5.
       { id: 'buildings', type: 'fill-extrusion', source: 'ofm', 'source-layer': 'building', minzoom: 14.5,
         filter: ['!=', ['get', 'hide_3d'], true],
-        paint: { 'fill-extrusion-color': '#dfe2e6', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 0],
-                 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-vertical-gradient': true,
+        paint: { 'fill-extrusion-color': '#dfe2e6', 'fill-extrusion-height': ['case', ['boolean', ['feature-state', 'station'], false], 0, ['coalesce', ['get', 'render_height'], 0]],
+                 'fill-extrusion-base': ['case', ['boolean', ['feature-state', 'station'], false], 0, ['coalesce', ['get', 'render_min_height'], 0]], 'fill-extrusion-vertical-gradient': true,
                  'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15.5, 0.5] } }],
   },
 });
@@ -1272,6 +1272,37 @@ Promise.all([load(contrast), new Promise(r => map.once('style.load', r))]).then(
     busy.key = null;  // redrawn in the theme's colours
   };
   applyTheme();
+  // OSM maps some raised stations' own buildings over the viaduct (Chhatarpur's, 5 storeys), and
+  // OpenFreeMap raises them to their height, over the station and the trains drawn here. A building
+  // standing over a raised station's platforms is laid flat instead (feature state, by its tile id).
+  {
+    const CELL = 0.005, near = new Map(), key = (x, y) => `${Math.floor(x / CELL)} ${Math.floor(y / CELL)}`;
+    for (const st of stations) if (!st.under) for (const p of st.sections) (near.get(key(...p)) || near.set(key(...p), []).get(key(...p))).push(p);
+    const inRing = (ring, [x, y]) => ring.reduce((inn, [x1, y1], i) => {
+      const [x2, y2] = ring[(i + 1) % ring.length];
+      return (y1 > y) !== (y2 > y) && x < x1 + (y - y1) * (x2 - x1) / (y2 - y1) ? !inn : inn;
+    }, false);
+    const over = ring => {
+      const xs = ring.map(p => p[0]), ys = ring.map(p => p[1]);
+      for (let cx = Math.floor(Math.min(...xs) / CELL); cx <= Math.floor(Math.max(...xs) / CELL); cx++)
+        for (let cy = Math.floor(Math.min(...ys) / CELL); cy <= Math.floor(Math.max(...ys) / CELL); cy++)
+          if ((near.get(`${cx} ${cy}`) || []).some(p => inRing(ring, p))) return true;
+      return false;
+    };
+    const seen = new Set();
+    let soon = null;
+    const flatten = () => {
+      soon = null;
+      for (const f of map.querySourceFeatures('ofm', { sourceLayer: 'building' })) {
+        if (f.id === undefined || seen.has(f.id)) continue;
+        const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [];
+        if (!polys.some(poly => over(poly[0]))) continue;  // a building split across tiles is checked again in its next piece
+        seen.add(f.id);
+        map.setFeatureState({ source: 'ofm', sourceLayer: 'building', id: f.id }, { station: true });
+      }
+    };
+    map.on('sourcedata', e => { if (e.sourceId === 'ofm' && e.isSourceLoaded && !soon && map.getZoom() >= 14) soon = setTimeout(flatten, 250); });
+  }
   // Weather from Open-Meteo near the middle of the view, by the map's clock on today's date: haze and
   // fog dim the view towards the horizon, rain falls (not with reduced motion), and the day's own
   // sunrise and sunset set the night. Without it (offline, or the service down) the map goes on
