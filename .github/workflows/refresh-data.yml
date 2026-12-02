@@ -1,0 +1,49 @@
+# Once a month, re-run the fetchers and open a pull request with whatever changed, for a person to
+# read and merge. Needs "Allow GitHub Actions to create and approve pull requests" switched on in
+# the repository's Settings > Actions > General.
+name: Refresh data
+on:
+  schedule:
+    - cron: "30 2 1 * *"  # 08:00 IST on the 1st
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300  # the timetable is about 20,000 questions to DMRC's planner
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "20"
+      - name: Re-run the fetchers
+        id: refresh
+        run: |
+          ./refresh_data.sh 2>&1 | tee refresh.log
+          echo "status=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+      - name: Check against DMRC now
+        run: python3 check_dmrc.py 2>&1 | tee check.log || true
+      - name: Open a pull request if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then echo "nothing changed"; exit 0; fi
+          branch="data-refresh-$(date -u +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -qam "Data refresh, $(date -u +%Y-%m-%d)"
+          git push -u origin "$branch"
+          {
+            echo "The monthly re-run of the fetchers. Read the diff before merging."
+            echo
+            if [ "${{ steps.refresh.outputs.status }}" != "0" ]; then echo "**Some steps failed:**"; grep '^failed:' refresh.log; echo; fi
+            echo '```'; git diff --stat HEAD~1; echo '```'
+            echo; echo 'check_dmrc.py:'; echo '```'; tail -n 40 check.log; echo '```'
+          } > body.md
+          gh pr create --title "Data refresh, $(date -u +%Y-%m-%d)" --body-file body.md
