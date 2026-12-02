@@ -182,7 +182,7 @@ flowchart LR
 | English Wikipedia station articles (CC BY-SA), found from OSM's station nodes; OSM | Island or side platforms (OSM's own platforms at 20 stations, Wikipedia's elsewhere), depths underground; station building and area outlines | `data/stations.json` | 2026-12-02 |
 | OpenStreetMap, through Overpass | The foot bridge and skywalk ways for the 2 changes between different stations | `data/walks.json` | 2026-12-02 |
 | DMRC press releases, Wikipedia | Coaches per train, third-rail power on Rapid Metro | `config/consists.json` (sources inside) | 2026-11 |
-| DMRC's journey planner (undocumented) | Every departure, and where each train starts and ends, for 28 Nov 2026 | `data/schedule.json` | 2026-11-30 |
+| DMRC's journey planner (undocumented) | Every departure, and where each train starts and ends, for 3, 5 and 6 Dec 2026 (weekday, Saturday, Sunday) | `data/schedule.json` | 2026-12-02 |
 | NMRC's Train Timings page (nmrcnoida.com) | The Aqua Line's first and last train at each station, its headways and its fare table; station positions from OSM | `data/nmrc.json` | 2026-12-02 |
 | DMRC press releases, then estimates | The fallback timetable, for a direction the planner gives no trains for | `config/headways.json` (sources inside) | 2026-11 |
 
@@ -522,12 +522,15 @@ with it only if it calls at C, so halving the stretch finds its last and first s
 train of a direction runs short, `<direction>_stops` lists `[first, last]` stop index per train.
 About 11,000 more questions. Loops and rings (Rapid Metro, the Pink Line) are run end to end.
 
-The planner gave the same times on a Tuesday, Friday, Saturday and Sunday (five lines, at 05:00,
-08:00, 13:00 and 22:00), so one day's are used for all three day types. A direction the planner
+Each day type is asked for on its own date: a weekday and the Saturday and Sunday after it. A
+weekend day is first probed (the first trains, and the next from 10:00 and 18:00) and fetched in
+full only where the probe differs from the weekday's. For 3, 5 and 6 Dec 2026 that was Magenta,
+its extension and Grey on Sundays (from 07:00, with fewer trains) and Rapid Metro on both weekend
+days; every other line runs the weekday's times all week. A direction the planner
 gives no trains for keeps its estimate; `sources` in the output says which.
 
 ```
-python3 fetch_dmrc_timetable.py --date 2026-11-28
+python3 fetch_dmrc_timetable.py --date 2026-12-03   # a weekday; its Saturday and Sunday too
 ```
 
 ## check_dmrc.py

@@ -201,11 +201,14 @@ at "Interaction".
   MapLibre's `style.load`, and the Noto Sans glyphs the page uses (Regular, Bold, Italic: Latin,
   Latin extended, Devanagari, punctuation; 1.1 MB, each range fetched only when drawn) are in
   `web/fonts/glyphs/`. Checked with every OpenFreeMap request blocked: trains and names show.
-- [ ] Sunday timetable: `fetch_dmrc_timetable.py` found the planner giving the same times every day,
+- [x] Sunday timetable: `fetch_dmrc_timetable.py` found the planner giving the same times every day,
   but DMRC's press release says Pink, Magenta and Grey start at 7 AM on Sundays. Fetch a Sunday and
-  compare; fetch weekends apart if they differ.
-- [ ] Re-fetch the timetable: `check_dmrc.py` found Rapid Metro every 6 minutes against the 7 min
-  20 s fetched for 28 Nov.
+  compare; fetch weekends apart if they differ. Each day type now has its own date (3, 5 and 6 Dec
+  2026): Magenta, its extension and Grey start at 07:00 on Sundays with fewer trains (Grey 79
+  against 113), Rapid Metro differs on both weekend days; Pink is the same every day.
+- [x] Re-fetch the timetable: `check_dmrc.py` found Rapid Metro every 6 minutes against the 7 min
+  20 s fetched for 28 Nov. Fetched again for 3 Dec 2026: Rapid Metro 136 trains a weekday (was 126);
+  the drift check at 18:30, median 27 s (was 40 s).
 - [x] A simpler overhead-line mast: the masts are 430,000 of the 1.9 million triangles a frame in
   close views. 18 triangles a mast instead of 36 (no faces nobody sees, no steady arm): Rajiv
   Chowk close in, 1.89 to 1.67 million.

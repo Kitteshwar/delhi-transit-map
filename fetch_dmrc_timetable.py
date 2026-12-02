@@ -13,9 +13,12 @@ trip from A to B at a train's own departure from A comes back with that train on
 to B, else with a later one; and a trip from an earlier station C to B arrives at B with the same
 train only if that train calls at C. A loop or ring is run end to end, from its terminal and middle.
 
-The planner gave the same times on a Tuesday, Friday, Saturday and Sunday (five lines at four
-times of day), so one day is fetched and used for all three day types. Run extract_dmrc_network.py
-and headways.py first.
+Each day type is asked for on its own date: a weekday, the Saturday and the Sunday after it. On 2
+Dec 2026 most lines ran the same times every day, but Magenta and Grey start an hour later on
+Sundays and run less often, and Rapid Metro's headways differ on both weekend days. So for each
+direction a Saturday or Sunday is first probed (the first trains, and the next at 10:00 and 18:00)
+and only fetched in full where the probe differs from the weekday's; else the weekday's trains are
+used. Run extract_dmrc_network.py and headways.py first.
 """
 import argparse
 import json
@@ -126,6 +129,39 @@ def trips(n, off, departures, leg):
     return sorted(out)
 
 
+PROBES_AT = ((START, 2), (10 * 3600, 3), (18 * 3600, 3))  # (from, how many trains): a day's shape
+
+
+def probe(ask, color):
+    """The departures a day's probe sees, from ask(t) as walk takes it: the first trains, and the next
+    ones from 10:00 and 18:00. Two days with the same probe are taken to run the same timetable."""
+    out = []
+    for t, n in PROBES_AT:
+        for _ in range(n):
+            d = next_train(ask(t), color)
+            if d is None or d < t - 60:
+                break
+            out.append(d)
+            t = d + 1
+    return out
+
+
+def day_dates(weekday):
+    """{day type: YYYY-MM-DD}: the weekday given, and the Saturday and Sunday after it."""
+    w = datetime.fromisoformat(weekday).date()
+    if w.weekday() > 4:
+        raise ValueError(f"{weekday} is not a weekday")
+    sat = w + timedelta(days=5 - w.weekday())
+    return {"weekday": w.isoformat(), "saturday": sat.isoformat(), "sunday": (sat + timedelta(days=1)).isoformat()}
+
+
+def next_weekday(today):
+    d = today + timedelta(days=1)
+    while d.weekday() > 4:
+        d += timedelta(days=1)
+    return d.isoformat()
+
+
 def directions(schedule, lines, track_dir):
     """Each schedule key and direction as the map runs it (Rapid Metro's reverse skips its loop):
     (key, direction, stop codes in order, hop seconds from the first stop to each, line colour)."""
@@ -147,17 +183,19 @@ def main(argv=None):
     ap.add_argument("--schedule", type=Path, default=HERE / "data" / "schedule.json")
     ap.add_argument("--track-dir", type=Path, default=HERE / "data" / "track")
     ap.add_argument("--cache-dir", type=Path, default=HERE / ".cache" / "dmrc")
-    ap.add_argument("--date", default=(datetime.now(IST) + timedelta(days=1)).date().isoformat(), help="day to ask for, YYYY-MM-DD")
+    ap.add_argument("--date", default=next_weekday(datetime.now(IST).date()),
+                    help="the weekday to ask for, YYYY-MM-DD; the Saturday and Sunday after it are asked for too")
     args = ap.parse_args(argv)
     api = Api(args.cache_dir, 30 * 86400)
     lines = {ln["code"]: ln for ln in json.loads(args.network.read_text())["lines"]}
     schedule = json.loads(args.schedule.read_text())
 
     jobs = directions(schedule, lines, args.track_dir)
+    dates = day_dates(args.date)
 
-    def one(job):
+    def one(job, date):
         key, direction, seq, off, color = job
-        ask = lambda a, b, t: api.get(f"station_route/{seq[a]}/{seq[b]}/least-distance/{args.date}T{hms(t)}.000")
+        ask = lambda a, b, t: api.get(f"station_route/{seq[a]}/{seq[b]}/least-distance/{date}T{hms(t)}.000")
         def leg(a, b, t):
             try:
                 r = ask(a, b, max(t, 0))
@@ -175,28 +213,48 @@ def main(argv=None):
             print(f"{key} {direction}: {e}", file=sys.stderr)
             return []
 
+    # The weekday's, then each weekend day's where its probe differs from the weekday's.
+    def days(job):
+        key, direction, seq, _, color = job
+        sig = lambda date: probe(lambda t: api.get(f"station_route/{seq[0]}/{seq[1]}/least-distance/{date}T{hms(t)}.000"), color)
+        out = {"weekday": one(job, dates["weekday"])}
+        try:
+            base = sig(dates["weekday"])
+            for day in ("saturday", "sunday"):
+                out[day] = one(job, dates[day]) if sig(dates[day]) != base else out["weekday"]
+        except RuntimeError as e:  # the probe failed: the weekday's for the weekend too
+            print(f"{key} {direction} weekend probe: {e}", file=sys.stderr)
+        return out
+
     sources = {}
     with ThreadPoolExecutor(max_workers=2) as pool:  # one chain of questions per line and direction
-        for (key, direction, seq, *_), found in zip(jobs, pool.map(one, jobs)):
+        for (key, direction, seq, *_), by_day in zip(jobs, pool.map(days, jobs)):
             entry, n = schedule["lines"][key], len(seq)
-            short = [(s, e) for _, s, e in found if (s, e) != (0, n - 1)]
             for day in DAYS:
+                found = by_day.get(day, by_day["weekday"])
+                short = [(s, e) for _, s, e in found if (s, e) != (0, n - 1)]
                 entry[day].pop(f"{direction}_stops", None)
                 if found:
                     entry[day][direction] = [hms(t) for t, _, _ in found]
                     if short:  # first stop left and last reached per train, where any runs short
                         entry[day][f"{direction}_stops"] = [[s, e] for _, s, e in found]
-            sources[f"{key} {direction}"] = "dmrc" if found else "estimated"
-            ends = {}
-            for s, e in short:
-                ends[f"{seq[s]}-{seq[e]}"] = ends.get(f"{seq[s]}-{seq[e]}", 0) + 1
-            print(f"{key:8} {direction:8} {seq[0]}->{seq[-1]}: {len(found)} trains"
-                  + (f", {hms(found[0][0])} to {hms(found[-1][0])}" if found else ", none: kept the estimate")
-                  + (f"; short trips {ends}" if ends else ""), file=sys.stderr)
-    real = sum(v == "dmrc" for v in sources.values())
+                if day != "weekday" and found is by_day["weekday"]:
+                    continue
+                ends = {}
+                for s, e in short:
+                    ends[f"{seq[s]}-{seq[e]}"] = ends.get(f"{seq[s]}-{seq[e]}", 0) + 1
+                print(f"{key:8} {direction:8} {day:8} {seq[0]}->{seq[-1]}: {len(found)} trains"
+                      + (f", {hms(found[0][0])} to {hms(found[-1][0])}" if found else ", none: kept the estimate")
+                      + (f"; short trips {ends}" if ends else ""), file=sys.stderr)
+            sources[f"{key} {direction}"] = "dmrc" if by_day["weekday"] else "estimated"
+            own = [d for d in ("saturday", "sunday") if d in by_day and by_day[d] is not by_day["weekday"]]
+            if own:
+                sources[f"{key} {direction}"] += f" (own {', '.join(own)})"
+    real = sum(v.startswith("dmrc") for v in sources.values())
     schedule.update(status="dmrc" if real == len(sources) else "mixed" if real else "estimated",
                     generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                    source=f"DMRC journey planner, {args.date}", sources=sources)
+                    source=f"DMRC journey planner, {dates['weekday']} (weekday), {dates['saturday']} and {dates['sunday']}",
+                    dates=dates, sources=sources)
     args.schedule.write_text(json.dumps(schedule, indent=1))
     print(f"wrote {args.schedule}: {real} of {len(sources)} directions from DMRC", file=sys.stderr)
     return 0

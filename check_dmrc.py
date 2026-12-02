@@ -95,7 +95,7 @@ def main(argv=None):
         return 1 if bad else 0
     day, date = day_type(now.date()), now.date().isoformat()
     jobs = [j for j in directions(schedule, {l["code"]: l for l in net["lines"]}, args.track_dir)
-            if schedule.get("sources", {}).get(f"{j[0]} {j[1]}") == "dmrc"]
+            if schedule.get("sources", {}).get(f"{j[0]} {j[1]}", "").startswith("dmrc")]
     asks = [(job, i) for job in jobs for i in probes(len(job[2]))]
     answers = api.get_many([f"station_route/{seq[i]}/{seq[i + 1]}/least-distance/{date}T{hms(t)}.000"
                             for (_, _, seq, _, _), i in asks])

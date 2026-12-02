@@ -5,7 +5,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from fetch_dmrc_timetable import merge, next_train, trips, walk  # noqa: E402
+from datetime import date  # noqa: E402
+
+from fetch_dmrc_timetable import day_dates, merge, next_train, next_weekday, probe, trips, walk  # noqa: E402
 
 leg = lambda at, line="Yellow Line": {"route": [{"line": line, "new_start_time": at}]}
 
@@ -63,6 +65,20 @@ class TripsTest(unittest.TestCase):
         self.assertIn((1000, 0, 8), found)
         # a train first seen at the middle stop (4) leaves it at DMRC's time there
         self.assertIn((1150 + 110 * 4 - 100 * 4, 3, 8), found)
+
+
+    def test_each_day_type_on_its_own_date(self):
+        self.assertEqual(day_dates("2026-12-03"), {"weekday": "2026-12-03", "saturday": "2026-12-05", "sunday": "2026-12-06"})
+        with self.assertRaises(ValueError):
+            day_dates("2026-12-05")
+        self.assertEqual(next_weekday(date(2026, 12, 4)), "2026-12-07")  # Friday: next is Monday
+        self.assertEqual(next_weekday(date(2026, 12, 2)), "2026-12-03")
+
+    def test_a_probe_takes_the_first_trains_and_the_next_from_ten_and_six(self):
+        times = {14400: "06:50:00", 24601: "07:05:55", 36000: "10:04:13", 36254: "10:17:03", 37024: "10:29:53",
+                 64800: "18:02:00", 64921: "18:12:00", 65521: "18:22:00"}
+        self.assertEqual(probe(lambda t: leg(times.get(t)), "Yellow Line"),
+                         [24600, 25555, 36253, 37023, 37793, 64920, 65520, 66120])
 
 
 if __name__ == "__main__":
