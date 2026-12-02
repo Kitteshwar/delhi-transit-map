@@ -312,7 +312,8 @@ export function stationShape(stop, coords, s, H, rev) {
 // both are in tunnel, else along the street, with a lift tower at each end from its platform to
 // it. Each tower stands beside its station on the side facing the other, clear of the tracks and
 // concourse. Pieces {from, to: [lon, lat], z0, z1} in metres above the street; a tower's from and
-// to are one point. A sketch, not a survey: neither OSM nor DMRC's data maps the passages.
+// to are one point. A sketch, not a survey, but for a walk between two stations where OSM maps the
+// way (path, [lon, lat] from A's end to B's, from data/walks.json): the walkway follows it.
 export const STACK_M = 40;
 export const LIFT_OUT_M = 7.5;  // tower centre past the station's half-gap: clear of its 5.5 m wide concourse
 // A station's mid-platform point on its forward track, the unit vectors along and to the left of it
@@ -324,7 +325,7 @@ function frame(st) {
   const to = (u, v) => [mid[0] + (u * along[0] + v * left[0]) / kx, mid[1] + (u * along[1] + v * left[1]) / M_PER_DEG];
   return { kx, mid, left, along, to, at: d => to(0, d), centre: to(0, st.m) };
 }
-export function interchangeLink(A, B) {
+export function interchangeLink(A, B, path = null) {
   const fa = frame(A), fb = frame(B);
   // The point beside st's station on the side towards `to`.
   const beside = (st, f, to) => {
@@ -334,10 +335,11 @@ export function interchangeLink(A, B) {
   const lift = (at, z0, z1) => ({ from: at, to: at, z0: Math.min(z0, z1), z1: Math.max(z0, z1) });
   const apart = Math.hypot((fb.centre[0] - fa.centre[0]) * fa.kx, (fb.centre[1] - fa.centre[1]) * M_PER_DEG);
   if (apart < STACK_M) return [lift(beside(A, fa, fb.at(B.m + B.g + LIFT_OUT_M)), A.h, B.h)];
-  const a = beside(A, fa, fb.centre), b = beside(B, fb, fa.centre);
+  const a = beside(A, fa, path ? path[0] : fb.centre), b = beside(B, fb, path ? path[path.length - 1] : fa.centre);
   const hall = st => st.under ? st.h + 6 : st.h > 10 ? st.h - 6.8 : 0;  // as train3d.js stationGeometry draws them
   const level = !A.under && !B.under ? Math.min(hall(A), hall(B)) : A.under && B.under ? Math.max(hall(A), hall(B)) : 0;
-  return [lift(a, A.h, level), { from: a, to: b, z0: level, z1: level }, lift(b, B.h, level)];
+  const way = [a, ...(path || []), b];
+  return [lift(a, A.h, level), ...way.slice(1).map((to, i) => ({ from: way[i], to, z0: level, z1: level })), lift(b, B.h, level)];
 }
 
 // How a street entrance (OSM's railway=subway_entrance, [lon, lat]) reaches its station (a

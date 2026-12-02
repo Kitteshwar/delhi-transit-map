@@ -391,8 +391,8 @@ async function getJson(url) {
 // One entry per line, pattern and direction (track, heights, trip plan, departures), plus the static scene.
 // Every line with a timetable is drawn; schedule key "LN5:1" is LN5's second pattern.
 async function load() {
-  const [schedule, consists, network, entrances, facts, places, turnbacks, fareTables, nmrc] = await Promise.all(
-    ['../data/schedule.json', '../config/consists.json', '../data/network.json', '../data/entrances.json', '../data/stations.json', '../data/places.json', '../data/turnbacks.json', '../data/fares.json', '../data/nmrc.json'].map(getJson));
+  const [schedule, consists, network, entrances, facts, places, turnbacks, fareTables, nmrc, walks] = await Promise.all(
+    ['../data/schedule.json', '../config/consists.json', '../data/network.json', '../data/entrances.json', '../data/stations.json', '../data/places.json', '../data/turnbacks.json', '../data/fares.json', '../data/nmrc.json', '../data/walks.json'].map(getJson));
   // Noida Metro's Aqua Line (NMRC's timings, see fetch_nmrc_timetable.py), in DMRC's shapes.
   Object.assign(network.stations, nmrc.stations);
   network.lines.push(...nmrc.lines);
@@ -516,14 +516,16 @@ async function load() {
   const clear = pierClear(spines);
   for (const t of [...dirs, ...loops]) scene.push(...viaduct(t.coords, t.s, t.H, clear));
   // Interchanges: DMRC's walking allowance for each change of line, and a sketch of how the platforms
-  // join. Dhaula Kuan's is a foot bridge to Durgabai Deshmukh South Campus, a different station.
+  // join. Dhaula Kuan's is a foot bridge to Durgabai Deshmukh South Campus, a different station, and
+  // Sector 52's a skywalk to Noida Sector 51: those follow OSM's way (data/walks.json).
   const links = [], name = code => info[code].color_name;
   for (const x of network.interchanges || []) {
     const [A, B] = [[x.from, x.lines[0]], [x.to, x.lines[1]]].map(([st, line]) => built.get(`${info[line].color} ${st}`));
-    if (A && B && A !== B) links.push(...interchangeLink(A, B));
-    const walk = x.minutes ? `${x.estimated ? 'about ' : ''}${x.minutes} min` : 'no time given';
-    const change = x.from === x.to ? `${name(x.lines[0])} and ${name(x.lines[1])}, ${walk}`
-      : `${name(x.lines[0])} at ${words(A ? A.name : x.from)} and ${name(x.lines[1])} at ${words(B ? B.name : x.to)}, ${x.via.length ? `by ${x.via.join(', ')}` : 'a walk'}, ${walk}`;
+    const walk = walks.walks.find(w => w.from === x.from && w.to === x.to);
+    if (A && B && A !== B) links.push(...interchangeLink(A, B, walk && walk.path));
+    const mins = x.minutes ? `${x.minutes} min` : 'no time given', time = walk ? `${walk.length_m} m, ${mins}` : mins;
+    const change = x.from === x.to ? `${name(x.lines[0])} and ${name(x.lines[1])}, ${time}`
+      : `${name(x.lines[0])} at ${words(A ? A.name : x.from)} and ${name(x.lines[1])} at ${words(B ? B.name : x.to)}, a walk over the foot bridge, ${time}`;
     for (const code of new Set([x.from, x.to])) if (index[code]) index[code].changes.push(change);
   }
   // Street entrances where OSM maps them, each to the nearest of its station's lines' platforms.

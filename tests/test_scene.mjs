@@ -156,6 +156,13 @@ test('interchanges: stacked platforms by a lift tower, others by a walkway at a 
   near(northOf(south[2].from), -300 + 2.5 + 2.5 + LIFT_OUT_M, 1e-6);
   assert.equal(interchangeLink(shape(0, -16, true), shape(300, -25, true))[1].z0, -10);
   assert.equal(interchangeLink(shape(0, 12), shape(300, -16, true))[1].z0, 0);
+  // Along OSM's way between two stations: tower, to the way's start, along it, from its end, tower.
+  const path = [at(40, 30), at(150, 60), at(260, 30)];
+  const walk = interchangeLink(shape(0, 12), shape(300, 22), path);
+  assert.equal(walk.length, 2 + path.length + 1);
+  assert.deepEqual(walk.slice(1, -1).map(p => p.to).slice(0, -1), path);
+  assert.ok(walk.slice(1, -1).every(p => p.z0 === 12 - 6.8 && p.z1 === 12 - 6.8));
+  assert.ok(northOf(walk[0].from) > 0 && northOf(walk[walk.length - 1].from) > 0);  // towers on the sides the way leaves from
 });
 
 test('entrances: underground a shaft and a passage to the hall side, raised an escalator to the concourse, low a covered way', () => {
