@@ -191,3 +191,81 @@ at "Interaction".
   loop's state (the train followed, the card, the clock).
 - [x] `CONTRIBUTING.md`, and a data-provenance section in the README: which source feeds which
   feature, with fetch dates (the README's "Where the data comes from" table).
+
+## Round 3: fix first
+
+- [ ] The page waits for the basemap: the trains are shown only after MapLibre's `load` event, which
+  never came in a test where OpenFreeMap's tiles failed, so the page stayed on "Loading the
+  timetable". Show the trains once the data is in, whatever the basemap does, and serve the
+  station-name font (Noto Sans glyphs, a few hundred KB) from `web/` so names show too.
+- [ ] Sunday timetable: `fetch_dmrc_timetable.py` found the planner giving the same times every day,
+  but DMRC's press release says Pink, Magenta and Grey start at 7 AM on Sundays. Fetch a Sunday and
+  compare; fetch weekends apart if they differ.
+- [ ] Re-fetch the timetable: `check_dmrc.py` found Rapid Metro every 6 minutes against the 7 min
+  20 s fetched for 28 Nov.
+- [ ] A simpler overhead-line mast: the masts are 430,000 of the 1.9 million triangles a frame in
+  close views.
+
+## Round 3: data and accuracy
+
+- [ ] More from DMRC's station API on the station card: parking (lots, car, bike and cycle spaces,
+  nearest gate), facilities (ATMs, toilets and others, with the gate or platform near them), nearby
+  places with distances, the description and the station's phone numbers. Rajiv Chowk has 7
+  parking lots and 8 facility kinds.
+- [ ] Hindi: DMRC's API serves station names in Hindi (`/api/v2/hi/`: राजीव चौक). Both names on
+  the map, in search and on the cards, and a language switch for the page.
+- [ ] National holidays: DMRC and NMRC run the Sunday timetable and fares then. A list of dates, so
+  "Jump to now" picks Sunday on those days.
+- [ ] Smart card fares: NMRC gives 10% off with a smart card; DMRC has its own smart card and
+  off-peak discounts. Check DMRC's rules, then show the card fare beside the token fare.
+- [ ] Depots: trains come out of the depots before the first departures and go back in after the
+  last, on OSM's yard tracks (473 mapped in Delhi), instead of appearing and vanishing at a terminus.
+- [ ] OSM's own platform outlines at the stations that have them (about 30), in place of the
+  standard ones.
+- [ ] Dwell time by station: every stop is 25 s now; interchanges and termini stand longer.
+
+## Round 3: plan a trip
+
+- [ ] Ride this trip: the camera follows the white ring from start to end, through the changes,
+  with the clock sped up, like "Play the day" for one journey.
+- [ ] Arrive by a time, not only leave now; and fastest or fewest changes.
+- [ ] The trip in the link (`#trip=A,B`), opened with it.
+- [ ] Platform and door side for each leg (the follow bar knows them).
+- [ ] A warning when a late trip's change misses the last train (the station card's check, for the
+  trip).
+- [ ] From where I am: the Live panel's position, with the walk to the nearest station first.
+
+## Round 3: trains and animation
+
+- [ ] The sun by the clock: the 3D light's angle and colour from the time of day, using the day's
+  sunrise and sunset that weather.js already has.
+- [ ] Stock by line: every train is drawn as the Blue Line's stainless-steel stock. At least the
+  Airport Express's CAF trains and Rapid Metro's Siemens cars in their own colours and shape.
+- [ ] Passengers boarding: people on the platform walk to the doors while they are open.
+
+## Round 3: interaction and design
+
+- [ ] Install as an app: a web app manifest and icons, now that sw.js keeps the page offline.
+- [ ] Keyboard shortcuts: space to play and pause, arrow keys to step the clock.
+- [ ] Type a time: a time box beside the slider.
+- [ ] Embed mode: `?embed` hides the panel, for putting the map in a page.
+- [ ] Save a video: record the canvas while "Play the day" runs, beside "Save a picture".
+- [ ] Report a wrong time: a link in About that opens a GitHub issue filled in with the view's link.
+  Corrections without a server.
+- [ ] Loading progress: a bar while the 2.3 MB of data loads, and while the 3D builds.
+
+## Round 3: speed
+
+- [ ] A smaller `schedule.json` (659 KB): departures as minute offsets, or a binary form.
+- [ ] Build the trip planner's timetable when the card opens, or in a worker, not on the first plan
+  (about 100 ms).
+
+## Round 3: engineering and upkeep
+
+- [ ] End-to-end tests in CI (`tests/e2e`): open the page, follow a train, driver's view, plan a
+  trip, fold the trip card on a phone. The checks run by hand so far.
+- [ ] Lighthouse itself in CI, now that the runner is Ubuntu 24.04 with Chrome.
+- [ ] Dependabot for the pinned GitHub Actions.
+- [ ] A picture or short animation at the top of the README, made with "Save a picture".
+- [ ] Watch the first runs of the Tests workflow and the monthly data refresh; neither has passed
+  yet.
