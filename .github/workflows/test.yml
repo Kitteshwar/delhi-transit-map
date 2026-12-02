@@ -1,5 +1,5 @@
-# The unit tests, and the screenshots of a few fixed views against tests/visual/ (see
-# tests/visual/run.mjs), on every push and pull request.
+# The unit tests, the screenshots of a few fixed views against tests/visual/ (see
+# tests/visual/run.mjs) and the performance budget (tests/perf/run.mjs), on every push and pull request.
 name: Tests
 on: [push, pull_request]
 permissions:
@@ -24,6 +24,8 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
           sleep 1
           node tests/visual/run.mjs
+      - name: Performance budget
+        run: node tests/perf/run.mjs
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:

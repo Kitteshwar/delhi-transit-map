@@ -19,6 +19,8 @@ three.js in `web/vendor/`. The data scripts use Python 3's standard library only
   `npm install --no-save playwright-core` and `npx playwright-core install chromium-headless-shell`).
   If your change is meant to change the picture, run it with `--update` and say so in the pull
   request, with the new shots.
+- `node tests/perf/run.mjs` stays within `tests/perf/budget.json`. If a change has to cost more,
+  update it with `--update` and say why.
 - New logic has a test. Pure functions live in the `web/*.js` modules and the Python scripts, so
   they can be tested without a browser; the page wires them up.
 - Comments say why, not what. Write the README and comments in plain sentences.

@@ -229,9 +229,19 @@ and screenshots of four fixed views against `tests/visual/*.png`:
 ```
 node tests/visual/run.mjs            # with the server above running; needs playwright-core
 node tests/visual/run.mjs --update   # after a change that is meant to change the picture
+node tests/perf/run.mjs              # the performance budget, tests/perf/budget.json
 ```
 
-Both run on every push (`.github/workflows/test.yml`). The page keeps itself for offline use
+The performance budget measures what costs a phone, in a way that comes out the same on any
+machine: the WebGL draw calls and triangles per frame at three fixed views (counted with the clock
+paused, so they change only when the code does), and the script time per frame of the page's own
+work with the CPU slowed 4 times (placing the trains, and the 3D layer filling its meshes). Frames
+per second are not measured: without a GPU they say nothing about a phone. On 2 Dec 2026 the
+whole network drew 89 calls and 867,000 triangles a frame, Rajiv Chowk close in 270 calls and 1.9
+million; the page's frame took about 35 ms and the 3D layer 6-7 ms at 4x slower. `--update` sets
+the budget from a run, with 5% headroom on the counts and double on the times.
+
+All three run on every push (`.github/workflows/test.yml`). The page keeps itself for offline use
 (`web/sw.js`): its own files come from the network while there is one, so an edit shows on the
 next reload; the basemap's tiles, fonts and sprites come from the browser's copy first.
 
