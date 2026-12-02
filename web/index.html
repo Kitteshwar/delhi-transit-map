@@ -137,7 +137,26 @@
   #followText { flex: 1; min-width: 0; }
   #followText.under::after { content: ' Underground: seen from above until the train comes out.'; color: var(--soft); }
   #follow { width: min(560px, calc(100% - 24px)); }  /* positioned from the middle, it would get only half the width */
-  #card[hidden], #follow[hidden] { display: none; }  /* their own display would override hidden */
+  #card[hidden], #follow[hidden], #trip[hidden] { display: none; }  /* their own display would override hidden */
+  /* Plan a trip: a card of its own, bottom left of the map. On a phone it sits over the sheet's bar and
+     folds down to its one-line summary when swiped down (see the grip), up again when swiped up. */
+  #trip { position: absolute; left: 12px; bottom: 36px; z-index: 1; width: 320px; max-height: calc(100% - 130px); overflow-y: auto;
+          box-sizing: border-box; padding: 12px 14px; background: var(--paper); border-radius: 10px;
+          box-shadow: 0 1px 2px #1c2b391f, 0 10px 28px #1c2b3924; }
+  body.rail #trip { left: 352px; }
+  #trip .grip { display: none; }
+  #trip h2 { margin: 0 28px 6px 0; font-size: 18px; line-height: 1.2; font-weight: 600; }
+  #trip .fare { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+  #trip .fare span { width: 3em; }
+  #trip .fare input { flex: 1; min-width: 0; height: 28px; padding: 0 8px; border: 1px solid var(--rail); border-radius: 6px; background: var(--fill); }
+  #trip .sum { margin: 10px 0 4px; font-weight: 600; }
+  #trip ul { list-style: none; margin: 0; padding: 0; }
+  #trip li { margin: 6px 0; display: flex; gap: 8px; align-items: baseline; }
+  #trip .stripe { flex: none; width: 4px; align-self: stretch; border-radius: 2px; background: var(--c); }
+  #trip .walk { flex: none; width: 4px; align-self: stretch; border-left: 2px dotted var(--soft); }
+  #trip .dir { flex: 1; min-width: 0; }
+  #trip .dir .small { display: block; margin: 0; }
+  #trip .close { position: absolute; top: 8px; right: 8px; }
   @media (prefers-reduced-motion: reduce) { #intro, .icon svg { transition: none; } }
   body.rail #intro, body.rail #follow { left: calc(50% + 170px); }  /* centred on the map beside the rail */
   body.rail #follow { width: min(560px, calc(100% - 364px)); }
@@ -179,6 +198,12 @@
     #clock { font-size: 26px; }
     .icon:hover { background: var(--fill); }
     #card { left: 8px; right: 8px; width: auto; max-height: 45dvh; }
+    #trip, body.rail #trip { left: 8px; right: 8px; width: auto; bottom: calc(var(--sheet, 64px) + 8px); max-height: 45dvh; padding-top: 0; touch-action: pan-y; z-index: 3; }  /* over the map's buttons */
+    #trip .grip { display: block; height: 20px; margin: 0 -14px; touch-action: none; cursor: grab; }
+    #trip .grip::before { content: ''; display: block; width: 36px; height: 4px; margin: 8px auto; border-radius: 2px; background: var(--rail); }
+    #trip .close { top: 14px; }
+    #trip.folded > :not(.grip):not(.sum):not(.close) { display: none; }
+    #trip.folded .sum { margin: 0 28px 8px 0; }
   }
 </style>
 </head>
@@ -186,6 +211,16 @@
 <div id="map" role="region" aria-label="Map of the trains and stations"></div>
 <p id="intro" role="status" hidden>Every Delhi Metro and Noida Metro train, where the timetable has it now.<small id="introCount"></small></p>
 <section id="card" aria-labelledby="cardName" hidden></section>
+<section id="trip" aria-labelledby="tripTitle" hidden>
+  <div class="grip" aria-hidden="true"></div>
+  <button id="closeTrip" class="icon close" type="button" title="Close" aria-label="Close the trip planner">&times;</button>
+  <h2 id="tripTitle">Plan a trip</h2>
+  <div class="fare"><span>From</span><input id="tripFrom" type="search" list="stationNames" placeholder="a station" aria-label="From station"></div>
+  <div class="fare"><span>To</span><input id="tripTo" type="search" list="stationNames" placeholder="a station" aria-label="To station"></div>
+  <div id="tripSum" class="sum" role="status"></div>
+  <ul id="tripLegs"></ul>
+  <div id="tripNote" class="small"></div>
+</section>
 <datalist id="stationNames"></datalist>
 <div id="follow" role="region" aria-label="The train you follow" hidden><span id="followText" role="status"></span>
   <button id="cab" class="link" type="button" aria-pressed="false">Driver&rsquo;s view</button>
@@ -224,7 +259,8 @@
       <label><input type="radio" name="day" value="sunday"><span>Sunday</span></label>
     </div>
   </div>
-  <div class="row"><button id="now" class="link" type="button">Jump to now</button>
+  <div class="row"><button id="tripOpen" class="link" type="button">Plan a trip</button>
+    <button id="now" class="link" type="button">Jump to now</button>
     <button id="whole" class="link" type="button">Show the whole network</button>
     <button id="dayRun" class="link" type="button">Play the day</button>
     <button id="share" class="link" type="button">Copy a link to this view</button>
@@ -268,6 +304,9 @@
 import { plan, profile, along, trainFront, doorsAt, nextDepartures, tripSpan, ringTurns, secs, slice, trainLength, nightAt, waiting, countRunning, arrivals, turnbacks, DWELL } from './motion.js';
 import { heights, crossings, viaduct, pierClear, interchangeLink, entranceLink, stationShape, leftOf, splay, ISLAND_G, carPoses, trackSections, smooth, ringSeam, heightAt, inTunnel, turnLoop, osmTurn, ribbon } from './scene.js';
 import { findStations } from './search.js';
+import { connections, changes, fastest } from './plan.js';
+import { cabView, view } from './camera.js';
+import { reveal } from './story.js';
 import { project, timeAt, matchTrain, onTrack, nearestStation, toFront, metresApart } from './live.js';
 import { nearestDot, walkText, fade, lineMark, darkText } from './ui.js';
 import { setup as setupPanel, setMinimised, slide, layout, phone } from './panel.js';
@@ -613,6 +652,9 @@ Promise.all([load(contrast), new Promise(r => map.on('load', r))]).then(([{ time
     fareTo.addEventListener('change', showFare);
     fareTo.addEventListener('keydown', e => { if (e.key === 'Enter') showFare(); });
     if (fareTo.value) showFare();
+    const from = Object.assign(el('button', 'link', 'Plan a trip from here'), { type: 'button' });
+    from.addEventListener('click', () => openTrip(st));
+    rows.push(from);
     more.push(el('h3', '', 'Fare'), fareBox, fareOut, el('div', 'small aside', 'By DMRC’s distance slabs over the shortest way, its own tables for the Airport Express and Rapid Metro, and NMRC’s by stations travelled for the Aqua Line, each part of a trip paid apart; checked against DMRC’s journey planner. A fare at a slab’s edge can be one slab out.'));
     // Lifts and escalators: how many, and those DMRC lists as not working.
     const lifts = (stationInfo[st.code] || {}).lifts || {}, down = (stationInfo[st.code] || {}).lifts_down || [];
@@ -709,6 +751,139 @@ Promise.all([load(contrast), new Promise(r => map.on('load', r))]).then(([{ time
   };
   addEventListener('keydown', e => { if (e.key === 'Escape' && card.st) closeCard(); });
 
+  // Plan a trip: the fastest way between two stations by the map's clock and timetable (plan.js), with
+  // DMRC's walking time at each change, drawn on the map with its fare, and a ghost riding it: on each
+  // leg at the front of the train it takes, at the station while it waits, along the way when it walks.
+  // Live corrections (see Live) are not counted.
+  const planners = new Map();  // per day: every train's trip and hops, and the changes between lines
+  const plannerFor = day => {
+    if (!planners.has(day)) {
+      const trips = dirs.flatMap((d, di) => d.deps[day].map((dep, k) => {
+        const [a, b] = tripOn(d, k, day), at = [];
+        for (let i = a; i <= b; i++) {
+          const prev = d.p.legs[i - 1];
+          at.push([i > a ? dep + prev.start + prev.run.ta + prev.run.tc + prev.run.tb : null, i < b ? dep + d.p.legs[i].start : null]);
+        }
+        return { di, k, first: a, line: d.code, stops: d.stops.slice(a, b + 1).map(x => x.code), at };
+      }));
+      planners.set(day, { trips, conns: connections(trips), changes: changes(trips, interchanges) });
+    }
+    return planners.get(day);
+  };
+  map.addSource('journey', { type: 'geojson', data: fc([]) });
+  map.addLayer({ id: 'journey-casing', type: 'line', source: 'journey', layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 7, 16, 14] } }, 'stops');
+  const legWidth = ['interpolate', ['linear'], ['zoom'], 10, 4, 16, 8];  // a dash pattern cannot vary by feature: walks are a layer of their own
+  map.addLayer({ id: 'journey', type: 'line', source: 'journey', filter: ['!', ['get', 'walk']], layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': ['get', 'color'], 'line-width': legWidth } }, 'stops');
+  map.addLayer({ id: 'journey-walk', type: 'line', source: 'journey', filter: ['get', 'walk'],
+    paint: { 'line-color': ['get', 'color'], 'line-width': legWidth, 'line-dasharray': [0.6, 1.4] } }, 'stops');
+  map.addSource('ghost', { type: 'geojson', data: fc([]) });
+  map.addLayer({ id: 'ghost', type: 'circle', source: 'ghost',
+    paint: { 'circle-radius': 9, 'circle-color': '#ffffff', 'circle-opacity': 0.8, 'circle-stroke-width': 3, 'circle-stroke-color': '#1c2b39', 'circle-blur': 0.1 } });
+  let journey = null;
+  const stationNamed = text => index.find(x => words(x.name) === text) || findStations(index, text, 1)[0];
+  const nameOf = code => words(byCode[code] ? byCode[code].name : code);
+  // With no trip the layers are off: empty, they still cost draw calls (see tests/perf).
+  const showJourney = (features = []) => {
+    map.getSource('journey').setData(fc(features));
+    if (!features.length) map.getSource('ghost').setData(fc([]));
+    for (const id of ['journey-casing', 'journey', 'journey-walk', 'ghost']) map.setLayoutProperty(id, 'visibility', features.length ? 'visible' : 'none');
+  };
+  showJourney();
+  const planTrip = (move = true) => {
+    const [a, b] = [$('tripFrom').value, $('tripTo').value].map(v => v.trim() && stationNamed(v));
+    $('tripLegs').replaceChildren(); $('tripNote').textContent = ''; journey = null;
+    if (!a || !b) { $('tripSum').textContent = !$('tripFrom').value.trim() || !$('tripTo').value.trim() ? 'Choose where from and where to.' : `No station called ${(!a ? $('tripFrom') : $('tripTo')).value.trim()}.`; return showJourney(); }
+    const P = plannerFor(state.day), r = fastest(P.conns, P.trips, P.changes, a.code, b.code, state.t);
+    if (!r) { $('tripSum').textContent = `No train gets from ${words(a.name)} to ${words(b.name)} after ${hhmm(state.t)} today.`; return showJourney(); }
+    if (!r.legs.length) { $('tripSum').textContent = 'That is the same station.'; return showJourney(); }
+    journey = { r, P, day: state.day };
+    const f = routeFare(route(fares, a.code, b.code), state.day === 'sunday', fareTables);
+    $('tripSum').textContent = `${words(a.name)} to ${words(b.name)}: leave ${hhmm(r.legs[0].dep)}, arrive ${hhmm(r.arrive)}, ${Math.round((r.arrive - r.legs[0].dep) / 60)} min${f ? `, ₹${f}` : ''}`;
+    const features = [];
+    for (const l of r.legs) {
+      const li = el('li', ''), dir = el('div', 'dir');
+      if (l.trip !== undefined) {
+        const t = P.trips[l.trip], d = dirs[t.di], mark = el('span', 'stripe'), go = Object.assign(el('button', 'link', hhmm(l.dep)), { type: 'button', title: 'Follow this train' });
+        mark.style.setProperty('--c', d.color);
+        go.addEventListener('click', () => startFollow(`${t.di}:${t.k}`));
+        const small = el('span', 'small');
+        small.append(go, ` from ${nameOf(l.from)}, ${l.j - l.i} stop${l.j - l.i > 1 ? 's' : ''} to ${nameOf(l.to)}, arrive ${hhmm(l.arr)}`);
+        dir.append(el('span', '', `${d.lineName} ${towards(d, t.k)}`), small);
+        li.append(mark, dir);
+        features.push({ type: 'Feature', properties: { color: d.color, walk: false }, geometry: { type: 'LineString', coordinates: slice(d.coords, d.s, d.p.front[t.first + l.i], d.p.front[t.first + l.j]) } });
+      } else {
+        const mins = Math.round((l.arr - l.dep) / 60), line = lines.find(x => x.code === l.lines[1]);
+        dir.append(el('span', '', l.from === l.to ? `Change to the ${line ? line.color_name : l.lines[1]}` : `Walk over the foot bridge to ${nameOf(l.to)}`),
+          el('span', 'small', `${l.guessed ? 'about ' : ''}${mins} min${l.from === l.to ? ` at ${nameOf(l.from)}` : ''}${l.guessed ? ' (DMRC gives no time)' : ''}`));
+        li.append(el('span', 'walk'), dir);
+        if (l.from !== l.to) features.push({ type: 'Feature', properties: { color: css('--ink'), walk: true }, geometry: { type: 'LineString', coordinates: [byCode[l.from].at, byCode[l.to].at] } });
+      }
+      $('tripLegs').append(li);
+    }
+    $('tripNote').textContent = `By the map’s clock (${hhmm(state.t)}, ${state.day}) and ${timetable}, with DMRC’s walking time at each change; the fare is DMRC’s for the shortest way. The white ring rides it. Tap a time to follow that train.`;
+    showJourney(features);
+    moveGhost();
+    if (move) {
+      const pts = features.flatMap(x => x.geometry.coordinates), lon = pts.map(p => p[0]), lat = pts.map(p => p[1]);
+      map.fitBounds([[Math.min(...lon), Math.min(...lat)], [Math.max(...lon), Math.max(...lat)]], { padding: phone() ? { top: 60, bottom: $('trip').offsetHeight + 40, left: 40, right: 40 } : { top: 80, bottom: 80, left: 380, right: 80 }, maxZoom: 15, pitch: 30, animate: !calm });
+    }
+  };
+  // Where the ghost is at the map's clock: on a train's front, at a station, or walking between two.
+  const ghostAt = () => {
+    const { r, P } = journey, t = state.t;
+    let at = byCode[r.legs[0].from].at;
+    for (const l of r.legs) {
+      if (t < l.dep) break;
+      if (l.trip !== undefined && t <= l.arr) {
+        const tr = P.trips[l.trip], d = dirs[tr.di], x = trainAt(d, tr.k);
+        if (x && !x.path) return slice(d.coords, d.s, x.front, x.front)[0];
+      } else if (t <= l.arr && l.from !== l.to) {
+        const f = (t - l.dep) / Math.max(l.arr - l.dep, 1), [p, q] = [byCode[l.from].at, byCode[l.to].at];
+        return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
+      }
+      at = byCode[l.to].at;
+    }
+    return at;
+  };
+  const moveGhost = () => {
+    if (!journey) return;
+    const on = journey.day === state.day && state.t <= journey.r.arrive + 600;  // gone ten minutes after it arrives
+    map.getSource('ghost').setData(fc(on ? [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: ghostAt() } }] : []));
+  };
+  const openTrip = (st = null) => {
+    if (phone() && !$('panel').classList.contains('min')) slide(true);
+    if (st) { $('tripFrom').value = words(st.name); if ($('tripTo').value === $('tripFrom').value) $('tripTo').value = ''; }
+    $('trip').hidden = false;
+    $('trip').classList.remove('folded');
+    planTrip(false);
+    (st || $('tripFrom').value ? $('tripTo') : $('tripFrom')).focus({ preventScroll: true });
+  };
+  const closeTrip = () => { $('trip').hidden = true; journey = null; showJourney(); };
+  $('tripOpen').addEventListener('click', () => openTrip(card.st));
+  $('closeTrip').addEventListener('click', closeTrip);
+  for (const id of ['tripFrom', 'tripTo']) {
+    $(id).addEventListener('change', () => planTrip());
+    $(id).addEventListener('keydown', e => { if (e.key === 'Enter') planTrip(); });
+  }
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('trip').hidden && !card.st) closeTrip(); });
+  addEventListener('sheetopen', () => $('trip').classList.add('folded'));  // the sheet and the trip card take turns
+  // On a phone the grip folds the card down to its summary, swiped down, and opens it, swiped up or tapped.
+  $('trip').querySelector('.grip').addEventListener('pointerdown', e => {
+    const box = $('trip'), grip = e.currentTarget, y0 = e.clientY;
+    grip.setPointerCapture(e.pointerId);
+    const move = ev => { const dy = ev.clientY - y0; box.style.transform = dy > 0 && !box.classList.contains('folded') ? `translateY(${dy}px)` : ''; };
+    const up = ev => {
+      for (const [t, f] of [['pointermove', move], ['pointerup', up], ['pointercancel', up]]) grip.removeEventListener(t, f);
+      box.style.transform = '';
+      const dy = ev.clientY - y0;
+      if (Math.abs(dy) < 8) box.classList.toggle('folded');
+      else box.classList.toggle('folded', dy > 0);
+    };
+    for (const [t, f] of [['pointermove', move], ['pointerup', up], ['pointercancel', up]]) grip.addEventListener(t, f);
+  });
+
   // Follow a train: the camera stays on its middle, turned along the track; dragging or turning
   // the map, or Stop following, ends it. follow.ready waits for the flight there to land.
   let follow = null;
@@ -725,25 +900,8 @@ Promise.all([load(contrast), new Promise(r => map.on('load', r))]).then(([{ time
     const front = trainFront(d.p, tau, ...sp);
     return front === null ? null : { tau, front };
   };
-  // Driver's view: the camera 2 m ahead of the cab at a driver's eye height, 3 m over the rails
-  // (underground, 2 m over the street: MapLibre's camera stays above ground), looking down the line.
-  // MapLibre places its camera from the centre it looks at, a zoom and a pitch: worked back from the
-  // eye here, with its default 36.87 degree field of view (1.5 screen heights to the centre).
-  const cabView = (d, front) => {
-    const s0 = Math.min(front + 2, d.s[d.s.length - 1] - 5), [a] = slice(d.coords, d.s, s0 - 5, s0 - 5), [b] = slice(d.coords, d.s, s0 + 5, s0 + 5);
-    const bearing = Math.atan2((b[0] - a[0]) * Math.cos(a[1] * Math.PI / 180), b[1] - a[1]) * 180 / Math.PI, pitch = 85;
-    const eye = slice(d.coords, d.s, s0, s0)[0], h = Math.max(heightAt(d.H, s0) + 3, 2), far = h / Math.cos(pitch * Math.PI / 180);
-    const ahead = far * Math.sin(pitch * Math.PI / 180), br = bearing * Math.PI / 180, kx = 111320 * Math.cos(eye[1] * Math.PI / 180);
-    const center = [eye[0] + ahead * Math.sin(br) / kx, eye[1] + ahead * Math.cos(br) / 111320];
-    const zoom = Math.log2(40075016.686 * Math.cos(center[1] * Math.PI / 180) * 1.5 * map.getCanvas().clientHeight / (512 * far));
-    return { center, zoom, pitch, bearing };
-  };
   // The track a train is on: its own, or the loop it is running round.
   const on = (d, at) => (at.path ? { ...at.path, cars: d.cars } : d);
-  const view = (d, front) => {
-    const mid = Math.max(front - trainLength(d.cars) / 2, 10), [a] = slice(d.coords, d.s, mid - 10, mid - 10), [b] = slice(d.coords, d.s, mid + 10, mid + 10);
-    return { center: slice(d.coords, d.s, mid, mid)[0], bearing: Math.atan2((b[0] - a[0]) * Math.cos(a[1] * Math.PI / 180), b[1] - a[1]) * 180 / Math.PI };
-  };
   const startFollow = key => {
     const [di, k] = key.split(':').map(Number), d = dirs[di], at = trainAt(d, k);
     if (!at) return;
@@ -772,7 +930,7 @@ Promise.all([load(contrast), new Promise(r => map.on('load', r))]).then(([{ time
   const camFor = (d, at) => {
     const t = on(d, at), under = !at.path && inTunnel(d.H, at.front);
     $('followText').classList.toggle('under', Boolean(follow.cab && under));  // a bare undefined would flip it every frame
-    return follow.cab && !under ? cabView(t, at.front) : { ...view(t, at.front), ...(follow.cab ? { zoom: 18, pitch: 60 } : {}) };
+    return follow.cab && !under ? cabView(t, at.front, map.getCanvas().clientHeight) : { ...view(t, at.front), ...(follow.cab ? { zoom: 18, pitch: 60 } : {}) };
   };
   $('cab').addEventListener('click', () => {
     if (!follow) return;
@@ -1152,6 +1310,7 @@ Promise.all([load(contrast), new Promise(r => map.on('load', r))]).then(([{ time
       });
     });
     trains.setCars(cars, state.t);
+    moveGhost();
     if (map.getZoom() >= PEOPLE_ZOOM - 0.3) trains.setPassengers(crowds(standing));
     const n = Math.round(nightAt(state.t, new Date(), weather && weather.sun) * 50) / 50;
     if (n !== night) { night = n; setNight(n); }
@@ -1300,29 +1459,6 @@ Promise.all([load(contrast), new Promise(r => map.on('load', r))]).then(([{ time
 
   // The opening: each line drawn from one end to the other in turn, over the whole network, then the
   // stations and the trains fade in. The track is thinned to a point every 40 m for it.
-  const reveal = () => new Promise(resolve => {
-    const thin = d => { const c = [], s = []; d.coords.forEach((p, i) => { if (!i || i === d.coords.length - 1 || d.s[i] - s[s.length - 1] >= 40) { c.push(p); s.push(d.s[i]); } }); return { coords: c, s }; };
-    const runs = groups.map(g => dirs.filter(d => d.color === g.color && d.dir === 'forward').map(thin));
-    map.addSource('reveal', { type: 'geojson', data: fc([]) });
-    map.addLayer({ id: 'reveal', type: 'line', source: 'reveal', paint: { 'line-color': ['get', 'color'], 'line-width': 2.5, 'line-opacity': 0.85 } }, 'stops');
-    trains.setFade(0);
-    const EACH = 450, GAP = 110, ALL = (groups.length - 1) * GAP + EACH, t0 = performance.now();
-    const step = now => {
-      const e = now - t0, feats = [];
-      groups.forEach((g, i) => {
-        const f = Math.min(Math.max((e - i * GAP) / EACH, 0), 1);
-        if (f) for (const r of runs[i]) feats.push({ type: 'Feature', properties: { color: g.color }, geometry: { type: 'LineString', coordinates: slice(r.coords, r.s, 0, f * r.s[r.s.length - 1]) } });
-      });
-      map.getSource('reveal').setData(fc(feats));
-      if (e < ALL) return requestAnimationFrame(step);
-      if (!focus) map.setPaintProperty('track', 'line-opacity', 0.55);
-      for (const [layer, props] of [['stops', ['circle-opacity', 'circle-stroke-opacity']], ['names', ['text-opacity']]]) for (const p of props) map.setPaintProperty(layer, p, 1);
-      setTimeout(() => { map.removeLayer('reveal'); map.removeSource('reveal'); }, 400);  // once the track has faded in under it
-      const f0 = performance.now(), up = now2 => { const f = Math.min((now2 - f0) / 400, 1); trains.setFade(f); if (f < 1) requestAnimationFrame(up); else resolve(); };
-      requestAnimationFrame(up);
-    };
-    requestAnimationFrame(step);
-  });
   // A shared link opens its card or follows its train; else the opening, with one sentence over the
   // map until it has played or the visitor takes over.
   if (shared.station && byCode[shared.station]) goTo(byCode[shared.station], !shared.camera);
@@ -1330,7 +1466,7 @@ Promise.all([load(contrast), new Promise(r => map.on('load', r))]).then(([{ time
   else if (!shared.camera) {
     const intro = $('intro'), done = () => { intro.classList.add('gone'); setTimeout(() => { intro.hidden = true; }, 900); };
     intro.hidden = false;
-    if (opening) reveal().then(() => setTimeout(done, 2500));
+    if (opening) reveal({ map, groups, dirs, trains, focused: () => !!focus }).then(() => setTimeout(done, 2500));
     else setTimeout(done, 5000);
     for (const ev of ['mousedown', 'touchstart', 'wheel', 'keydown']) addEventListener(ev, done, { once: true, passive: true });
   }

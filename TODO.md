@@ -57,8 +57,9 @@ at "Interaction".
 
 ## Features for riders
 
-- [ ] Journey planner: fastest trip between two stations from DMRC's hop and walking times, drawn
-  on the map and run as a ghost train, with DMRC's fare.
+- [x] Journey planner: fastest trip between two stations from DMRC's hop and walking times, drawn
+  on the map and run as a ghost train, with DMRC's fare. "Plan a trip" (`web/plan.js`), by the
+  timetable the map runs, in a card of its own that folds down on a phone.
 - [ ] Shared live corrections: many riders correcting the same train. Needs hosting and a privacy
   decision first.
 
@@ -118,7 +119,9 @@ at "Interaction".
   the platforms joined to the other one, none at Rapid Metro's Cyber City end (its tracks end
   693 m apart). Part-way turnbacks still move across.
 - [ ] Map the missing tail tracks and crossovers in OSM (or find them under other tags), so the
-  16 standard loops can give way to the real track.
+  16 standard loops can give way to the real track. Other tags searched on 2 Dec 2026: railway=rail
+  sidings, yards, crossovers and spurs, construction, disused, narrow gauge and tram ways (1,422 in
+  all) add no end to the 10 found. What is left is mapping them in OpenStreetMap, a person's work.
 - [x] Pantograph sparks, and a horn before a tunnel for a followed train.
 - [x] Driver's view: a camera in the cab of the followed train, looking forward. Underground it
   rides at street level, as MapLibre's camera cannot go below ground.
@@ -182,9 +185,9 @@ at "Interaction".
   accessibility checks Lighthouse uses) and a load timing, as Lighthouse itself is not installable
   here: axe flagged content outside landmarks, fixed (the panel is `main`, the map and the follow
   bar are regions); MapLibre's script was render-blocking, now `defer`.
-- [ ] Split `index.html`'s module into `panel.js`, `camera.js` and `story.js`. Done: `panel.js` (the
-  sheet) and `load.js` (loading and assembling the data, a quarter of the module). Left: the camera
-  and the opening story, which share the frame loop's state (the train followed, the card, the
-  clock) with the rest of the module.
+- [x] Split `index.html`'s module into `panel.js`, `camera.js` and `story.js`: `panel.js` (the
+  sheet), `load.js` (loading and assembling the data), `camera.js` (the view from above and from
+  the cab) and `story.js` (the opening). Following a train stays in the page: it holds the frame
+  loop's state (the train followed, the card, the clock).
 - [x] `CONTRIBUTING.md`, and a data-provenance section in the README: which source feeds which
   feature, with fetch dates (the README's "Where the data comes from" table).

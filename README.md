@@ -119,6 +119,14 @@ published timetable exists, so train positions are modelled.
   network fetch), and lists the changes of line that the last train each way reaches too late
   for. A pink patch on each platform marks where the women's coach stops (none on Rapid Metro,
   which has no women's coach). "I'm at a station" opens that station's card.
+- **Plan a trip**: from the panel or a station's card, the fastest way between two stations by the
+  map's clock and the timetable it runs (`web/plan.js`: every train's hop between stops, scanned in
+  order of leaving), with DMRC's walking time at each change of line (two minutes where DMRC gives
+  none, marked "about"), drawn on the map with DMRC's fare. A white ring rides it: on the front of
+  each train it takes, at the station while it waits, along the foot bridge when it walks. A time
+  in the list follows that train. On a phone the card sits over the sheet's bar; swiped down it
+  folds to its one-line summary, swiped up it opens again. Rajiv Chowk to Noida Sector 51 at 08:30
+  on a weekday: the 08:31 Blue Line to Sector 52, the skywalk, arriving 09:14, ₹43.
 - **The city around it**: OSM's buildings in 3D from close in, from OpenFreeMap's vector tiles.
 - **Live from where you are (optional)**: tap "I'm at a station" when your train pulls in, or
   "I'm on a train" to follow it by GPS, and the map runs that train as late or early as it really
@@ -154,7 +162,7 @@ flowchart LR
   NJ --> W
   T --> D
   C["config/consists.json<br/>coaches, power"] --> W
-  N --> W["web/index.html<br/>load.js, panel.js, motion.js,<br/>scene.js, train3d.js, search.js,<br/>ui.js, weather.js, fare.js"]
+  N --> W["web/index.html<br/>load.js, panel.js, camera.js, story.js,<br/>plan.js, motion.js, scene.js, train3d.js,<br/>search.js, ui.js, weather.js, fare.js"]
   OM["Open-Meteo<br/>hourly weather,<br/>sunrise and sunset"] --> W
   T --> W
   SC --> W

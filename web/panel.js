@@ -85,7 +85,7 @@ function drag(e) {
 export function setup({ calm }) {
   opts.calm = calm;
   $('toggle').addEventListener('click', () => { slide(!$('panel').classList.contains('min')); layout(); });
-  document.querySelector('.grip').addEventListener('pointerdown', drag);
+  $('panel').querySelector('.grip').addEventListener('pointerdown', drag);  // not the trip card's
   addEventListener('resize', layout);
   if (phone()) { $('more').open = false; setMinimised(true); }  // leave a phone's screen to the map
 }
