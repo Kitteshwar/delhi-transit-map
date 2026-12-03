@@ -14,6 +14,7 @@ import argparse
 from collections import Counter
 import json
 import random
+import re
 import sys
 import time
 import urllib.error
@@ -36,8 +37,9 @@ HERE = Path(__file__).resolve().parent
 class Api:
     """GET JSON from the DMRC API with an on-disk cache, retries and a small thread pool."""
 
-    def __init__(self, cache_dir, max_age_s, workers=4):
-        self.cache_dir = Path(cache_dir)
+    def __init__(self, cache_dir, max_age_s, workers=4, lang="en"):
+        self.api = API.rsplit("/", 1)[0] + "/" + lang  # .../api/v2/en, or /hi for Hindi
+        self.cache_dir = Path(cache_dir) / ("" if lang == "en" else lang)
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.max_age_s = max_age_s
         self.workers = workers
@@ -46,7 +48,7 @@ class Api:
         cached = self.cache_dir / (urllib.parse.quote(path, safe="") + ".json")
         if cached.exists() and time.time() - cached.stat().st_mtime < self.max_age_s:
             return json.loads(cached.read_text())
-        url = API + "/" + urllib.parse.quote(path)
+        url = self.api + "/" + urllib.parse.quote(path)
         err = None
         for attempt in range(4):
             try:
@@ -194,6 +196,37 @@ def station_record(st):
     }
 
 
+# What a rider looks for at a station, from DMRC's facility kinds (the rest are shops and offices).
+FACILITIES = ("Toilet", "Water", "ATM", "Medical/Health", "Token/Automatic Vending Machine", "Food / Restaurant", "Police Booth")
+
+
+def station_details(st):
+    """The station card's extras, from a DMRC station detail: its phone numbers, gates (step-free, open),
+    parking, the facilities in FACILITIES and nearby places, each with where DMRC says it is."""
+    # DMRC's text has stray spaces and commas ("Panchkuian Road , A Block", ", PVR Plaza", "Road,Palika").
+    clean = lambda x: re.sub(r"\s*,[\s,]*", ", ", " ".join(str(x or "").split())).strip(", ")
+    places = []
+    for group in st.get("nearby_places") or []:
+        for kinds in (group.values() if isinstance(group, dict) else []):
+            for kind, items in (kinds.items() if isinstance(kinds, dict) else []):
+                for p in items or []:
+                    if isinstance(p, dict) and p.get("name"):
+                        places.append({"kind": kind, "name": clean(p["name"]), "km": p.get("distance_from_metro"),
+                                       "walk_min": p.get("estimated_walking_time_min"), "gate": clean(p.get("nearest_gate_name"))})
+    return {
+        "phones": [clean(st[k]) for k in ("mobile", "landline") if clean(st.get(k))],
+        "gates": [{"name": clean(g.get("gate_name")), "where": clean(g.get("location")), "step_free": bool(g.get("divyang_friendly")),
+                   "open": g.get("status") != "closed"} for g in st.get("gates") or [] if isinstance(g, dict) and g.get("gate_name")],
+        "parking": [{"where": clean(p.get("location") or p.get("provider")), "by": clean(p.get("provider")),
+                     "cars": p.get("capacity_car") or 0, "bikes": p.get("capacity_motorcycle") or 0, "cycles": p.get("capacity_cycle") or 0}
+                    for p in st.get("parkings") or [] if isinstance(p, dict)],
+        "facilities": [{"kind": f["kind"], "name": clean(d.get("facility_name")), "where": clean(d.get("location_description"))}
+                       for f in st.get("stations_facilities") or [] if isinstance(f, dict) and f.get("kind") in FACILITIES
+                       for d in f.get("detail_list") or [] if isinstance(d, dict)],
+        "nearby": sorted(places, key=lambda p: (p["km"] is None, p["km"] or 0)),
+    }
+
+
 def change_minutes(route, x, line_a, y, line_b):
     """Minutes the planner allows to change from line_a (colour name) at station x to line_b at y,
     from a trip whose first leg is on line_a ending at x and last on line_b starting at y, with
@@ -252,6 +285,7 @@ def known_hops(line):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=HERE / "data" / "network.json")
+    ap.add_argument("--details", type=Path, default=HERE / "data" / "station_details.json", help="the station cards' extras")
     ap.add_argument("--cache-dir", type=Path, default=HERE / ".cache" / "dmrc")
     ap.add_argument("--max-age-hours", type=float, default=24, help="reuse cached API responses younger than this")
     ap.add_argument("--refresh", action="store_true", help="ignore the cache")
@@ -373,6 +407,20 @@ def main(argv=None):
 
     # 5. Walking time to change lines at each interchange.
     records = {c: station_record(d) for c, d in sorted(stations.items())}
+    # Names in Hindi: the same API in /hi/ (stations and the lines' colour names).
+    try:
+        hi = Api(api.cache_dir, api.max_age_s, lang="hi")
+        hindi = {s["station_code"]: s["station_name"] for s in hi.get("station_list")}
+        hindi_lines = {l["line_code"]: l.get("line_color") for l in hi.get("line_list")}
+    except RuntimeError as e:
+        hindi, hindi_lines = {}, {}
+        warnings.append(f"Hindi names: {e}")
+    for c, r in records.items():
+        if hindi.get(c):
+            r["name_hi"] = hindi[c]
+    for ln in lines:
+        if hindi_lines.get(ln["code"]):
+            ln["color_name_hi"] = hindi_lines[ln["code"]]
     changes, missing = interchanges(api, records, lines, route_date)
     warnings += [f"interchange {m}: the planner gave no trip changing there" for m in missing]
 
@@ -388,6 +436,9 @@ def main(argv=None):
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    args.details.write_text(json.dumps({"generated_at": out["generated_at"], "source": API,
+                                        "stations": {c: station_details(d) for c, d in sorted(stations.items())}},
+                                       ensure_ascii=False, separators=(",", ":")))
 
     problems = sum("not in any pattern" in w or "missing from station_list" in w for w in warnings)
     for ln in lines:

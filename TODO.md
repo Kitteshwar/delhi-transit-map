@@ -215,21 +215,42 @@ at "Interaction".
 
 ## Round 3: data and accuracy
 
-- [ ] More from DMRC's station API on the station card: parking (lots, car, bike and cycle spaces,
+- [x] More from DMRC's station API on the station card: parking (lots, car, bike and cycle spaces,
   nearest gate), facilities (ATMs, toilets and others, with the gate or platform near them), nearby
   places with distances, the description and the station's phone numbers. Rajiv Chowk has 7
-  parking lots and 8 facility kinds.
-- [ ] Hindi: DMRC's API serves station names in Hindi (`/api/v2/hi/`: राजीव चौक). Both names on
-  the map, in search and on the cards, and a language switch for the page.
-- [ ] National holidays: DMRC and NMRC run the Sunday timetable and fares then. A list of dates, so
-  "Jump to now" picks Sunday on those days.
-- [ ] Smart card fares: NMRC gives 10% off with a smart card; DMRC has its own smart card and
-  off-peak discounts. Check DMRC's rules, then show the card fare beside the token fare.
+  parking lots and 8 facility kinds. `extract_dmrc_network.py` writes `data/station_details.json`
+  (370 KB, fetched after the map is up): gates (step-free, closed), parking, toilets, water, ATMs,
+  medical help, ticket machines, food and police, nearby places with walking minutes, and the
+  station's phones. The description is left out: long, and English only.
+- [x] Hindi: DMRC's API serves station names in Hindi (`/api/v2/hi/`: राजीव चौक). Both names on
+  the map, in search and on the cards, and a language switch for the page. Done: every DMRC station's
+  Hindi name (`name_hi`) and line colour name (`color_name_hi`) in `network.json`, on the station
+  card, in the search results, and searchable ("राजीव", "ब्लू लाइन").
+- [ ] Hindi, still to do: on the map, where MapLibre lays out Devanagari without joining its
+  letters and vowel signs (no complex text shaping), so labels would read wrong; a Hindi version of
+  the page's own text, for a language switch; the Aqua Line's Hindi names (NMRC's site gives none).
+- [x] National holidays: DMRC and NMRC run the Sunday timetable and fares then. A list of dates, so
+  "Jump to now" picks Sunday on those days. The fares: DMRC (New Indian Express, 25 Aug 2025) and
+  NMRC (its fare table) charge Sunday fares on Republic Day, Independence Day and Gandhi Jayanti,
+  and the station card and trip card say so on those dates by the clock (`holidayOn` in fare.js).
+  The timetable is not changed: no source says DMRC runs its Sunday timetable then, and it often
+  runs special hours instead (from 04:00 on Republic Day 2024, The Statesman).
+- [x] Smart card fares: NMRC gives 10% off with a smart card; DMRC has its own smart card and
+  off-peak discounts. Check DMRC's rules, then show the card fare beside the token fare. DMRC: 10%
+  off every journey, 10% more leaving off peak (before 08:00, 12:00-17:00, after 21:00, Monday to
+  Saturday; New Indian Express and Metro Rail News, 25 Aug 2025). Shown on the station card and
+  the trip card (`cardFare` in fare.js); not for trips on the Airport Express, Rapid Metro, or the
+  Aqua Line with DMRC's lines, whose card rules are not published together.
 - [ ] Depots: trains come out of the depots before the first departures and go back in after the
   last, on OSM's yard tracks (473 mapped in Delhi), instead of appearing and vanishing at a terminus.
+  Not done: no source says which trains go to which depot, or when; drawing it would be guessed.
 - [ ] OSM's own platform outlines at the stations that have them (about 30), in place of the
-  standard ones.
-- [ ] Dwell time by station: every stop is 25 s now; interchanges and termini stand longer.
+  standard ones. OSM maps them as areas at 6 stations; the other 23 are lines, which say where a
+  platform is but not its shape (their type is used already: island or side).
+- [ ] Dwell time by station: every stop is 25 s now; interchanges and termini stand longer. Not
+  done: DMRC's journey planner has a train leave each station at the second it arrives (checked at
+  Kashmere Gate, Rajiv Chowk, Hauz Khas, Mandi House and others on 3 Dec 2026), so it has no dwell
+  times to read, and no published source was found.
 
 ## Round 3: plan a trip
 

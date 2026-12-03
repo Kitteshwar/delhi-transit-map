@@ -6,7 +6,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from extract_dmrc_network import (change_minutes, hms_to_seconds, hop_pairs, interchanges,  # noqa: E402
-                                  line_edges, loop_closure, patterns_from_edges, segment_seconds, span_around)
+                                  line_edges, loop_closure, patterns_from_edges, segment_seconds, span_around,
+                                  station_details)
 
 
 def station(code, line_id, prev, nxt, line_name="Line 5"):
@@ -146,6 +147,30 @@ class StationRecordTest(unittest.TestCase):
         self.assertEqual(r["lifts_down"], [{"name": "Lift No. 2", "where": "Platform No.2 to Paid concourse"}])
         self.assertEqual(r["platforms"], {"Platform No. 3": ["NECC", "VASI"], "Platform No. 4": ["DSTO"]})
         self.assertEqual(station_record({"station_name": "X"})["lifts"], {})
+
+
+class DetailsTest(unittest.TestCase):
+    def test_the_station_cards_extras_from_a_dmrc_detail(self):
+        st = {  # shortened from DMRC's answer for Rajiv Chowk
+            "mobile": "7290013649", "landline": " 8448088763 ",
+            "gates": [{"gate_name": "Gate No. 8", "location": "Radial Road-3,  Panchkuian Road , A Block", "divyang_friendly": True, "status": "open"},
+                      {"gate_name": "Gate No. 2", "location": " , PVR Plaza", "divyang_friendly": False, "status": "closed"}],
+            "parkings": [{"provider": "Other Agencies Parking", "capacity_car": 1500, "capacity_motorcycle": 600, "capacity_cycle": 0,
+                           "location": "Inner Circle Connaught Place"}],
+            "stations_facilities": [{"kind": "Toilet", "detail_list": [{"facility_name": "Sulabh Toilet", "location_description": "Unpaid Concourse, D Block"}]},
+                                     {"kind": "Shop/Office", "detail_list": [{"facility_name": "A shop"}]}],
+            "nearby_places": [{"Emergency": {"Hospital": [{"icon-class": "x"}, {"name": "Lady Hardinge Medical College", "distance_from_metro": 1.1,
+                                                          "estimated_walking_time_min": 12.0, "nearest_gate_name": ""}]}},
+                              {"Shopping": {"Market": [{"name": "Palika Bazar", "distance_from_metro": 0.1, "estimated_walking_time_min": 2.0}]}}],
+        }
+        d = station_details(st)
+        self.assertEqual(d["phones"], ["7290013649", "8448088763"])
+        self.assertEqual(d["gates"], [{"name": "Gate No. 8", "where": "Radial Road-3, Panchkuian Road, A Block", "step_free": True, "open": True},
+                                      {"name": "Gate No. 2", "where": "PVR Plaza", "step_free": False, "open": False}])
+        self.assertEqual(d["parking"], [{"where": "Inner Circle Connaught Place", "by": "Other Agencies Parking", "cars": 1500, "bikes": 600, "cycles": 0}])
+        self.assertEqual(d["facilities"], [{"kind": "Toilet", "name": "Sulabh Toilet", "where": "Unpaid Concourse, D Block"}])
+        self.assertEqual([p["name"] for p in d["nearby"]], ["Palika Bazar", "Lady Hardinge Medical College"])  # nearest first
+        self.assertEqual(station_details({})["nearby"], [])
 
 
 if __name__ == "__main__":

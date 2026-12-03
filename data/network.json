@@ -1,7 +1,7 @@
 {
- "generated_at": "2026-11-17T10:22:24+00:00",
+ "generated_at": "2026-12-03T06:48:29+00:00",
  "source": "https://backend.delhimetrorail.com/api/v2/en",
- "route_date": "2026-11-17",
+ "route_date": "2026-12-03",
  "hop_seconds_include_one_dwell": true,
  "stations": {
   "AHNR": {
@@ -19,6 +19,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -27,7 +28,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "आदर्श नगर"
   },
   "AHRM": {
    "name": "ASHRAM",
@@ -44,6 +45,7 @@
     "Escalator": 6,
     "Lift": 5
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -54,7 +56,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "आश्रम"
   },
   "AIIMS": {
    "name": "AIIMS",
@@ -71,6 +73,7 @@
     "Escalator": 6,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -79,7 +82,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "एम्स"
   },
   "AIT": {
    "name": "SECTOR-54 CHOWK",
@@ -96,6 +99,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DL3"
@@ -104,7 +108,7 @@
      "S55"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सेक्टर-54 चौक"
   },
   "AJG": {
    "name": "ARJAN GARH",
@@ -121,6 +125,7 @@
     "Escalator": 3,
     "Lift": 5
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -129,7 +134,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "अर्जन गढ़"
   },
   "APMN": {
    "name": "ASHOK PARK MAIN",
@@ -146,6 +151,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "ILOK",
@@ -155,7 +161,7 @@
      "CIPK"
     ]
    },
-   "lifts_down": []
+   "name_hi": "अशोक पार्क मेन"
   },
   "APOT": {
    "name": "AIRPORT (T-3)",
@@ -172,6 +178,7 @@
     "Escalator": 10,
     "Lift": 5
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 3": [
      "NDI"
@@ -180,7 +187,7 @@
      "IICC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "एयरपोर्ट (टी-3)"
   },
   "ASDM": {
    "name": "AKSHARDHAM",
@@ -197,6 +204,7 @@
     "Escalator": 8,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -205,7 +213,7 @@
      "NECC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "अक्षरधाम"
   },
   "ATHA": {
    "name": "ARTHALA",
@@ -222,6 +230,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "NBAA"
@@ -230,7 +239,7 @@
      "RI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "अर्थला"
   },
   "AVIT": {
    "name": "ANAND VIHAR ISBT",
@@ -248,6 +257,7 @@
     "Escalator": 9,
     "Lift": 6
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 4": [
      "MKPR",
@@ -263,7 +273,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "आनंद विहार आईएसबीटी"
   },
   "AZU": {
    "name": "AZADPUR",
@@ -281,6 +291,7 @@
     "Escalator": 16,
     "Lift": 6
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 4": [
      "MKPR",
@@ -297,7 +308,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "आज़ादपुर"
   },
   "BACH": {
    "name": "BATA CHOWK",
@@ -314,6 +325,7 @@
     "Escalator": 5,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -322,7 +334,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "बाटा चौक"
   },
   "BAPB": {
    "name": "BADARPUR BORDER",
@@ -339,6 +351,7 @@
     "Escalator": 4,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -347,7 +360,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "बदरपुर बॉर्डर"
   },
   "BCGN": {
    "name": "BOTANICAL GARDEN",
@@ -365,6 +378,7 @@
     "Escalator": 8,
     "Lift": 8
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -380,7 +394,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "बॉटेनिकल गार्डन"
   },
   "BEL": {
    "name": "BELVEDERE TOWERS",
@@ -397,12 +411,13 @@
     "Escalator": 4,
     "Lift": 1
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 1": [
      "S55"
     ]
    },
-   "lifts_down": []
+   "name_hi": "बेलवेडरे टावर्स"
   },
   "BIMR": {
    "name": "HAIDERPUR BADLI MOR",
@@ -419,20 +434,6 @@
    "lifts": {
     "Escalator": 13,
     "Lift": 2
-   },
-   "platforms": {
-    "Platform No. 2": [
-     "SPBI"
-    ],
-    "Platform No. 1": [
-     "HCC"
-    ],
-    "Platform No. 3": [
-     "DPCK"
-    ],
-    "Platform No. 4": [
-     "MKPR"
-    ]
    },
    "lifts_down": [
     {
@@ -467,7 +468,22 @@
      "name": "Escalator No. 13",
      "where": "PAID CONCOURSE TO PLATFORM 3/4"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 2": [
+     "SPBI"
+    ],
+    "Platform No. 1": [
+     "HCC"
+    ],
+    "Platform No. 3": [
+     "DPCK"
+    ],
+    "Platform No. 4": [
+     "MKPR"
+    ]
+   },
+   "name_hi": "हैदरपुर बादली मोड़"
   },
   "BJPU": {
    "name": "BHAJANPURA",
@@ -483,15 +499,6 @@
    "lifts": {
     "Lift": 4,
     "Escalator": 5
-   },
-   "platforms": {
-    "Platform No. 1": [
-     "MKPR",
-     "YMVR"
-    ],
-    "Platform No. 2": [
-     "MUPR"
-    ]
    },
    "lifts_down": [
     {
@@ -530,7 +537,17 @@
      "name": "Escalator No. 5",
      "where": "GROUND TO MAZENNINE"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 1": [
+     "MKPR",
+     "YMVR"
+    ],
+    "Platform No. 2": [
+     "MUPR"
+    ]
+   },
+   "name_hi": "भजनपुरा"
   },
   "BKCP": {
    "name": "BHIKAJI CAMA PLACE",
@@ -547,6 +564,7 @@
     "Escalator": 5,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -557,7 +575,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "भीकाजी कामा प्लेस"
   },
   "BKMR": {
    "name": "BADKAL MOR",
@@ -574,6 +592,7 @@
     "Escalator": 5,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -582,7 +601,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "बड़कल मोड़"
   },
   "BLSW": {
    "name": "BHALASWA",
@@ -598,14 +617,6 @@
    "lifts": {
     "Lift": 4,
     "Escalator": 4
-   },
-   "platforms": {
-    "Platform No. 1": [
-     "DPCK"
-    ],
-    "Platform No. 2": [
-     "MKPR"
-    ]
    },
    "lifts_down": [
     {
@@ -640,7 +651,16 @@
      "name": "Escalator No. 4",
      "where": "CONCOURSE TO GROUND GATE NO 2"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 1": [
+     "DPCK"
+    ],
+    "Platform No. 2": [
+     "MKPR"
+    ]
+   },
+   "name_hi": "भलस्वा"
   },
   "BRKR": {
    "name": "BARAKHAMBA ROAD",
@@ -657,6 +677,7 @@
     "Escalator": 6,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -666,7 +687,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "बाराखंबा रोड"
   },
   "BURI": {
    "name": "BURARI",
@@ -682,15 +703,6 @@
    "lifts": {
     "Lift": 4,
     "Escalator": 4
-   },
-   "platforms": {
-    "Platform No. 1": [
-     "MKPR",
-     "YMVR"
-    ],
-    "Platform No. 2": [
-     "MUPR"
-    ]
    },
    "lifts_down": [
     {
@@ -725,7 +737,17 @@
      "name": "Escalator No. 4",
      "where": "CONCOURSE TO GROUND"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 1": [
+     "MKPR",
+     "YMVR"
+    ],
+    "Platform No. 2": [
+     "MUPR"
+    ]
+   },
+   "name_hi": "बुराड़ी"
   },
   "BUSS": {
    "name": "BAHADURGARH CITY",
@@ -742,6 +764,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "ILOK",
@@ -751,7 +774,7 @@
      "CIPK"
     ]
    },
-   "lifts_down": []
+   "name_hi": "बहादुरगढ़ सिटी"
   },
   "BVHM": {
    "name": "RAJA NAHAR SINGH (BALLABHGARH)",
@@ -768,6 +791,7 @@
     "Escalator": 7,
     "Lift": 6
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -776,7 +800,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "राजा नाहर सिंह (बल्लभगढ़)"
   },
   "CDLI": {
    "name": "CHIRAG DELHI",
@@ -793,6 +817,7 @@
     "Escalator": 5,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "JPW",
@@ -802,7 +827,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "चिराग दिल्ली"
   },
   "CHK": {
    "name": "CHANDNI CHOWK",
@@ -819,6 +844,7 @@
     "Escalator": 8,
     "Lift": 2
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -827,7 +853,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "चांदनी चौक"
   },
   "CHTP": {
    "name": "CHHATARPUR",
@@ -844,14 +870,6 @@
     "Escalator": 4,
     "Lift": 3
    },
-   "platforms": {
-    "Platform No. 2": [
-     "SPBI"
-    ],
-    "Platform No. 1": [
-     "HCC"
-    ]
-   },
    "lifts_down": [
     {
      "name": "Escalator No. 4",
@@ -861,7 +879,16 @@
      "name": "Escalator No. 5",
      "where": "FOB to ground (towards Chhatarpur mandir)"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 2": [
+     "SPBI"
+    ],
+    "Platform No. 1": [
+     "HCC"
+    ]
+   },
+   "name_hi": "छतरपुर"
   },
   "CIPK": {
    "name": "BRIG. HOSHIAR SINGH",
@@ -878,6 +905,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "ILOK",
@@ -887,7 +915,7 @@
      "CIPK"
     ]
    },
-   "lifts_down": []
+   "name_hi": "ब्रिगेडियर होशियार सिंह"
   },
   "CL": {
    "name": "CIVIL LINES",
@@ -904,6 +932,7 @@
     "Escalator": 2,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -912,7 +941,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सिविल लाइंस"
   },
   "CTST": {
    "name": "CENTRAL SECRETARIAT",
@@ -930,6 +959,7 @@
     "Escalator": 8,
     "Lift": 6
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 4": [
      "KG"
@@ -944,7 +974,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "केन्द्रीय सचिवालय"
   },
   "CWBR": {
    "name": "CHAWRI BAZAR",
@@ -961,6 +991,7 @@
     "Lift": 4,
     "Escalator": 15
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -969,7 +1000,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "चावड़ी बाज़ार"
   },
   "DACY": {
    "name": "DELHI AEROCITY",
@@ -986,6 +1017,7 @@
     "Escalator": 4,
     "Lift": 2
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "NDI"
@@ -994,7 +1026,7 @@
      "IICC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "दिल्ली एयरोसिटी"
   },
   "DBMR": {
    "name": "DABRI MOR - JANAKPURI SOUTH",
@@ -1011,6 +1043,7 @@
     "Escalator": 5,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "JPW",
@@ -1020,7 +1053,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "डाबड़ी मोड़- जनकपुरी दक्षिण"
   },
   "DDSC": {
    "name": "DURGABAI DESHMUKH SOUTH CAMPUS",
@@ -1039,6 +1072,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Travelator": [
      "DDSC"
@@ -1052,7 +1086,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "दुर्गाबाई देशमुख साउथ कैंपस"
   },
   "DKV": {
    "name": "DHAULA KUAN",
@@ -1070,6 +1104,7 @@
     "Escalator": 6,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Travelator": [
      "DKV"
@@ -1081,7 +1116,7 @@
      "NDI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "धौला कुआँ"
   },
   "DL2": {
    "name": "PHASE-2",
@@ -1098,6 +1133,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DL3"
@@ -1106,7 +1142,7 @@
      "S55"
     ]
    },
-   "lifts_down": []
+   "name_hi": "फेज-2"
   },
   "DL3": {
    "name": "PHASE-3",
@@ -1123,12 +1159,13 @@
     "Escalator": 4,
     "Lift": 1
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 1": [
      "S55"
     ]
    },
-   "lifts_down": []
+   "name_hi": "फेज-3"
   },
   "DLIC": {
    "name": "DELHI CANTT.",
@@ -1145,6 +1182,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -1155,7 +1193,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "दिल्ली कैंट"
   },
   "DLIG": {
    "name": "DELHI GATE",
@@ -1172,6 +1210,7 @@
     "Escalator": 7,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -1180,7 +1219,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "दिल्ली गेट"
   },
   "DM": {
    "name": "DWARKA MOR",
@@ -1197,6 +1236,7 @@
     "Escalator": 2,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -1206,7 +1246,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "द्वारका मोड़"
   },
   "DNBT": {
    "name": "DHANSA BUS STAND",
@@ -1223,6 +1263,7 @@
     "Escalator": 7,
     "Lift": 5
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DW"
@@ -1231,7 +1272,7 @@
      "DNBT"
     ]
    },
-   "lifts_down": []
+   "name_hi": "ढाँसा बस स्टैंड"
   },
   "DPCK": {
    "name": "DEEPALI CHOWK",
@@ -1247,14 +1288,6 @@
    "lifts": {
     "Lift": 4,
     "Escalator": 4
-   },
-   "platforms": {
-    "Platform No. 1": [
-     "MKPR"
-    ],
-    "Platform No. 2": [
-     "IGDA"
-    ]
    },
    "lifts_down": [
     {
@@ -1289,7 +1322,16 @@
      "name": "Escalator No. 4",
      "where": "EAST CONCOURSE TO GROUND"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 1": [
+     "MKPR"
+    ],
+    "Platform No. 2": [
+     "IGDA"
+    ]
+   },
+   "name_hi": "दीपाली चौक"
   },
   "DSE": {
    "name": "DWARKA SECTOR - 11",
@@ -1306,6 +1348,7 @@
     "Lift": 2,
     "Escalator": 1
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -1315,7 +1358,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "द्वारका सेक्टर-11"
   },
   "DSET": {
    "name": "DWARKA SECTOR - 8",
@@ -1332,6 +1375,7 @@
     "Escalator": 1,
     "Lift": 2
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -1341,7 +1385,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "द्वारका सेक्टर-8"
   },
   "DSFN": {
    "name": "DWARKA SECTOR - 14",
@@ -1358,6 +1402,7 @@
     "Escalator": 1,
     "Lift": 2
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -1367,7 +1412,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "द्वारका सेक्टर-14"
   },
   "DSG": {
    "name": "DILSHAD GARDEN",
@@ -1384,14 +1429,6 @@
     "Escalator": 4,
     "Lift": 3
    },
-   "platforms": {
-    "Platform No. 2": [
-     "NBAA"
-    ],
-    "Platform No. 1": [
-     "RI"
-    ]
-   },
    "lifts_down": [
     {
      "name": "Escalator No. 3",
@@ -1401,7 +1438,16 @@
      "name": "Escalator No. 4",
      "where": "Concourse to Ground"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 2": [
+     "NBAA"
+    ],
+    "Platform No. 1": [
+     "RI"
+    ]
+   },
+   "name_hi": "दिलशाद  गार्डन"
   },
   "DSHP": {
    "name": "DASHRATHPURI",
@@ -1418,6 +1464,7 @@
     "Escalator": 5,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "JPW",
@@ -1427,7 +1474,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "दशरथपुरी"
   },
   "DSN": {
    "name": "DWARKA SECTOR - 9",
@@ -1444,6 +1491,7 @@
     "Escalator": 1,
     "Lift": 2
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -1453,7 +1501,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "द्वारका सेक्टर-9"
   },
   "DST": {
    "name": "DWARKA SECTOR - 10",
@@ -1470,6 +1518,7 @@
     "Escalator": 1,
     "Lift": 2
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -1479,7 +1528,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "द्वारका सेक्टर-10"
   },
   "DSTN": {
    "name": "DWARKA SECTOR - 13",
@@ -1496,6 +1545,7 @@
     "Lift": 2,
     "Escalator": 1
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -1505,7 +1555,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "द्वारका सेक्टर-13"
   },
   "DSTO": {
    "name": "DWARKA SECTOR - 21",
@@ -1523,6 +1573,7 @@
     "Escalator": 6,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "IICC"
@@ -1538,7 +1589,7 @@
      "NDI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "द्वारका सेक्टर-21"
   },
   "DSW": {
    "name": "DWARKA SECTOR - 12",
@@ -1555,6 +1606,7 @@
     "Escalator": 1,
     "Lift": 2
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -1564,7 +1616,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "द्वारका सेक्टर-12"
   },
   "DW": {
    "name": "DWARKA-KAKROLA",
@@ -1582,6 +1634,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 4 (Grey Line)": [
      "DW"
@@ -1597,7 +1650,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "द्वारका - ककरोला"
   },
   "EANR": {
    "name": "EAST AZAD NAGAR",
@@ -1614,6 +1667,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -1624,7 +1678,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "ईस्ट आज़ाद नगर"
   },
   "ECMJ": {
    "name": "ESCORTS MUJESAR",
@@ -1641,6 +1695,7 @@
     "Escalator": 5,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -1649,7 +1704,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "एस्कॉर्ट्स मुजेसर"
   },
   "ESIH": {
    "name": "ESI-BASAIDARAPUR",
@@ -1666,6 +1721,7 @@
     "Escalator": 3,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -1676,7 +1732,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "ईएसआई - बसईदारापुर"
   },
   "GAT": {
    "name": "CYBER CITY",
@@ -1693,12 +1749,13 @@
     "Escalator": 2,
     "Lift": 2
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 1": [
      "S55"
     ]
    },
-   "lifts_down": []
+   "name_hi": "साइबर सिटी"
   },
   "GDPI": {
    "name": "GOVIND PURI",
@@ -1715,6 +1772,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -1723,7 +1781,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "गोविंद पुरी"
   },
   "GE": {
    "name": "GURU DRONACHARYA",
@@ -1740,6 +1798,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -1748,7 +1807,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "गुरु द्रोणाचार्य"
   },
   "GEC": {
    "name": "GOLF COURSE",
@@ -1765,6 +1824,7 @@
     "Lift": 4,
     "Escalator": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -1773,7 +1833,7 @@
      "NECC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "गोल्फ कोर्स"
   },
   "GHEM": {
    "name": "GHEVRA METRO STATION",
@@ -1790,6 +1850,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "ILOK",
@@ -1799,7 +1860,7 @@
      "CIPK"
     ]
    },
-   "lifts_down": []
+   "name_hi": "घेवरा  मेट्रो स्टेशन"
   },
   "GKEI": {
    "name": "GREATER KAILASH",
@@ -1816,6 +1877,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "JPW",
@@ -1825,7 +1887,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "ग्रेटर कैलाश"
   },
   "GKPR": {
    "name": "GOKULPURI",
@@ -1842,6 +1904,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR"
@@ -1850,7 +1913,7 @@
      "SVVR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "गोकुलपुरी"
   },
   "GNPK": {
    "name": "GREEN PARK",
@@ -1867,6 +1930,12 @@
     "Escalator": 6,
     "Lift": 4
    },
+   "lifts_down": [
+    {
+     "name": "Lift No. 4",
+     "where": "Conourse to Ground level"
+    }
+   ],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -1875,12 +1944,7 @@
      "HCC"
     ]
    },
-   "lifts_down": [
-    {
-     "name": "Lift No. 4",
-     "where": "Conourse to Ground level"
-    }
-   ]
+   "name_hi": "ग्रीन पार्क"
   },
   "GTBR": {
    "name": "GURU TEG BAHADUR NAGAR",
@@ -1897,6 +1961,7 @@
     "Escalator": 7,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -1905,7 +1970,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "गुरु तेग बहादुर नगर"
   },
   "GTNI": {
    "name": "GHITORNI",
@@ -1922,6 +1987,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -1930,7 +1996,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "घिटोरनी"
   },
   "HCC": {
    "name": "MILLENNIUM CITY CENTRE GURUGRAM",
@@ -1947,6 +2013,7 @@
     "Escalator": 10,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -1955,7 +2022,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "मिलेनियम सिटी सेंटर गुरूग्राम"
   },
   "HDNR": {
    "name": "HINDON RIVER",
@@ -1972,6 +2039,7 @@
     "Escalator": 5,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "NBAA"
@@ -1980,7 +2048,7 @@
      "RI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "हिंडन रिवर"
   },
   "HKS": {
    "name": "HAUZ KHAS",
@@ -1998,6 +2066,7 @@
     "Escalator": 23,
     "Lift": 9
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 4": [
      "JPW",
@@ -2013,7 +2082,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "हौज़ ख़ास"
   },
   "HNOK": {
    "name": "HARKESH NAGAR OKHLA",
@@ -2030,6 +2099,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -2038,7 +2108,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "हरकेश नगर ओखला"
   },
   "IDPT": {
    "name": "INDRAPRASTHA",
@@ -2055,6 +2125,7 @@
     "Escalator": 3,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -2064,7 +2135,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "इन्द्रप्रस्थ"
   },
   "IFOC": {
    "name": "IFFCO CHOWK",
@@ -2081,6 +2152,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -2089,7 +2161,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "इफको चौक"
   },
   "IGDA": {
    "name": "TERMINAL 1-IGI AIRPORT",
@@ -2105,15 +2177,6 @@
    "lifts": {
     "Escalator": 15,
     "Lift": 10
-   },
-   "platforms": {
-    "Platform No. 2": [
-     "JPW",
-     "KPEN"
-    ],
-    "Platform No. 1": [
-     "BCGN"
-    ]
    },
    "lifts_down": [
     {
@@ -2144,7 +2207,17 @@
      "name": "Escalator No. 15",
      "where": "From Ground to Concourse (Near Gate No-04)"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 2": [
+     "JPW",
+     "KPEN"
+    ],
+    "Platform No. 1": [
+     "BCGN"
+    ]
+   },
+   "name_hi": "टर्मिनल 1-आईजीआई  एयरपोर्ट"
   },
   "IICC": {
    "name": "YASHOBHOOMI DWARKA SECTOR  - 25",
@@ -2160,14 +2233,6 @@
    "lifts": {
     "Lift": 9,
     "Escalator": 22
-   },
-   "platforms": {
-    "Platform No. 1": [
-     "NDI"
-    ],
-    "Platform No. 2": [
-     "IICC"
-    ]
    },
    "lifts_down": [
     {
@@ -2198,7 +2263,16 @@
      "name": "Escalator No. 22",
      "where": "At gate no 01 from subway level to yashobhoomi exhibition hall"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 1": [
+     "NDI"
+    ],
+    "Platform No. 2": [
+     "IICC"
+    ]
+   },
+   "name_hi": "यशोभूमि द्वारका सेक्टर - 25"
   },
   "IIT": {
    "name": "IIT",
@@ -2215,6 +2289,7 @@
     "Escalator": 5,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "JPW",
@@ -2224,7 +2299,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "आईआईटी"
   },
   "ILOK": {
    "name": "INDERLOK",
@@ -2242,6 +2317,12 @@
     "Escalator": 5,
     "Lift": 6
    },
+   "lifts_down": [
+    {
+     "name": "Escalator 4",
+     "where": "Paid Concourse to Plateform-02"
+    }
+   ],
    "platforms": {
     "Platform No. 4": [
      "CIPK"
@@ -2256,12 +2337,7 @@
      "RI"
     ]
    },
-   "lifts_down": [
-    {
-     "name": "Escalator 4",
-     "where": "Paid Concourse to Plateform-02"
-    }
-   ]
+   "name_hi": "इन्द्रलोक"
   },
   "INA": {
    "name": "DILLI HAAT - INA",
@@ -2279,6 +2355,7 @@
     "Escalator": 19,
     "Lift": 8
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 4": [
      "MKPR",
@@ -2295,7 +2372,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "दिल्ली हाट-आईएनए"
   },
   "IPE": {
    "name": "I.P. EXTENSION",
@@ -2312,6 +2389,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -2322,7 +2400,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "आई.पी. एक्सटेंशन"
   },
   "ITO": {
    "name": "ITO",
@@ -2339,6 +2417,7 @@
     "Escalator": 8,
     "Lift": 5
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -2347,7 +2426,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "आईटीओ"
   },
   "IWNR": {
    "name": "SUKHDEV VIHAR",
@@ -2364,6 +2443,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "BCGN"
@@ -2373,7 +2453,7 @@
      "KPEN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सुखदेव विहार"
   },
   "JAMD": {
    "name": "JAMA MASJID",
@@ -2390,6 +2470,7 @@
     "Lift": 4,
     "Escalator": 6
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -2398,7 +2479,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "जामा मस्जिद"
   },
   "JANR": {
    "name": "JAMIA MILLIA ISLAMIA",
@@ -2415,6 +2496,7 @@
     "Escalator": 5,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "JPW",
@@ -2424,7 +2506,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "जामिया मिल्लिया इस्लामिया"
   },
   "JB": {
    "name": "JOR BAGH",
@@ -2441,6 +2523,7 @@
     "Escalator": 5,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -2449,7 +2532,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "जोर बाग़"
   },
   "JFRB": {
    "name": "JAFRABAD",
@@ -2466,6 +2549,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -2476,7 +2560,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "जाफराबाद"
   },
   "JGPA": {
    "name": "JANGPURA",
@@ -2493,6 +2577,7 @@
     "Escalator": 5,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -2501,7 +2586,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "जंगपुरा"
   },
   "JGPI": {
    "name": "JAHANGIRPURI",
@@ -2518,6 +2603,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -2526,7 +2612,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "जहांगीरपुरी"
   },
   "JIEE": {
    "name": "JOHRI ENCLAVE",
@@ -2543,6 +2629,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR"
@@ -2551,7 +2638,7 @@
      "SVVR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "जौहरी एन्क्लेव"
   },
   "JLA": {
    "name": "JASOLA-APOLLO",
@@ -2568,6 +2655,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -2576,7 +2664,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "जसोला-अपोलो"
   },
   "JLA8": {
    "name": "JASOLA VIHAR SHAHEEN BAGH",
@@ -2593,6 +2681,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 3": [
      "BCGN",
@@ -2606,7 +2695,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "जसोला विहार शाहीन बाग़"
   },
   "JLML": {
    "name": "JHILMIL",
@@ -2623,14 +2712,6 @@
     "Escalator": 4,
     "Lift": 3
    },
-   "platforms": {
-    "Platform No. 2": [
-     "NBAA"
-    ],
-    "Platform No. 1": [
-     "RI"
-    ]
-   },
    "lifts_down": [
     {
      "name": "Escalator No. 3",
@@ -2640,7 +2721,16 @@
      "name": "Escalator No. 4",
      "where": "Concourse to Platform"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 2": [
+     "NBAA"
+    ],
+    "Platform No. 1": [
+     "RI"
+    ]
+   },
+   "name_hi": "झिलमिल"
   },
   "JLNS": {
    "name": "JLN STADIUM",
@@ -2657,6 +2747,7 @@
     "Escalator": 9,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -2665,7 +2756,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "जे.एल.एन. स्टेडियम"
   },
   "JNPH": {
    "name": "JANPATH",
@@ -2682,6 +2773,7 @@
     "Escalator": 6,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -2690,7 +2782,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "जनपथ"
   },
   "JPE": {
    "name": "JANAKPURI EAST",
@@ -2707,6 +2799,7 @@
     "Escalator": 2,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -2716,7 +2809,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "जनकपुरी पूर्व"
   },
   "JPVE": {
    "name": "JAGATPUR-WAZIRABAD",
@@ -2732,15 +2825,6 @@
    "lifts": {
     "Lift": 4,
     "Escalator": 4
-   },
-   "platforms": {
-    "Platform No. 1": [
-     "MKPR",
-     "YMVR"
-    ],
-    "Platform No. 2": [
-     "MUPR"
-    ]
    },
    "lifts_down": [
     {
@@ -2775,7 +2859,17 @@
      "name": "Escalator No. 4",
      "where": "Concourse to Ground (Gate-2)"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 1": [
+     "MKPR",
+     "YMVR"
+    ],
+    "Platform No. 2": [
+     "MUPR"
+    ]
+   },
+   "name_hi": "जगतपुर-वज़ीराबाद"
   },
   "JPW": {
    "name": "JANAKPURI WEST",
@@ -2793,6 +2887,12 @@
     "Escalator": 16,
     "Lift": 9
    },
+   "lifts_down": [
+    {
+     "name": "Lift No. 4",
+     "where": "Unpaid Concourse to Ground"
+    }
+   ],
    "platforms": {
     "Platform No. 4": [
      "BCGN"
@@ -2808,12 +2908,7 @@
      "KPEN"
     ]
    },
-   "lifts_down": [
-    {
-     "name": "Lift No. 4",
-     "where": "Unpaid Concourse to Ground"
-    }
-   ]
+   "name_hi": "जनकपुरी पश्चिम"
   },
   "JRMR": {
    "name": "JHARODA MAJRA",
@@ -2828,15 +2923,6 @@
    ],
    "lifts": {
     "Lift": 4
-   },
-   "platforms": {
-    "Platform No. 1": [
-     "MKPR",
-     "YMVR"
-    ],
-    "Platform No. 2": [
-     "MUPR"
-    ]
    },
    "lifts_down": [
     {
@@ -2855,7 +2941,17 @@
      "name": "Lift No. 4",
      "where": "CONCOURSE TO GROUND"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 1": [
+     "MKPR",
+     "YMVR"
+    ],
+    "Platform No. 2": [
+     "MUPR"
+    ]
+   },
+   "name_hi": "झारोदा माजरा"
   },
   "JW": {
    "name": "JHANDEWALAN",
@@ -2872,6 +2968,7 @@
     "Escalator": 2,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -2881,7 +2978,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "झंडेवालान"
   },
   "KB": {
    "name": "KAROL BAGH",
@@ -2898,6 +2995,7 @@
     "Escalator": 2,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -2907,7 +3005,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "करोल बाग़"
   },
   "KE": {
    "name": "KOHAT ENCLAVE",
@@ -2924,6 +3022,12 @@
     "Escalator": 3,
     "Lift": 5
    },
+   "lifts_down": [
+    {
+     "name": "Escalator No. 4",
+     "where": "Ground to Unpaid Concourse in South Side"
+    }
+   ],
    "platforms": {
     "Platform No. 2": [
      "NBAA"
@@ -2932,12 +3036,7 @@
      "RI"
     ]
    },
-   "lifts_down": [
-    {
-     "name": "Escalator No. 4",
-     "where": "Ground to Unpaid Concourse in South Side"
-    }
-   ]
+   "name_hi": "कोहाट एन्क्लेव"
   },
   "KG": {
    "name": "KASHMERE GATE",
@@ -2956,6 +3055,7 @@
     "Escalator": 47,
     "Lift": 6
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 6": [
      "KG"
@@ -2976,7 +3076,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "कश्मीरी गेट"
   },
   "KHCY": {
    "name": "KAILASH COLONY",
@@ -2993,6 +3093,7 @@
     "Escalator": 4,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -3001,7 +3102,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "कैलाश कॉलोनी"
   },
   "KHNA": {
    "name": "KRISHNA NAGAR",
@@ -3018,6 +3119,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -3028,7 +3130,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "कृष्णा नगर"
   },
   "KIKJ": {
    "name": "KALINDI KUNJ",
@@ -3045,6 +3147,7 @@
     "Escalator": 3,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "JPW",
@@ -3054,7 +3157,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "कालिंदी  कुंज"
   },
   "KJKS": {
    "name": "KHAJURI KHAS",
@@ -3070,15 +3173,6 @@
    "lifts": {
     "Lift": 4,
     "Escalator": 6
-   },
-   "platforms": {
-    "Platform No. 1": [
-     "MKPR",
-     "YMVR"
-    ],
-    "Platform No. 2": [
-     "MUPR"
-    ]
    },
    "lifts_down": [
     {
@@ -3121,7 +3215,17 @@
      "name": "Escalator No. 6",
      "where": "GROUND  TO  CONCOURSE"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 1": [
+     "MKPR",
+     "YMVR"
+    ],
+    "Platform No. 2": [
+     "MUPR"
+    ]
+   },
+   "name_hi": "खजूरी खास"
   },
   "KJMD": {
    "name": "KALKAJI MANDIR",
@@ -3139,6 +3243,7 @@
     "Escalator": 13,
     "Lift": 8
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -3154,7 +3259,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "कालकाजी मंदिर"
   },
   "KKDA": {
    "name": "KARKARDUMA",
@@ -3172,6 +3277,7 @@
     "Lift": 8,
     "Escalator": 20
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 4": [
      "MKPR",
@@ -3187,7 +3293,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "कड़कड़डुमा"
   },
   "KKDC": {
    "name": "KARKARDUMA COURT",
@@ -3204,6 +3310,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -3214,7 +3321,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "कड़कड़डुमा कोर्ट"
   },
   "KM": {
    "name": "KHAN MARKET",
@@ -3231,6 +3338,7 @@
     "Escalator": 9,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -3239,7 +3347,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "खान मार्केट"
   },
   "KN": {
    "name": "KANHAIYA NAGAR",
@@ -3256,6 +3364,12 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [
+    {
+     "name": "Escalator No. 3",
+     "where": "Ground to Concourse"
+    }
+   ],
    "platforms": {
     "Platform No. 2": [
      "NBAA"
@@ -3264,12 +3378,7 @@
      "RI"
     ]
    },
-   "lifts_down": [
-    {
-     "name": "Escalator No. 3",
-     "where": "Ground to Concourse"
-    }
-   ]
+   "name_hi": "कन्हैया नगर"
   },
   "KNR": {
    "name": "KIRTI NAGAR",
@@ -3287,6 +3396,7 @@
     "Escalator": 2,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 4": [
      "KNR"
@@ -3302,7 +3412,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "कीर्ति नगर"
   },
   "KP": {
    "name": "KESHAV PURAM",
@@ -3319,6 +3429,12 @@
     "Escalator": 2,
     "Lift": 5
    },
+   "lifts_down": [
+    {
+     "name": "Escalator No. 3",
+     "where": "Ground to concourse"
+    }
+   ],
    "platforms": {
     "Platform No. 2": [
      "NBAA"
@@ -3327,12 +3443,7 @@
      "RI"
     ]
    },
-   "lifts_down": [
-    {
-     "name": "Escalator No. 3",
-     "where": "Ground to concourse"
-    }
-   ]
+   "name_hi": "केशव पुरम"
   },
   "KPEN": {
    "name": "KRISHNA PARK EXTENSION",
@@ -3348,15 +3459,6 @@
    "lifts": {
     "Lift": 4,
     "Escalator": 8
-   },
-   "platforms": {
-    "Platform No. 1": [
-     "JPW",
-     "BCGN"
-    ],
-    "Platform No. 2": [
-     "KPEN"
-    ]
    },
    "lifts_down": [
     {
@@ -3407,7 +3509,17 @@
      "name": "Escalator No. 8",
      "where": "CONCOURSE TO GROUND"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 1": [
+     "JPW",
+     "BCGN"
+    ],
+    "Platform No. 2": [
+     "KPEN"
+    ]
+   },
+   "name_hi": "कृष्णा पार्क एक्सटेंशन"
   },
   "KSHI": {
    "name": "KAUSHAMBI",
@@ -3424,6 +3536,12 @@
     "Escalator": 3,
     "Lift": 3
    },
+   "lifts_down": [
+    {
+     "name": "Escalator No. 3",
+     "where": "concourse unpaid area to ground level"
+    }
+   ],
    "platforms": {
     "Platform No. 2": [
      "YB",
@@ -3433,12 +3551,7 @@
      "VASI"
     ]
    },
-   "lifts_down": [
-    {
-     "name": "Escalator No. 3",
-     "where": "concourse unpaid area to ground level"
-    }
-   ]
+   "name_hi": "कौशांबी"
   },
   "LJPN": {
    "name": "LAJPAT NAGAR",
@@ -3456,6 +3569,20 @@
     "Escalator": 15,
     "Lift": 7
    },
+   "lifts_down": [
+    {
+     "name": "Escalator No.1   (Voilet Line)",
+     "where": "Platform to Paid Concourse"
+    },
+    {
+     "name": "Escalator No.2   (Voilet Line)",
+     "where": "Platform to Paid Concourse"
+    },
+    {
+     "name": "Escalator No.3   (Voilet Line)",
+     "where": "Platform to Paid Concourse"
+    }
+   ],
    "platforms": {
     "Platform No. 4": [
      "MKPR",
@@ -3471,20 +3598,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": [
-    {
-     "name": "Escalator No.1   (Voilet Line)",
-     "where": "Platform to Paid Concourse"
-    },
-    {
-     "name": "Escalator No.2   (Voilet Line)",
-     "where": "Platform to Paid Concourse"
-    },
-    {
-     "name": "Escalator No.3   (Voilet Line)",
-     "where": "Platform to Paid Concourse"
-    }
-   ]
+   "name_hi": "लाजपत नगर"
   },
   "LKM": {
    "name": "LOK KALYAN MARG",
@@ -3501,6 +3615,7 @@
     "Escalator": 8,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -3509,7 +3624,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "लोक कल्याण मार्ग"
   },
   "LLQA": {
    "name": "LAL QUILA",
@@ -3526,6 +3641,7 @@
     "Escalator": 6,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -3534,7 +3650,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "लाल किला"
   },
   "LN": {
    "name": "LAXMI NAGAR",
@@ -3551,6 +3667,7 @@
     "Escalator": 5,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -3559,7 +3676,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "लक्ष्मी नगर"
   },
   "MAL": {
    "name": "MOULSARI AVENUE",
@@ -3576,12 +3693,13 @@
     "Escalator": 3,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 1": [
      "S55"
     ]
    },
-   "lifts_down": []
+   "name_hi": "मॉलसरी एवेन्यू"
   },
   "MAPR": {
    "name": "MADIPUR",
@@ -3598,6 +3716,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "ILOK",
@@ -3607,7 +3726,7 @@
      "CIPK"
     ]
    },
-   "lifts_down": []
+   "name_hi": "मादीपुर"
   },
   "MDHS": {
    "name": "MANDI HOUSE",
@@ -3625,6 +3744,7 @@
     "Escalator": 10,
     "Lift": 5
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 4": [
      "KG"
@@ -3640,7 +3760,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "मंडी हाउस"
   },
   "MDTW": {
    "name": "MODEL TOWN",
@@ -3657,14 +3777,6 @@
     "Escalator": 4,
     "Lift": 4
    },
-   "platforms": {
-    "Platform No. 2": [
-     "SPBI"
-    ],
-    "Platform No. 1": [
-     "HCC"
-    ]
-   },
    "lifts_down": [
     {
      "name": "Lift No. 4",
@@ -3674,7 +3786,16 @@
      "name": "Escalator No. 4",
      "where": "Ground  to Concourse (Unpaid Area)"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 2": [
+     "SPBI"
+    ],
+    "Platform No. 1": [
+     "HCC"
+    ]
+   },
+   "name_hi": "मॉडल टाउन"
   },
   "METE": {
    "name": "MOHAN ESTATE",
@@ -3691,6 +3812,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -3699,7 +3821,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "मोहन एस्टेट"
   },
   "MGRO": {
    "name": "M.G. ROAD",
@@ -3716,6 +3838,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -3724,7 +3847,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "एम.जी. रोड"
   },
   "MIAA": {
    "name": "MUNDKA INDUSTRIAL AREA (MIA)",
@@ -3741,6 +3864,7 @@
     "Escalator": 8,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "ILOK",
@@ -3750,7 +3874,7 @@
      "CIPK"
     ]
    },
-   "lifts_down": []
+   "name_hi": "मुंडका इंडस्ट्रियल एरिया (एमआईए)"
   },
   "MIEE": {
    "name": "PANDIT SHREE RAM SHARMA",
@@ -3767,6 +3891,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "ILOK",
@@ -3776,7 +3901,7 @@
      "CIPK"
     ]
    },
-   "lifts_down": []
+   "name_hi": "पंडित श्री राम शर्मा"
   },
   "MIRK": {
    "name": "MUNIRKA",
@@ -3793,6 +3918,7 @@
     "Escalator": 6,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "JPW",
@@ -3802,7 +3928,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "मुनिरका"
   },
   "MKPR": {
    "name": "MAJLIS PARK",
@@ -3820,6 +3946,7 @@
     "Escalator": 2,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 4": [
      "MKPR",
@@ -3836,7 +3963,7 @@
      "SVVR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "मजलिस पार्क"
   },
   "MLCD": {
    "name": "MOOLCHAND",
@@ -3853,6 +3980,7 @@
     "Escalator": 3,
     "Lift": 2
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -3861,7 +3989,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "मूलचंद"
   },
   "MMJR": {
    "name": "MEWALA MAHARAJPUR",
@@ -3878,6 +4006,7 @@
     "Escalator": 5,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -3886,7 +4015,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "मेवला महाराजपुर"
   },
   "MN": {
    "name": "MOTI NAGAR",
@@ -3903,6 +4032,7 @@
     "Escalator": 2,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -3912,7 +4042,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "मोती नगर"
   },
   "MNGM": {
    "name": "MOHAN NAGAR",
@@ -3929,6 +4059,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "NBAA"
@@ -3937,7 +4068,7 @@
      "RI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "मोहन नगर"
   },
   "MPK": {
    "name": "MANSAROVAR PARK",
@@ -3954,14 +4085,6 @@
     "Escalator": 4,
     "Lift": 3
    },
-   "platforms": {
-    "Platform No. 2": [
-     "NBAA"
-    ],
-    "Platform No. 1": [
-     "RI"
-    ]
-   },
    "lifts_down": [
     {
      "name": "Escalator No. 3",
@@ -3971,7 +4094,16 @@
      "name": "Escalator No. 4",
      "where": "Ground level to unpaid concourse"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 2": [
+     "NBAA"
+    ],
+    "Platform No. 1": [
+     "RI"
+    ]
+   },
+   "name_hi": "मानसरोवर पार्क"
   },
   "MUDK": {
    "name": "MUNDKA",
@@ -3988,6 +4120,12 @@
     "Escalator": 2,
     "Lift": 5
    },
+   "lifts_down": [
+    {
+     "name": "Escalator 3",
+     "where": "Ground to Concourse"
+    }
+   ],
    "platforms": {
     "Platform No. 3": [
      "ILOK",
@@ -4001,12 +4139,7 @@
      "CIPK"
     ]
    },
-   "lifts_down": [
-    {
-     "name": "Escalator 3",
-     "where": "Ground to Concourse"
-    }
-   ]
+   "name_hi": "मुंडका"
   },
   "MUPR": {
    "name": "MAUJPUR-BABARPUR",
@@ -4024,6 +4157,7 @@
     "Escalator": 6,
     "Lift": 5
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 4": [
      "MUPR"
@@ -4038,7 +4172,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "मौजपुर-बाबरपुर"
   },
   "MVE": {
    "name": "MAYUR VIHAR EXTENSION",
@@ -4055,6 +4189,7 @@
     "Escalator": 2,
     "Lift": 2
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -4063,7 +4198,7 @@
      "NECC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "मयूर विहार एक्सटेंशन"
   },
   "MVNR": {
    "name": "MALVIYA NAGAR",
@@ -4080,6 +4215,7 @@
     "Escalator": 6,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -4088,7 +4224,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "मालवीय नगर"
   },
   "MVP1": {
    "name": "MAYUR VIHAR -I",
@@ -4106,6 +4242,7 @@
     "Escalator": 13,
     "Lift": 8
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 4": [
      "MKPR",
@@ -4121,7 +4258,7 @@
      "NECC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "मयूर विहार -1"
   },
   "MVPO": {
    "name": "SHREE RAM MAYUR VIHAR MANDIR (earlier MAYUR VIHAR POCKET-1)",
@@ -4138,6 +4275,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -4148,7 +4286,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "श्री राम मंदिर मयूर विहार (पहले यह मयूर विहार पॉकेट-1 था)"
   },
   "MYPI": {
    "name": "MAYAPURI",
@@ -4165,6 +4303,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -4175,7 +4314,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "मायापुरी"
   },
   "NAGR": {
    "name": "NEW ASHOK NAGAR",
@@ -4192,6 +4331,7 @@
     "Escalator": 3,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -4200,7 +4340,7 @@
      "NECC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "न्यू अशोक नगर"
   },
   "NAVR": {
    "name": "NARAINA VIHAR",
@@ -4217,6 +4357,7 @@
     "Escalator": 4,
     "Lift": 2
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -4227,7 +4368,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "नारायणा विहार"
   },
   "NBAA": {
    "name": "SHAHEED STHAL ( NEW BUS ADDA)",
@@ -4244,6 +4385,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "NBAA"
@@ -4252,7 +4394,7 @@
      "RI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "शहीद स्थल (न्यू बस अड्डा)"
   },
   "NCAJ": {
    "name": "NEELAM CHOWK AJRONDA",
@@ -4269,6 +4411,7 @@
     "Escalator": 5,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -4277,7 +4420,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "नीलम चौक अजरौंदा"
   },
   "NCBC": {
    "name": "SANT SURDAS (SIHI)",
@@ -4294,6 +4437,7 @@
     "Escalator": 5,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -4302,7 +4446,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "संत सूरदास (सीही)"
   },
   "NCC": {
    "name": "NOIDA CITY CENTRE",
@@ -4319,6 +4463,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -4327,7 +4472,7 @@
      "NECC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "नोएडा सिटी सेंटर"
   },
   "NDI": {
    "name": "NEW DELHI (Yellow & Airport Line)",
@@ -4345,6 +4490,7 @@
     "Escalator": 8,
     "Lift": 5
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -4368,7 +4514,7 @@
      "NDI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "नई दिल्ली"
   },
   "NECC": {
    "name": "NOIDA ELECTRONIC CITY",
@@ -4385,6 +4531,7 @@
     "Escalator": 6,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -4393,7 +4540,7 @@
      "NECC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "नोएडा इलेक्ट्रॉनिक सिटी"
   },
   "NFGH": {
    "name": "NAJAFGARH",
@@ -4410,6 +4557,7 @@
     "Escalator": 7,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DW"
@@ -4418,7 +4566,7 @@
      "DNBT"
     ]
    },
-   "lifts_down": []
+   "name_hi": "नज़फगढ़"
   },
   "NHPC": {
    "name": "NHPC CHOWK",
@@ -4435,6 +4583,7 @@
     "Escalator": 5,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -4443,7 +4592,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "एनएचपीसी चौक"
   },
   "NIZM": {
    "name": "SARAI KALE KHAN - NIZAMUDDIN",
@@ -4460,6 +4609,7 @@
     "Escalator": 11,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -4470,7 +4620,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सराय काले खां – निज़ामुद्दीन"
   },
   "NNGI": {
    "name": "NANGLI",
@@ -4487,6 +4637,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DW"
@@ -4495,7 +4646,7 @@
      "DNBT"
     ]
    },
-   "lifts_down": []
+   "name_hi": "नंगली"
   },
   "NNOI": {
    "name": "NANGLOI",
@@ -4512,6 +4663,12 @@
     "Escalator": 4,
     "Lift": 3
    },
+   "lifts_down": [
+    {
+     "name": "Escalator 4",
+     "where": "GROUND TO CONCOURSE"
+    }
+   ],
    "platforms": {
     "Platform No. 2": [
      "ILOK",
@@ -4521,12 +4678,7 @@
      "CIPK"
     ]
    },
-   "lifts_down": [
-    {
-     "name": "Escalator 4",
-     "where": "GROUND TO CONCOURSE"
-    }
-   ]
+   "name_hi": "नांगलोई"
   },
   "NP": {
    "name": "NEHRU PLACE",
@@ -4543,6 +4695,7 @@
     "Escalator": 3,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -4551,7 +4704,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "नेहरू प्लेस"
   },
   "NPPR": {
    "name": "NORTH PITAMPURA",
@@ -4567,14 +4720,6 @@
    "lifts": {
     "Lift": 3,
     "Escalator": 3
-   },
-   "platforms": {
-    "Platform No. 1": [
-     "DPCK"
-    ],
-    "Platform No. 2": [
-     "MKPR"
-    ]
    },
    "lifts_down": [
     {
@@ -4601,7 +4746,16 @@
      "name": "Escalator No. 3",
      "where": "GROUND TO UNPAID CONCOURSE"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 1": [
+     "DPCK"
+    ],
+    "Platform No. 2": [
+     "MKPR"
+    ]
+   },
+   "name_hi": "उत्तरी पीतमपुरा"
   },
   "NRSN": {
    "name": "NANGLOI RAILWAY STATION",
@@ -4618,6 +4772,7 @@
     "Escalator": 2,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "ILOK",
@@ -4627,7 +4782,7 @@
      "CIPK"
     ]
    },
-   "lifts_down": []
+   "name_hi": "नांगलोई रेलवे स्टेशन"
   },
   "NSET": {
    "name": "NOIDA SECTOR-18",
@@ -4644,6 +4799,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -4652,7 +4808,7 @@
      "NECC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "नोएडा सेक्टर-18"
   },
   "NSFT": {
    "name": "NOIDA SECTOR-15",
@@ -4669,6 +4825,12 @@
     "Lift": 4,
     "Escalator": 4
    },
+   "lifts_down": [
+    {
+     "name": "Escalator No. 4",
+     "where": "Ground to Concourse near Gate no-02"
+    }
+   ],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -4677,12 +4839,7 @@
      "NECC"
     ]
    },
-   "lifts_down": [
-    {
-     "name": "Escalator No. 4",
-     "where": "Ground to Concourse near Gate no-02"
-    }
-   ]
+   "name_hi": "नोएडा सेक्टर-15"
   },
   "NSHP": {
    "name": "NETAJI SUBHASH PLACE",
@@ -4700,6 +4857,12 @@
     "Escalator": 11,
     "Lift": 8
    },
+   "lifts_down": [
+    {
+     "name": "Escalator No. 3",
+     "where": "GROUND TO CONCURSE"
+    }
+   ],
    "platforms": {
     "Platform No. 4 (Pink Line)": [
      "MKPR",
@@ -4716,12 +4879,7 @@
      "RI"
     ]
    },
-   "lifts_down": [
-    {
-     "name": "Escalator No. 3",
-     "where": "GROUND TO CONCURSE"
-    }
-   ]
+   "name_hi": "नेताजी सुभाष प्लेस"
   },
   "NSST": {
    "name": "NOIDA SECTOR-16",
@@ -4738,6 +4896,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -4746,7 +4905,7 @@
      "NECC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "नोएडा सेक्टर-16"
   },
   "NUEE": {
    "name": "NEHRU ENCLAVE",
@@ -4763,6 +4922,7 @@
     "Escalator": 6,
     "Lift": 5
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "JPW",
@@ -4772,7 +4932,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "नेहरू एन्क्लेव"
   },
   "NV": {
    "name": "NIRMAN VIHAR",
@@ -4789,6 +4949,7 @@
     "Escalator": 3,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO",
@@ -4798,7 +4959,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "निर्माण विहार"
   },
   "NWD": {
    "name": "NAWADA",
@@ -4815,6 +4976,7 @@
     "Escalator": 2,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -4824,7 +4986,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "नवादा"
   },
   "OFDB": {
    "name": "OLD FARIDABAD",
@@ -4841,6 +5003,7 @@
     "Escalator": 5,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 3": [
      "OFDB",
@@ -4853,7 +5016,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "ओल्ड फरीदाबाद"
   },
   "OKBS": {
    "name": "OKHLA BIRD SANCTUARY",
@@ -4870,6 +5033,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "JPW",
@@ -4879,7 +5043,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "ओखला बर्ड सैंक्चुरी"
   },
   "OKNS": {
    "name": "OKHLA NSIC",
@@ -4896,6 +5060,7 @@
     "Escalator": 4,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "JPW",
@@ -4905,7 +5070,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "ओखला एनएसआईसी"
   },
   "OVA": {
    "name": "OKHLA VIHAR",
@@ -4922,6 +5087,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "JPW",
@@ -4931,7 +5097,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "ओखला विहार"
   },
   "PAGI": {
    "name": "PEERAGARHI",
@@ -4948,6 +5114,7 @@
     "Escalator": 6,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "ILOK",
@@ -4957,7 +5124,7 @@
      "CIPK"
     ]
    },
-   "lifts_down": []
+   "name_hi": "पीरागढ़ी"
   },
   "PALM": {
    "name": "PALAM",
@@ -4974,6 +5141,7 @@
     "Escalator": 5,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "JPW",
@@ -4983,7 +5151,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "पालम"
   },
   "PBGA": {
    "name": "PUNJABI BAGH",
@@ -5000,6 +5168,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "ILOK",
@@ -5009,7 +5178,7 @@
      "CIPK"
     ]
    },
-   "lifts_down": []
+   "name_hi": "पंजाबी बाग़"
   },
   "PBGH": {
    "name": "PULBANGASH",
@@ -5026,6 +5195,7 @@
     "Escalator": 2,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "NBAA"
@@ -5034,7 +5204,7 @@
      "RI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "पुलबंगश"
   },
   "PBGW": {
    "name": "PUNJABI BAGH WEST",
@@ -5052,6 +5222,20 @@
     "Escalator": 3,
     "Lift": 6
    },
+   "lifts_down": [
+    {
+     "name": "Lift 1A",
+     "where": "Platform 3 to Mezzanine level"
+    },
+    {
+     "name": "Lift 2A",
+     "where": "Platform 4 to Mezzanine level"
+    },
+    {
+     "name": "Escalator 1A",
+     "where": "from paid concourse to FOB LEVEL"
+    }
+   ],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -5069,20 +5253,7 @@
      "KNR"
     ]
    },
-   "lifts_down": [
-    {
-     "name": "Lift 1A",
-     "where": "Platform 3 to Mezzanine level"
-    },
-    {
-     "name": "Lift 2A",
-     "where": "Platform 4 to Mezzanine level"
-    },
-    {
-     "name": "Escalator 1A",
-     "where": "from paid concourse to FOB LEVEL"
-    }
-   ]
+   "name_hi": "पंजाबी बाग़ पश्चिम"
   },
   "PH1": {
    "name": "PHASE-1",
@@ -5099,6 +5270,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DL3"
@@ -5107,7 +5279,7 @@
      "S55"
     ]
    },
-   "lifts_down": []
+   "name_hi": "फेज-1"
   },
   "PHVR": {
    "name": "PRASHANT VIHAR",
@@ -5123,14 +5295,6 @@
    "lifts": {
     "Lift": 3,
     "Escalator": 3
-   },
-   "platforms": {
-    "Platform No. 1": [
-     "DPCK"
-    ],
-    "Platform No. 2": [
-     "MKPR"
-    ]
    },
    "lifts_down": [
     {
@@ -5157,7 +5321,16 @@
      "name": "Escalator No. 3",
      "where": "GROUND TO UNPAID CONCOURSE"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 1": [
+     "DPCK"
+    ],
+    "Platform No. 2": [
+     "MKPR"
+    ]
+   },
+   "name_hi": "प्रशांत विहार"
   },
   "PN": {
    "name": "PATEL NAGAR",
@@ -5174,6 +5347,7 @@
     "Escalator": 1,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -5183,7 +5357,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "पटेल नगर"
   },
   "PRA": {
    "name": "PRATAP NAGAR",
@@ -5200,6 +5374,12 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [
+    {
+     "name": "Lift No. 4",
+     "where": "Ground to Unpaid concourse, near gate no. 1"
+    }
+   ],
    "platforms": {
     "Platform No. 2": [
      "NBAA"
@@ -5208,12 +5388,7 @@
      "RI"
     ]
    },
-   "lifts_down": [
-    {
-     "name": "Lift No. 4",
-     "where": "Ground to Unpaid concourse, near gate no. 1"
-    }
-   ]
+   "name_hi": "प्रताप नगर"
   },
   "PSPK": {
    "name": "PANCHSHEEL PARK",
@@ -5230,6 +5405,7 @@
     "Escalator": 5,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "JPW",
@@ -5239,7 +5415,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "पंचशील पार्क"
   },
   "PTCK": {
    "name": "PATEL CHOWK",
@@ -5256,6 +5432,7 @@
     "Escalator": 2,
     "Lift": 2
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -5264,7 +5441,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "पटेल चौक"
   },
   "PTMD": {
    "name": "SUPREME COURT",
@@ -5281,6 +5458,7 @@
     "Escalator": 3,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -5290,7 +5468,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सुप्रीम कोर्ट"
   },
   "PTP": {
    "name": "MADHUBAN CHOWK (earlier PITAMPURA)",
@@ -5307,20 +5485,6 @@
    "lifts": {
     "Lift": 4,
     "Escalator": 14
-   },
-   "platforms": {
-    "Platform No. 3": [
-     "DPCK"
-    ],
-    "Platform No. 4": [
-     "MKPR"
-    ],
-    "Platform No. 1": [
-     "RI"
-    ],
-    "Platform No. 2": [
-     "NBAA"
-    ]
    },
    "lifts_down": [
     {
@@ -5383,7 +5547,22 @@
      "name": "Escalator No. 14",
      "where": "GROUND TO FOB (GATE-2) UNDER CONSTRUCTION"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 3": [
+     "DPCK"
+    ],
+    "Platform No. 4": [
+     "MKPR"
+    ],
+    "Platform No. 1": [
+     "RI"
+    ],
+    "Platform No. 2": [
+     "NBAA"
+    ]
+   },
+   "name_hi": "मधुबन चौक ( पहले यह पीतमपुरा था)"
   },
   "PTVR": {
    "name": "PREET VIHAR",
@@ -5400,6 +5579,7 @@
     "Lift": 3,
     "Escalator": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -5408,7 +5588,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "प्रीत विहार"
   },
   "PVE": {
    "name": "PASCHIM VIHAR EAST",
@@ -5425,6 +5605,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "ILOK",
@@ -5434,7 +5615,7 @@
      "CIPK"
     ]
    },
-   "lifts_down": []
+   "name_hi": "पश्चिम विहार (पूर्व)"
   },
   "PVW": {
    "name": "PASCHIM VIHAR WEST",
@@ -5451,6 +5632,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "ILOK",
@@ -5460,7 +5642,7 @@
      "CIPK"
     ]
    },
-   "lifts_down": []
+   "name_hi": "पश्चिम विहार (पश्चिम)"
   },
   "QM": {
    "name": "QUTAB MINAR",
@@ -5477,6 +5659,7 @@
     "Escalator": 2,
     "Lift": 2
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -5485,7 +5668,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "कुतुब मीनार"
   },
   "RCK": {
    "name": "RAJIV CHOWK",
@@ -5503,6 +5686,7 @@
     "Escalator": 14,
     "Lift": 5
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 4": [
      "DSTO"
@@ -5518,7 +5702,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "राजीव चौक"
   },
   "RDPK": {
    "name": "RAJDHANI PARK",
@@ -5535,6 +5719,7 @@
     "Escalator": 2,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "ILOK",
@@ -5544,7 +5729,7 @@
      "CIPK"
     ]
    },
-   "lifts_down": []
+   "name_hi": "राजधानी पार्क"
   },
   "RG": {
    "name": "RAJOURI GARDEN",
@@ -5562,6 +5747,7 @@
     "Escalator": 13,
     "Lift": 6
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 4": [
      "MKPR",
@@ -5579,7 +5765,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "राजौरी गार्डन"
   },
   "RHE": {
    "name": "ROHINI",
@@ -5596,6 +5782,7 @@
     "Escalator": 3,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "NBAA"
@@ -5604,7 +5791,7 @@
      "RI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "रोहिणी"
   },
   "RHW": {
    "name": "DR. BABA SAHEB AMBEDKAR HOSPITAL",
@@ -5621,6 +5808,7 @@
     "Escalator": 3,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "NBAA"
@@ -5629,7 +5817,7 @@
      "RI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "डॉ. बाबा साहेब अंबेडकर हॉस्पिटल"
   },
   "RI": {
    "name": "RITHALA",
@@ -5646,6 +5834,7 @@
     "Escalator": 3,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "NBAA"
@@ -5654,7 +5843,7 @@
      "RI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "रिठाला"
   },
   "RISE": {
    "name": "ROHINI SECTOR - 18, 19",
@@ -5671,6 +5860,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -5679,7 +5869,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "रोहिणी सेक्टर-18, 19"
   },
   "RJBH": {
    "name": "RAJ BAGH",
@@ -5696,6 +5886,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "NBAA"
@@ -5704,7 +5895,7 @@
      "RI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "राज बाग़"
   },
   "RJNM": {
    "name": "MAJOR MOHIT SHARMA RAJENDRA NAGAR",
@@ -5721,6 +5912,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "NBAA"
@@ -5729,7 +5921,7 @@
      "RI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "मेजर मोहित शर्मा राजेन्द्र नगर"
   },
   "RKAM": {
    "name": "RAMAKRISHNA ASHRAM MARG",
@@ -5746,6 +5938,12 @@
     "Escalator": 2,
     "Lift": 4
    },
+   "lifts_down": [
+    {
+     "name": "Lift No. 4",
+     "where": "GROUND TO SOUTH UNPAID CONCOURSE"
+    }
+   ],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -5755,12 +5953,7 @@
      "VASI"
     ]
    },
-   "lifts_down": [
-    {
-     "name": "Lift No. 4",
-     "where": "GROUND TO SOUTH UNPAID CONCOURSE"
-    }
-   ]
+   "name_hi": "रामकृष्ण आश्रम मार्ग"
   },
   "RKPM": {
    "name": "R.K.PURAM",
@@ -5777,6 +5970,7 @@
     "Escalator": 7,
     "Lift": 5
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "JPW",
@@ -5786,7 +5980,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "आर.के.पुरम"
   },
   "RN": {
    "name": "RAMESH NAGAR",
@@ -5803,6 +5997,7 @@
     "Escalator": 2,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -5812,7 +6007,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "रमेश नगर"
   },
   "RP": {
    "name": "RAJENDRA PLACE",
@@ -5829,6 +6024,7 @@
     "Escalator": 2,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -5838,7 +6034,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "राजेन्द्र प्लेस"
   },
   "S53": {
    "name": "SECTOR-53-54",
@@ -5855,6 +6051,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DL3"
@@ -5863,7 +6060,7 @@
      "S55"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सेक्टर-53-54"
   },
   "S55": {
    "name": "SECTOR 55-56",
@@ -5880,6 +6077,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DL3"
@@ -5888,7 +6086,7 @@
      "S55"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सेक्टर 55-56"
   },
   "SABR": {
    "name": "SADAR BAZAR CANTONMENT",
@@ -5905,6 +6103,7 @@
     "Escalator": 2,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "JPW",
@@ -5914,7 +6113,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सदर बाज़ार छावनी"
   },
   "SAKP": {
    "name": "SHAKURPUR",
@@ -5930,6 +6129,7 @@
    "lifts": {
     "Lift": 6
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -5940,7 +6140,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "शकूरपुर"
   },
   "SAKT": {
    "name": "SAKET",
@@ -5957,6 +6157,7 @@
     "Escalator": 5,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -5965,7 +6166,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "साकेत"
   },
   "SFNN": {
    "name": "SECTOR - 59 NOIDA",
@@ -5982,6 +6183,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -5990,7 +6192,7 @@
      "NECC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सेक्टर-59 नोएडा"
   },
   "SFTN": {
    "name": "SECTOR - 52 NOIDA",
@@ -6007,6 +6209,7 @@
     "Escalator": 5,
     "Lift": 5
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -6015,7 +6218,7 @@
      "NECC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सेक्टर-52 नोएडा"
   },
   "SHD": {
    "name": "SHAHDARA",
@@ -6032,14 +6235,6 @@
     "Escalator": 6,
     "Lift": 3
    },
-   "platforms": {
-    "Platform No. 2": [
-     "NBAA"
-    ],
-    "Platform No. 1": [
-     "RI"
-    ]
-   },
    "lifts_down": [
     {
      "name": "Lift No. 3",
@@ -6053,7 +6248,16 @@
      "name": "Escalator No. 6",
      "where": "Concourse to Platform"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 2": [
+     "NBAA"
+    ],
+    "Platform No. 1": [
+     "RI"
+    ]
+   },
+   "name_hi": "शाहदरा"
   },
   "SHDN": {
    "name": "SHAHEED NAGAR",
@@ -6070,6 +6274,7 @@
     "Escalator": 4,
     "Lift": 5
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "NBAA"
@@ -6078,7 +6283,7 @@
      "RI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "शहीद नगर"
   },
   "SHPK": {
    "name": "SHASTRI PARK",
@@ -6094,14 +6299,6 @@
    "lifts": {
     "Lift": 4
    },
-   "platforms": {
-    "Platform No. 2": [
-     "NBAA"
-    ],
-    "Platform No. 1": [
-     "RI"
-    ]
-   },
    "lifts_down": [
     {
      "name": "Lift No. 3",
@@ -6111,7 +6308,16 @@
      "name": "Lift No. 4",
      "where": "AVAILABLE OUT SIDE TOWARDS ENTRY GATE -02 (GROUND TO FOB)"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 2": [
+     "NBAA"
+    ],
+    "Platform No. 1": [
+     "RI"
+    ]
+   },
+   "name_hi": "शास्त्री पार्क"
   },
   "SHT": {
    "name": "SHASTRI NAGAR",
@@ -6128,14 +6334,6 @@
     "Escalator": 3,
     "Lift": 4
    },
-   "platforms": {
-    "Platform No. 2": [
-     "NBAA"
-    ],
-    "Platform No. 1": [
-     "RI"
-    ]
-   },
    "lifts_down": [
     {
      "name": "Lift No. 4",
@@ -6145,7 +6343,16 @@
      "name": "Escalator No. 3",
      "where": "Ground level to concourse level at gate -02"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 2": [
+     "NBAA"
+    ],
+    "Platform No. 1": [
+     "RI"
+    ]
+   },
+   "name_hi": "शास्त्री नगर"
   },
   "SHVP": {
    "name": "SHIVAJI PARK",
@@ -6162,6 +6369,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "ILOK",
@@ -6171,7 +6379,7 @@
      "CIPK"
     ]
    },
-   "lifts_down": []
+   "name_hi": "शिवाजी पार्क"
   },
   "SJSU": {
    "name": "SHIVAJI STADIUM",
@@ -6188,6 +6396,7 @@
     "Escalator": 12,
     "Lift": 6
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "NDI"
@@ -6196,7 +6405,7 @@
      "IICC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "शिवाजी स्टेडियम"
   },
   "SKRP": {
    "name": "SIKANDERPUR",
@@ -6214,6 +6423,7 @@
     "Escalator": 14,
     "Lift": 8
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2 (Rapid Metro)": [
      "DL3"
@@ -6228,7 +6438,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सिकंदरपुर"
   },
   "SKVR": {
    "name": "SHANKAR VIHAR",
@@ -6245,6 +6455,7 @@
     "Escalator": 2,
     "Lift": 2
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "JPW",
@@ -6254,7 +6465,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "शंकर विहार"
   },
   "SLAP": {
    "name": "SEELAMPUR",
@@ -6271,6 +6482,7 @@
     "Escalator": 3,
     "Lift": 1
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "NBAA"
@@ -6279,7 +6491,7 @@
      "RI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सीलमपुर"
   },
   "SLTP": {
    "name": "SULTANPUR",
@@ -6296,6 +6508,12 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [
+    {
+     "name": "Escalator No. 4",
+     "where": "from ground to unpaid concourse at gate no. 2"
+    }
+   ],
    "platforms": {
     "Platform No. 3": [
      "SLTP"
@@ -6307,12 +6525,7 @@
      "HCC"
     ]
    },
-   "lifts_down": [
-    {
-     "name": "Escalator No. 4",
-     "where": "from ground to unpaid concourse at gate no. 2"
-    }
-   ]
+   "name_hi": "सुल्तानपुर"
   },
   "SMBG": {
    "name": "SHALIMAR BAGH",
@@ -6329,6 +6542,7 @@
     "Escalator": 7,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -6339,7 +6553,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "शालीमार बाग़"
   },
   "SMPK": {
    "name": "SHYAM PARK",
@@ -6356,6 +6570,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "NBAA"
@@ -6364,7 +6579,7 @@
      "RI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "श्याम पार्क"
   },
   "SMSM": {
    "name": "MAHARAJA SURAJMAL STADIUM",
@@ -6381,6 +6596,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "ILOK",
@@ -6390,7 +6606,7 @@
      "CIPK"
     ]
    },
-   "lifts_down": []
+   "name_hi": "महाराजा सूरजमल स्टेडियम"
   },
   "SN": {
    "name": "SUBHASH NAGAR",
@@ -6407,6 +6623,12 @@
     "Escalator": 2,
     "Lift": 4
    },
+   "lifts_down": [
+    {
+     "name": "Lift No. 4",
+     "where": "Unpaid Concourse to Ground"
+    }
+   ],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -6416,12 +6638,7 @@
      "VASI"
     ]
    },
-   "lifts_down": [
-    {
-     "name": "Lift No. 4",
-     "where": "Unpaid Concourse to Ground"
-    }
-   ]
+   "name_hi": "सुभाष नगर"
   },
   "SNVH": {
    "name": "SONIA VIHAR",
@@ -6437,15 +6654,6 @@
    "lifts": {
     "Lift": 4,
     "Escalator": 4
-   },
-   "platforms": {
-    "Platform No. 1": [
-     "MKPR",
-     "YMVR"
-    ],
-    "Platform No. 2": [
-     "MUPR"
-    ]
    },
    "lifts_down": [
     {
@@ -6480,7 +6688,17 @@
      "name": "Escalator No. 4",
      "where": "GROUND  TO  CONCOURSE"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 1": [
+     "MKPR",
+     "YMVR"
+    ],
+    "Platform No. 2": [
+     "MUPR"
+    ]
+   },
+   "name_hi": "सोनिया विहार"
   },
   "SOEN": {
    "name": "SOUTH EXTENSION",
@@ -6497,6 +6715,7 @@
     "Escalator": 7,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -6507,7 +6726,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "साउथ एक्सटेंशन"
   },
   "SOJI": {
    "name": "SAROJINI NAGAR",
@@ -6524,6 +6743,7 @@
     "Escalator": 4,
     "Lift": 2
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -6534,7 +6754,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सरोजिनी नगर"
   },
   "SOOG": {
    "name": "SOORGHAT",
@@ -6548,6 +6768,7 @@
     "LN7"
    ],
    "lifts": {},
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MUPR"
@@ -6557,7 +6778,7 @@
      "YMVR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सोरघाट"
   },
   "SP": {
    "name": "SHADIPUR",
@@ -6574,6 +6795,7 @@
     "Escalator": 2,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -6583,7 +6805,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "शादीपुर"
   },
   "SPBI": {
    "name": "SAMAYPUR BADLI",
@@ -6600,6 +6822,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI-Badli Dipo"
@@ -6608,7 +6831,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "समयपुर बादली"
   },
   "SRAI": {
    "name": "SARAI",
@@ -6625,6 +6848,7 @@
     "Escalator": 5,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -6633,7 +6857,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सराय"
   },
   "SRSM": {
    "name": "SATGURU RAM SINGH MARG",
@@ -6650,6 +6874,7 @@
     "Escalator": 2,
     "Lift": 2
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KNR"
@@ -6659,7 +6884,7 @@
      "ILOK"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सतगुरु राम सिंह मार्ग"
   },
   "SSON": {
    "name": "SECTOR - 61 NOIDA",
@@ -6676,6 +6901,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -6684,7 +6910,7 @@
      "NECC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सेक्टर-61 नोएडा"
   },
   "SSTN": {
    "name": "SECTOR - 62 NOIDA",
@@ -6701,6 +6927,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -6709,7 +6936,7 @@
      "NECC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सेक्टर-62 नोएडा"
   },
   "STFN": {
    "name": "SECTOR - 34 NOIDA",
@@ -6726,6 +6953,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -6734,7 +6962,7 @@
      "NECC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सेक्टर-34 नोएडा"
   },
   "STTA": {
    "name": "SECTOR-28",
@@ -6751,6 +6979,7 @@
     "Escalator": 5,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -6759,7 +6988,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सेक्टर-28"
   },
   "STVR": {
    "name": "SARITA VIHAR",
@@ -6776,6 +7005,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -6784,7 +7014,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सरिता विहार"
   },
   "SUL": {
    "name": "SECTOR-42-43",
@@ -6801,6 +7031,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DL3"
@@ -6809,7 +7040,7 @@
      "S55"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सेक्टर-42-43"
   },
   "SVMB": {
    "name": "SIR M. VISHWESHWARAIAH MOTI BAGH",
@@ -6826,6 +7057,7 @@
     "Escalator": 3,
     "Lift": 5
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -6836,7 +7068,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सर एम. विश्वेश्वरैया मोती बाग़"
   },
   "SVVR": {
    "name": "SHIV VIHAR",
@@ -6853,6 +7085,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -6862,7 +7095,7 @@
      "SVVR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "शिव विहार"
   },
   "TG": {
    "name": "TAGORE GARDEN",
@@ -6879,15 +7112,6 @@
     "Escalator": 2,
     "Lift": 4
    },
-   "platforms": {
-    "Platform No. 2": [
-     "DSTO"
-    ],
-    "Platform No. 1": [
-     "NECC",
-     "VASI"
-    ]
-   },
    "lifts_down": [
     {
      "name": "Lift No. 4",
@@ -6897,7 +7121,17 @@
      "name": "Escalator No. 2",
      "where": "Ground to Unpaid Concourse"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 2": [
+     "DSTO"
+    ],
+    "Platform No. 1": [
+     "NECC",
+     "VASI"
+    ]
+   },
+   "name_hi": "टैगोर गार्डन"
   },
   "TKBR": {
    "name": "TIKRI BORDER",
@@ -6914,6 +7148,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "ILOK",
@@ -6923,7 +7158,7 @@
      "CIPK"
     ]
    },
-   "lifts_down": []
+   "name_hi": "टिकरी बॉर्डर"
   },
   "TKDS": {
    "name": "TUGHLAKABAD STATION",
@@ -6940,6 +7175,7 @@
     "Escalator": 2,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "KG"
@@ -6948,7 +7184,7 @@
      "BVHM"
     ]
    },
-   "lifts_down": []
+   "name_hi": "तुग़लकाबाद स्टेशन"
   },
   "TKLM": {
    "name": "TIKRI KALAN",
@@ -6965,6 +7201,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "ILOK",
@@ -6974,7 +7211,7 @@
      "CIPK"
     ]
    },
-   "lifts_down": []
+   "name_hi": "टिकरी कलां"
   },
   "TKPR": {
    "name": "TRILOKPURI-SANJAY LAKE",
@@ -6990,16 +7227,6 @@
    "lifts": {
     "Escalator": 4,
     "Lift": 4
-   },
-   "platforms": {
-    "Platform No. 2": [
-     "MKPR",
-     "YMVR"
-    ],
-    "Platform No. 1": [
-     "SVVR",
-     "MUPR"
-    ]
    },
    "lifts_down": [
     {
@@ -7018,7 +7245,18 @@
      "name": "Escalator 1",
      "where": "Concourse to Platform 1"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 2": [
+     "MKPR",
+     "YMVR"
+    ],
+    "Platform No. 1": [
+     "SVVR",
+     "MUPR"
+    ]
+   },
+   "name_hi": "त्रिलोकपुरी-संजय लेक"
   },
   "TN": {
    "name": "TILAK NAGAR",
@@ -7035,6 +7273,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -7044,7 +7283,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "तिलक नगर"
   },
   "TZI": {
    "name": "TIS HAZARI",
@@ -7061,6 +7300,7 @@
     "Escalator": 4,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "NBAA"
@@ -7069,7 +7309,7 @@
      "RI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "तीस हज़ारी"
   },
   "UDB": {
    "name": "SEVA TEERTH (earlier UDYOG BHAWAN))",
@@ -7086,6 +7326,7 @@
     "Escalator": 6,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -7094,7 +7335,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "सेवा तीर्थ (पहले यह उद्योग भवन था)"
   },
   "UNE": {
    "name": "UTTAM NAGAR EAST",
@@ -7111,6 +7352,7 @@
     "Escalator": 2,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "DSTO"
@@ -7120,7 +7362,7 @@
      "VASI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "उत्तम नगर पूर्व"
   },
   "UNRG": {
    "name": "UDYOG NAGAR",
@@ -7137,6 +7379,7 @@
     "Escalator": 4,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "ILOK",
@@ -7146,7 +7389,7 @@
      "CIPK"
     ]
    },
-   "lifts_down": []
+   "name_hi": "उद्योग नगर"
   },
   "UNW": {
    "name": "UTTAM NAGAR WEST",
@@ -7163,15 +7406,6 @@
     "Escalator": 2,
     "Lift": 4
    },
-   "platforms": {
-    "Platform No. 2": [
-     "DSTO"
-    ],
-    "Platform No. 1": [
-     "NECC",
-     "VASI"
-    ]
-   },
    "lifts_down": [
     {
      "name": "LIFT NO. 04",
@@ -7181,7 +7415,17 @@
      "name": "ESCALATOR NO.02",
      "where": "Ground to Concourse"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 2": [
+     "DSTO"
+    ],
+    "Platform No. 1": [
+     "NECC",
+     "VASI"
+    ]
+   },
+   "name_hi": "उत्तम नगर पश्चिम"
   },
   "VASI": {
    "name": "VAISHALI",
@@ -7198,15 +7442,6 @@
     "Escalator": 7,
     "Lift": 5
    },
-   "platforms": {
-    "Platform No. 2": [
-     "YB",
-     "DSTO"
-    ],
-    "Platform No. 1": [
-     "VASI"
-    ]
-   },
    "lifts_down": [
     {
      "name": "Escalator No. 5",
@@ -7220,7 +7455,17 @@
      "name": "Escalator No. 7",
      "where": "Ground to Mezzanine level"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 2": [
+     "YB",
+     "DSTO"
+    ],
+    "Platform No. 1": [
+     "VASI"
+    ]
+   },
+   "name_hi": "वैशाली"
   },
   "VENT": {
    "name": "EAST VINOD NAGAR-MAYUR VIHAR -II",
@@ -7237,6 +7482,7 @@
     "Escalator": 3,
     "Lift": 4
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -7247,7 +7493,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "ईस्ट विनोद नगर-मयूर विहार II"
   },
   "VNNR": {
    "name": "MANDAWALI - WEST VINOD NAGAR",
@@ -7264,6 +7510,7 @@
     "Escalator": 3,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -7274,7 +7521,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "मंडावली – वेस्ट विनोद नगर"
   },
   "VNPR": {
    "name": "VINOBAPURI",
@@ -7291,6 +7538,7 @@
     "Escalator": 5,
     "Lift": 2
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "MKPR",
@@ -7301,7 +7549,7 @@
      "MUPR"
     ]
    },
-   "lifts_down": []
+   "name_hi": "विनोबापुरी"
   },
   "VS": {
    "name": "VIDHAN SABHA",
@@ -7318,6 +7566,7 @@
     "Escalator": 2,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -7326,7 +7575,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "विधान सभा"
   },
   "VTVR": {
    "name": "VASANT VIHAR",
@@ -7343,6 +7592,7 @@
     "Escalator": 6,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "JPW",
@@ -7352,7 +7602,7 @@
      "BCGN"
     ]
    },
-   "lifts_down": []
+   "name_hi": "वसंत विहार"
   },
   "VW": {
    "name": "VISHWAVIDYALAYA",
@@ -7369,6 +7619,7 @@
     "Escalator": 4,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 2": [
      "SPBI"
@@ -7377,7 +7628,7 @@
      "HCC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "विश्वविद्यालय"
   },
   "WC": {
    "name": "WELCOME",
@@ -7395,6 +7646,7 @@
     "Escalator": 10,
     "Lift": 5
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 3 (Pink Line)": [
      "MKPR",
@@ -7407,7 +7659,7 @@
      "RI"
     ]
    },
-   "lifts_down": []
+   "name_hi": "वेलकम"
   },
   "YB": {
    "name": "YAMUNA BANK",
@@ -7425,6 +7677,7 @@
     "Escalator": 3,
     "Lift": 3
    },
+   "lifts_down": [],
    "platforms": {
     "Platform No. 4": [
      "DSTO"
@@ -7439,7 +7692,7 @@
      "NECC"
     ]
    },
-   "lifts_down": []
+   "name_hi": "यमुना बैंक"
   },
   "YMVR": {
    "name": "YAMUNA VIHAR",
@@ -7455,14 +7708,6 @@
    "lifts": {
     "Lift": 5,
     "Escalator": 3
-   },
-   "platforms": {
-    "Platform No. 1": [
-     "MKPR"
-    ],
-    "Platform No. 2": [
-     "MUPR"
-    ]
    },
    "lifts_down": [
     {
@@ -7497,7 +7742,16 @@
      "name": "Escalator No. 4",
      "where": "GROUND  TO  CONCOURSE"
     }
-   ]
+   ],
+   "platforms": {
+    "Platform No. 1": [
+     "MKPR"
+    ],
+    "Platform No. 2": [
+     "MUPR"
+    ]
+   },
+   "name_hi": "यमुना विहार"
   }
  },
  "lines": [
@@ -7695,7 +7949,8 @@
      "sum_of_hops": 3481,
      "planner_direct_same_line": 3481
     }
-   ]
+   ],
+   "color_name_hi": "रेड लाइन"
   },
   {
    "code": "LN2",
@@ -7939,7 +8194,8 @@
      "sum_of_hops": 5002,
      "planner_direct_same_line": 5002
     }
-   ]
+   ],
+   "color_name_hi": "येलो लाइन"
   },
   {
    "code": "LN3",
@@ -8261,7 +8517,8 @@
      "sum_of_hops": 6413,
      "planner_direct_same_line": null
     }
-   ]
+   ],
+   "color_name_hi": "ब्लू लाइन"
   },
   {
    "code": "LN4",
@@ -8331,7 +8588,8 @@
      "sum_of_hops": 991,
      "planner_direct_same_line": 991
     }
-   ]
+   ],
+   "color_name_hi": "ब्लू लाइन"
   },
   {
    "code": "LN5",
@@ -8501,7 +8759,8 @@
      "sum_of_hops": 124,
      "planner_direct_same_line": 124
     }
-   ]
+   ],
+   "color_name_hi": "ग्रीन लाइन"
   },
   {
    "code": "LN6",
@@ -8727,7 +8986,8 @@
      "sum_of_hops": 4701,
      "planner_direct_same_line": null
     }
-   ]
+   ],
+   "color_name_hi": "वॉयलेट लाइन"
   },
   {
    "code": "LN7",
@@ -9018,7 +9278,8 @@
      "sum_of_hops": 6674,
      "planner_direct_same_line": null
     }
-   ]
+   ],
+   "color_name_hi": "पिंक लाइन"
   },
   {
    "code": "LN7EXTN",
@@ -9064,7 +9325,8 @@
      "sum_of_hops": 381,
      "planner_direct_same_line": 381
     }
-   ]
+   ],
+   "color_name_hi": "पिंक  (एक्सटेंशन)"
   },
   {
    "code": "LN8",
@@ -9243,7 +9505,8 @@
      "sum_of_hops": 4892,
      "planner_direct_same_line": null
     }
-   ]
+   ],
+   "color_name_hi": "मेजेंटा लाइन"
   },
   {
    "code": "LN8EXTN",
@@ -9308,7 +9571,8 @@
      "sum_of_hops": 542,
      "planner_direct_same_line": 542
     }
-   ]
+   ],
+   "color_name_hi": "मैजेंटा (एक्सटेंशन )"
   },
   {
    "code": "LN9",
@@ -9354,7 +9618,8 @@
      "sum_of_hops": 656,
      "planner_direct_same_line": 656
     }
-   ]
+   ],
+   "color_name_hi": "ग्रे लाइन"
   },
   {
    "code": "LN10",
@@ -9418,7 +9683,8 @@
      "sum_of_hops": 1286,
      "planner_direct_same_line": 1286
     }
-   ]
+   ],
+   "color_name_hi": "ऑरेंज  लाइन"
   },
   {
    "code": "LN11",
@@ -9512,7 +9778,8 @@
      "sum_of_hops": 1171,
      "planner_direct_same_line": 1171
     }
-   ]
+   ],
+   "color_name_hi": "आरएमजीएल"
   }
  ],
  "interchanges": [

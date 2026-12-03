@@ -1,7 +1,7 @@
 // Offline tests for web/fare.js. Run: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { byStations, fareFor, network, route, routeFare } from '../web/fare.js';
+import { byStations, cardFare, fareFor, holidayOn, network, offPeak, route, routeFare } from '../web/fare.js';
 
 test('fares by distance slab, a slab cheaper on Sundays', () => {
   // DMRC's planner on 2 and 6 December 2026 (Wednesday, Sunday): Rajiv Chowk to Mandi House,
@@ -70,4 +70,22 @@ test('the Aqua Line by stations travelled, NMRC\u2019s table, paid apart from DM
   assert.equal(fare('AQ02', 'AQ01'), 10);
   assert.equal(fare('B1', 'AQ03'), 21 + 15);  // 3 km on the Blue Line, a walk, 2 stations on the Aqua Line
   assert.equal(fare('B1', 'AQ03', true), 11 + 10);
+});
+
+test('smart cards: 10% off, 20% leaving off peak Monday to Saturday; none on the Airport Express or Rapid Metro', () => {
+  const r = lines => ({ legs: lines.map(line => ({ line })) });
+  assert.deepEqual(cardFare(r(['LN2', 'LN3']), 43, 9 * 3600, 'weekday'), { fare: 38.7, offPeak: false });
+  assert.deepEqual(cardFare(r(['LN2']), 43, 13 * 3600, 'saturday'), { fare: 34.4, offPeak: true });
+  assert.deepEqual(cardFare(r(['LN2']), 32, 13 * 3600, 'sunday'), { fare: 28.8, offPeak: false });  // Sunday: 10% only
+  assert.deepEqual(cardFare(r(['AQUA']), 40, 7 * 3600, 'weekday'), { fare: 36, offPeak: false });  // NMRC: 10%
+  assert.equal(cardFare(r(['LN2', 'LN10']), 75, 9 * 3600, 'weekday'), null);
+  assert.equal(cardFare(r(['LN3', null, 'AQUA']), 43, 9 * 3600, 'weekday'), null);
+  assert.deepEqual([7, 8, 11, 12, 16, 17, 20, 21, 24.5].map(h => offPeak(h * 3600, 'weekday')), [true, false, false, true, true, false, false, true, true]);
+});
+
+test('the Sunday fares on the national holidays', () => {
+  assert.equal(holidayOn('2027-01-26'), 'Republic Day');
+  assert.equal(holidayOn('2026-10-02'), 'Gandhi Jayanti');
+  assert.equal(holidayOn('2026-12-03'), undefined);
+  assert.equal(holidayOn(null), undefined);
 });

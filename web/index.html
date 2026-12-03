@@ -117,6 +117,8 @@
   #card h3 { margin: 12px 0 4px; font-size: 12px; font-weight: 600; color: var(--soft); }
   #card ul { list-style: none; margin: 0; padding: 0; }
   #card .of { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+  #card .hi { margin: -2px 0 4px; color: var(--soft); font-size: 15px; }
+  #card .facts li { display: block; }
   #card .fare { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
   #card .fare input { flex: 1; min-width: 0; height: 28px; padding: 0 8px; border: 1px solid var(--rail); border-radius: 6px; background: var(--fill); }
   #card .miss { color: var(--red); }
@@ -311,7 +313,7 @@ import { project, timeAt, matchTrain, onTrack, nearestStation, toFront, metresAp
 import { nearestDot, walkText, fade, lineMark, darkText } from './ui.js';
 import { setup as setupPanel, setMinimised, slide, layout, phone } from './panel.js';
 import { DAYS, fc, load, words } from './load.js';
-import { network as fareNetwork, route, routeFare } from './fare.js';
+import { network as fareNetwork, route, routeFare, cardFare, holidayOn } from './fare.js';
 import { trainLayer, PEOPLE_ZOOM } from './train3d.js';
 import { weatherUrl, serviceDate, readWeather, weatherAt, describe, strength } from './weather.js';
 // Fetched before anything else runs: code queued before an await would see the map not made yet.
@@ -342,8 +344,8 @@ function nowIst() {
   const d = new Date(Date.now() + 5.5 * 3600 * 1000);
   let t = d.getUTCHours() * 3600 + d.getUTCMinutes() * 60 + d.getUTCSeconds();
   let dow = d.getUTCDay();
-  if (t < 4 * 3600) { t += 86400; dow = (dow + 6) % 7; }
-  return { t, day: DAY_OF_WEEK[dow] };
+  if (t < 4 * 3600) { t += 86400; dow = (dow + 6) % 7; d.setUTCDate(d.getUTCDate() - 1); }
+  return { t, day: DAY_OF_WEEK[dow], date: d.toISOString().slice(0, 10) };  // the service day's date, for the national holidays
 }
 
 
@@ -550,7 +552,7 @@ Promise.all([load(contrast), new Promise(r => map.once('style.load', r))]).then(
   };
 
   const info = code => (lines.find(l => l.code === code) || {}).color_name || code;
-  $('stationNames').replaceChildren(...index.map(x => Object.assign(document.createElement('option'), { value: words(x.name) })));
+  $('stationNames').replaceChildren(...index.map(x => Object.assign(document.createElement('option'), { value: words(x.name), label: x.hi || '' })));
   // For the last train each way from station st: at each change of line further on, whether the
   // connecting line's last train there has already left (or leaves before DMRC's walking time is up).
   const missCache = new Map();
@@ -592,15 +594,29 @@ Promise.all([load(contrast), new Promise(r => map.once('style.load', r))]).then(
   };
   // Station card: the next trains each way by the map's clock, changes of line, gates and hours.
   const card = { st: null, ticks: [] };
+  // DMRC's gates, parking, facilities, nearby places and phone numbers (data/station_details.json,
+  // 370 KB): fetched after the map is up, not before; the card redraws when they come.
+  let details = {};
+  fetch('../data/station_details.json').then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+    .then(d => { details = d.stations; if (card.st) renderCard(); }).catch(() => {});
+  const FACILITY = { Toilet: 'Toilets', Water: 'Drinking water', ATM: 'ATMs', 'Medical/Health': 'Medical help', 'Token/Automatic Vending Machine': 'Ticket machines',
+    'Food / Restaurant': 'Food', 'Police Booth': 'Police' };
+  const factsBox = (title, items) => {
+    const box = el('details', ''), ul = el('ul', 'small facts');
+    box.append(el('summary', '', title));
+    for (const x of items) ul.append(el('li', '', x));
+    box.append(ul);
+    return box;
+  };
   const renderCard = () => {
     const st = card.st, box = $('card'), rows = [];
     const close = Object.assign(el('button', 'icon', '\u00d7'), { id: 'closeCard', type: 'button', title: 'Close' });
     close.setAttribute('aria-label', 'Close the station card');
     close.addEventListener('click', closeCard);
-    const name = Object.assign(el('h2', '', words(st.name)), { id: 'cardName' });
+    const name = Object.assign(el('h2', '', words(st.name)), { id: 'cardName' }), hi = st.hi ? Object.assign(el('div', 'hi', st.hi), { lang: 'hi' }) : '';
     const lineList = el('div', 'soft of');
     for (const l of st.of) { const item = el('span', ''); item.append(roundel(l.color, l.mark), l.name); lineList.append(item); }
-    rows.push(close, name, lineList, el('h3', '', 'Next trains, leaving in minutes and seconds'));
+    rows.push(close, name, ...(hi ? [hi] : []), lineList, el('h3', '', 'Next trains, leaving in minutes and seconds'));
     const list = el('ul', '');
     // Re-drawn when the first listed train leaves, or the day or the clock goes back; the times tick.
     Object.assign(card, { ticks: [], until: Infinity, from: state.t, day: state.day });
@@ -645,9 +661,13 @@ Promise.all([load(contrast), new Promise(r => map.once('style.load', r))]).then(
       const r = route(fares, st.code, to.code), f = routeFare(r, false, fareTables), fs = routeFare(r, true, fareTables);
       if (!r) return fareOut.replaceChildren(el('span', '', `No way to ${words(to.name)} on the map.`));
       const legs = r.legs.map((l, i) => (l.line ? `${i ? 'then ' : ''}${info(l.line)} to ${words(byCode[l.to] ? byCode[l.to].name : l.to)}` : `walk to ${words(byCode[l.to] ? byCode[l.to].name : l.to)}`)).join(', ');
+      const holiday = holidayOn(state.date), today = holiday ? fs : state.day === 'sunday' ? fs : f;
       const price = f === null ? 'DMRC gives no fare for this trip.' : f === 0 ? 'No fare: a walk between stations.'
-        : `₹${f}${fs !== f ? ` (₹${fs} on a Sunday)` : ''}`;
-      fareOut.replaceChildren(el('div', '', `${words(to.name)}: ${price}`), el('div', '', `${(r.m / 1000).toFixed(1)} km, the shortest way: ${legs}.`));
+        : holiday ? `₹${fs} today, ${holiday}: the Sunday fare (₹${f} on other days)` : `₹${f}${fs !== f ? ` (₹${fs} on a Sunday)` : ''}`;
+      const sc = today ? cardFare(r, today, state.t, holiday ? 'sunday' : state.day) : null;
+      fareOut.replaceChildren(el('div', '', `${words(to.name)}: ${price}`),
+        ...(sc ? [el('div', '', `With a smart card ₹${sc.fare.toFixed(2)} now${sc.offPeak ? ' (off peak)' : ''}.`)] : []),
+        el('div', '', `${(r.m / 1000).toFixed(1)} km, the shortest way: ${legs}.`));
     };
     fareTo.value = card.fareTo && card.fareTo.code === st.code ? card.fareTo.value : '';  // kept while the card redraws
     fareTo.addEventListener('input', () => { card.fareTo = { code: st.code, value: fareTo.value }; });
@@ -676,10 +696,32 @@ Promise.all([load(contrast), new Promise(r => map.once('style.load', r))]).then(
       box.append(ul);
       more.push(box);
     }
-    if (st.gates.length) more.push(el('h3', '', 'Gates'), el('div', '', `${st.gates.join(', ')} (OpenStreetMap)`));
+    const dm = details[st.code];
+    if (dm && dm.gates.length) {
+      const free = dm.gates.filter(g => g.step_free).length, shut = dm.gates.filter(g => !g.open);
+      more.push(factsBox(`Gates: ${dm.gates.length}, ${free === dm.gates.length ? 'all' : free} step-free${shut.length ? `, ${shut.length} closed` : ''}`,
+        dm.gates.map(g => `${g.name}${g.where ? `, ${g.where}` : ''}${g.step_free ? '' : ' (steps)'}${g.open ? '' : ' (closed)'}`)));
+    } else if (st.gates.length) more.push(el('h3', '', 'Gates'), el('div', '', `${st.gates.join(', ')} (OpenStreetMap)`));
+    if (dm) {
+      const kinds = Object.keys(FACILITY).map(k => [k, dm.facilities.filter(x => x.kind === k)]).filter(([, l]) => l.length);
+      if (kinds.length) more.push(factsBox(kinds.map(([k]) => FACILITY[k]).join(', '), kinds.flatMap(([k, l]) => l.map(x => `${FACILITY[k]}: ${x.where || x.name}`))));
+      const lots = dm.parking.filter(p => p.cars || p.bikes || p.cycles);
+      if (lots.length) {
+        const n = (k, one) => (k ? `${k.toLocaleString('en-IN')} ${one}${k > 1 ? 's' : ''}` : '');
+        more.push(factsBox(`Parking: ${n(lots.reduce((s, p) => s + p.cars, 0), 'car')}`, lots.map(p => `${p.where}: ${[n(p.cars, 'car'), n(p.bikes, 'motorbike'), n(p.cycles, 'cycle')].filter(Boolean).join(', ')}`)));
+      }
+      if (dm.nearby.length) more.push(factsBox(`Nearby: ${dm.nearby.slice(0, 2).map(p => (p.name === p.name.toUpperCase() ? words(p.name) : p.name)).join(', ')}${dm.nearby.length > 2 ? ' and more' : ''}`,
+        dm.nearby.slice(0, 12).map(p => `${p.name === p.name.toUpperCase() ? words(p.name) : p.name} (${p.kind.toLowerCase()})${p.km ? `, ${p.km} km` : ''}${p.walk_min ? `, ${Math.round(p.walk_min)} min on foot` : ''}${p.gate ? `, from ${p.gate}` : ''}`)));
+      if (dm.phones.length) {
+        const call = el('div', 'small');
+        call.append('Station phone: ');
+        dm.phones.forEach((ph, i) => call.append(...(i ? [', '] : []), Object.assign(el('a', '', ph), { href: `tel:${ph.replace(/[^0-9+]/g, '')}` })));
+        more.push(call);
+      }
+    }
     if (st.hours && st.hours[0]) more.push(el('h3', '', 'Open'), el('div', '', `${st.hours[0].slice(0, 5)} to ${st.hours[1].slice(0, 5)}`));
     const fold = Object.assign(document.createElement('details'), { className: 'more', open: card.more ?? !phone() });
-    fold.append(el('summary', '', 'Fare, lifts, changes and hours'), ...more);
+    fold.append(el('summary', '', 'Fare, gates, lifts, facilities and hours'), ...more);
     fold.addEventListener('toggle', () => { card.more = fold.open; });
     rows.push(fold);
     box.replaceChildren(...rows);
@@ -836,8 +878,9 @@ Promise.all([load(contrast), new Promise(r => map.once('style.load', r))]).then(
     if (!r.legs.length) { $('tripSum').textContent = 'That is the same station.'; return showJourney(); }
     journey = { r, P, day: state.day };
     ghostShown = false;
-    const f = routeFare(route(fares, a.code, b.code), state.day === 'sunday', fareTables);
-    $('tripSum').textContent = `${words(a.name)} to ${words(b.name)}: leave ${hhmm(r.legs[0].dep)}, arrive ${hhmm(r.arrive)}, ${Math.round((r.arrive - r.legs[0].dep) / 60)} min${f ? `, ₹${f}` : ''}`;
+    const holiday = holidayOn(state.date), sunday = state.day === 'sunday' || !!holiday, way = route(fares, a.code, b.code);
+    const f = routeFare(way, sunday, fareTables), cf = cardFare(way, f, r.arrive, sunday ? 'sunday' : state.day);
+    $('tripSum').textContent = `${words(a.name)} to ${words(b.name)}: leave ${hhmm(r.legs[0].dep)}, arrive ${hhmm(r.arrive)}, ${Math.round((r.arrive - r.legs[0].dep) / 60)} min${f ? `, ₹${f}${cf ? ` (₹${cf.fare.toFixed(2)} by smart card)` : ''}${holiday ? `, the Sunday fare on ${holiday}` : ''}` : ''}`;
     const features = [];
     for (const l of r.legs) {
       const li = el('li', ''), dir = el('div', 'dir');
@@ -1115,7 +1158,7 @@ Promise.all([load(contrast), new Promise(r => map.once('style.load', r))]).then(
   const searchBox = $('search'), list = $('results');
   let shown = [], active = -1, searchable = null;
   const items = () => searchable ||= [...index,
-    ...groups.map(g => ({ kind: 'line', name: g.name, alt: lines.filter(l => g.codes.includes(l.code)).flatMap(l => [l.name, l.color_name]), colors: [g.color], marks: [lineMark(g.codes[0])], g, order: 1, code: '' })),
+    ...groups.map(g => ({ kind: 'line', name: g.name, alt: lines.filter(l => g.codes.includes(l.code)).flatMap(l => [l.name, l.color_name, l.color_name_hi].filter(Boolean)), colors: [g.color], marks: [lineMark(g.codes[0])], g, order: 1, code: '' })),
     ...places.filter(p => byCode[p.code]).map(p => ({ ...p, kind: 'place', st: byCode[p.code], order: 2, code: '' }))];
   const keyOf = x => `${x.kind || 'station'}:${x.kind ? x.name : x.code}`;
   const recent = () => { try { return JSON.parse(saved('recent') || '[]'); } catch { return []; } };
@@ -1147,7 +1190,8 @@ Promise.all([load(contrast), new Promise(r => map.once('style.load', r))]).then(
       const li = Object.assign(document.createElement('li'), { id: `result-${i}` });
       li.setAttribute('role', 'option');
       (x.colors || []).forEach((c, k) => li.append(roundel(c, (x.marks || [])[k] || '')));
-      li.append(` ${x.name}`);
+      li.append(` ${x.kind ? x.name : words(x.name)}`);  // DMRC's capitals as words
+      if (!x.kind && x.hi) li.append(Object.assign(el('span', 'soft', ` ${x.hi}`), { lang: 'hi' }));
       if (x.kind === 'place') li.append(el('span', 'soft', ` near ${words(x.st.name)}`));
       li.addEventListener('mousedown', ev => { ev.preventDefault(); choose(x); });  // before the box loses focus
       return li;
@@ -1550,7 +1594,7 @@ $('slider').addEventListener('input', e => { state.t = Number(e.target.value); }
 $('play').addEventListener('click', () => { state.playing = !state.playing; showPlaying(); });
 showPlaying();
 $('speed').addEventListener('change', e => { state.speed = Number(e.target.value); });
-$('dayType').addEventListener('change', e => { state.day = e.target.value; });
+$('dayType').addEventListener('change', e => { state.day = e.target.value; state.date = null; });  // a day type picked by hand: no holiday
 $('now').addEventListener('click', () => Object.assign(state, nowIst()));
 </script>
 </body>

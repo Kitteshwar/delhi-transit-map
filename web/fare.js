@@ -12,6 +12,28 @@ export const OWN_FARES = ['LN10', 'LN11', 'AQUA'];
 
 export const fareFor = (m, sunday = false) => SLABS.find(([up]) => m <= up)[sunday ? 2 : 1];
 
+// DMRC charges the Sunday fares on the three national holidays (Republic Day, Independence Day and
+// Gandhi Jayanti; DMRC, as reported by the New Indian Express, 25 Aug 2025), as NMRC does (its fare
+// table). By IST date, YYYY-MM-DD; the holiday's name or undefined.
+export const HOLIDAYS = { '01-26': 'Republic Day', '08-15': 'Independence Day', '10-02': 'Gandhi Jayanti' };
+export const holidayOn = date => (date ? HOLIDAYS[date.slice(5)] : undefined);
+
+// With a smart card: on DMRC's slab lines 10% off every journey, and 10% more when leaving the
+// station off peak, before 08:00, from 12:00 to 17:00 and after 21:00, Monday to Saturday (DMRC on
+// the 2025 fares, New Indian Express, 25 Aug 2025); on the Aqua Line 10% off (NMRC's fare table).
+// The Airport Express and Rapid Metro have their own cards and rules: null for a trip using them.
+// r a route, fare its token fare, exit the time of day it ends (seconds), day 'weekday' and so on.
+export const offPeak = (exit, day) => { const h = Math.floor(exit / 3600) % 24; return day !== 'sunday' && (h < 8 || (h >= 12 && h < 17) || h >= 21); };
+export function cardFare(r, fare, exit, day) {
+  if (!r || !fare) return null;
+  const lines = new Set(r.legs.map(l => l.line).filter(Boolean));
+  if (lines.has('LN10') || lines.has('LN11')) return null;
+  const aqua = lines.has('AQUA');
+  if (aqua && lines.size > 1) return null;  // the two cards' rules on one trip: not published
+  const off = !aqua && offPeak(exit, day);
+  return { fare: Math.round(fare * (off ? 80 : 90)) / 100, offPeak: off };
+}
+
 // The network as a graph: hops [{from, to, m, line}] both ways, and a change between lines at a
 // station (or a walk to another one, from DMRC's interchanges [{from, to, lines, minutes}]).
 export function network(hops, changes) {

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { findStations } from '../web/search.js';
 
 const ST = [
-  { code: 'RCK', name: 'RAJIV CHOWK', osmName: 'Rajiv Chowk' },
+  { code: 'RCK', name: 'RAJIV CHOWK', hi: 'राजीव चौक', osmName: 'Rajiv Chowk' },
   { code: 'VW', name: 'VISHWAVIDYALAYA', osmName: 'Vishwa Vidyalaya' },
   { code: 'NPPR', name: 'NORTH PITAMPURA', osmName: 'Haiderpur Village' },
   { code: 'PTP', name: 'MADHUBAN CHOWK (earlier PITAMPURA)', osmName: 'Madhuban Chowk' },
@@ -19,6 +19,8 @@ test('matches names, OSM spellings and codes, ignoring case, spaces and punctuat
   assert.deepEqual(codes('madhuban chowk earlier'), ['PTP']);
   assert.deepEqual(codes('xyz'), []);
   assert.deepEqual(codes('  '), []);
+  assert.deepEqual(codes('राजीव'), ['RCK']);  // DMRC's Hindi name
+  assert.deepEqual(codes('चौक'), ['RCK']);
 });
 
 test('best first: exact, then starts with, then a word starting with it, then anywhere', () => {

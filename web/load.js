@@ -96,7 +96,7 @@ export async function load(contrast) {
         built.set(key, shape);
         stations.push(shape);
         // One search entry per station code, with every line through it.
-        const entry = (index[st.properties.code] ||= { code: st.properties.code, name: st.properties.name, osmName: st.properties.osm_name,
+        const entry = (index[st.properties.code] ||= { code: st.properties.code, name: st.properties.name, hi: (network.stations[st.properties.code] || {}).name_hi, osmName: st.properties.osm_name,
           at: st.geometry.coordinates, bearing: shape.bearing, lines: [], of: [], colors: [], marks: [], changes: [], gates: [],
           hours: network.stations[st.properties.code] ? [network.stations[st.properties.code].opening_time, network.stations[st.properties.code].closing_time] : null });
         if (!entry.lines.includes(info[code].color_name)) { entry.lines.push(info[code].color_name); entry.of.push({ name: info[code].color_name, color, mark: lineMark(code) }); }

@@ -118,7 +118,12 @@ published timetable exists, so train positions are modelled.
   It counts the lifts and escalators and names the ones DMRC lists as not working (as of the
   network fetch), and lists the changes of line that the last train each way reaches too late
   for. A pink patch on each platform marks where the women's coach stops (none on Rapid Metro,
-  which has no women's coach). "I'm at a station" opens that station's card.
+  which has no women's coach). "I'm at a station" opens that station's card. The card gives the
+  station's Hindi name, and from DMRC: its gates (step-free or not, closed), parking, toilets,
+  drinking water, ATMs, medical help, ticket machines, food and police, nearby places with walking
+  minutes, and the station's phone numbers. The fare with a smart card is beside the token fare
+  (10% off, 20% leaving off peak Monday to Saturday), and on Republic Day, Independence Day and
+  Gandhi Jayanti the fares are Sunday's.
 - **Plan a trip**: from the panel or a station's card, the fastest way between two stations by the
   map's clock and the timetable it runs (`web/plan.js`: every train's hop between stops, scanned in
   order of leaving), with DMRC's walking time at each change of line (two minutes where DMRC gives
@@ -172,7 +177,8 @@ flowchart LR
 
 | Source | What it gives | Where it lands | As of |
 |---|---|---|---|
-| DMRC's website API (undocumented) | 254 stations, each line's station order, station-to-station run times | `data/network.json` | 2026-11-17 |
+| DMRC's website API (undocumented) | 254 stations with their Hindi names, each line's station order, station-to-station run times | `data/network.json` | 2026-12-03 |
+| DMRC's website API (undocumented) | Each station's gates, parking, facilities, nearby places and phone numbers | `data/station_details.json` | 2026-12-03 |
 | OpenStreetMap, through Overpass | Track geometry, stop positions, platform outlines, tunnel and viaduct stretches | `data/track/*.geojson` | 2026-11-24 (Blue Line 2026-11-18) |
 | OpenStreetMap, through Overpass | Station entrances (railway=subway_entrance) and their gate numbers | `data/entrances.json` | 2026-11-26 |
 | OpenStreetMap, through Overpass | Tail tracks and crossovers past 10 line ends' platforms, as a way for trains to turn back | `data/turnbacks.json` | 2026-12-02 |
