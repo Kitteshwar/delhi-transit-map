@@ -298,8 +298,10 @@ at "Interaction".
 
 ## Round 3: speed
 
-- [ ] A smaller `schedule.json` (659 KB): departures as minute offsets, or a binary form.
-- [ ] Build the trip planner's timetable when the card opens, or in a worker, not on the first plan
+- [x] A smaller `schedule.json`: written compactly, 653 KB to 258 KB (22 KB gzipped, as Pages sends
+  it, from 31 KB). Minute offsets would lose the seconds 12,247 of the 15,966 departures carry; second
+  offsets would take it to 6.5 KB gzipped, not worth changing five readers and writers for 15 KB.
+- [x] Build the trip planner's timetable when the card opens, or in a worker, not on the first plan
   (about 100 ms).
 
 ## Round 3: engineering and upkeep

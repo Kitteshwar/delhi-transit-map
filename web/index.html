@@ -997,6 +997,7 @@ Promise.all([load(contrast, f => loading(f * 0.9)), new Promise(r => map.once('s
     $('trip').classList.remove('folded');
     planTrip(false);
     (st || $('tripFrom').value ? $('tripTo') : $('tripFrom')).focus({ preventScroll: true });
+    (window.requestIdleCallback || setTimeout)(() => plannerFor(state.day));  // built (about 60 ms) while the names are typed, not on the first plan
   };
   const closeTrip = () => { $('trip').hidden = true; journey = null; showJourney(); };
   $('tripOpen').addEventListener('click', () => openTrip(card.st));

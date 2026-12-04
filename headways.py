@@ -108,7 +108,7 @@ def main(argv=None):
                   f"most trains running at once {peak} ({run / 60:.0f} min end to end)", file=sys.stderr)
         out["lines"][key] = entry
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(out, indent=1))
+    args.out.write_text(json.dumps(out, separators=(',', ':')))  # compact, as fetch_dmrc_timetable.py writes it
     print(f"wrote {args.out} ({out['status']})", file=sys.stderr)
 
 

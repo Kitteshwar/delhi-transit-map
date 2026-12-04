@@ -255,7 +255,7 @@ def main(argv=None):
                     generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
                     source=f"DMRC journey planner, {dates['weekday']} (weekday), {dates['saturday']} and {dates['sunday']}",
                     dates=dates, sources=sources)
-    args.schedule.write_text(json.dumps(schedule, indent=1))
+    args.schedule.write_text(json.dumps(schedule, separators=(',', ':')))  # compact: 258 KB, not 653 KB indented
     print(f"wrote {args.schedule}: {real} of {len(sources)} directions from DMRC", file=sys.stderr)
     return 0
 
