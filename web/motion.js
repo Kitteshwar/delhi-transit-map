@@ -177,6 +177,29 @@ export function turnbacks(arrive, leave, least = 120, most = 1200) {
   return out;
 }
 
+// When each train turning back at one end starts each stretch of its turn (seconds of the day), so
+// that none runs onto a spot another still stands on: the stops between stretches (a tail track to
+// change ends on, the far side of a loop) and, last, the platform it leaves from. trains, in turn:
+// {left: when it leaves the platform it came in to, by: when it is due at the one it leaves from,
+// before: when the train ahead leaves that one}; legs: each stretch's {time, stay: its least stand
+// before it}. gap: seconds from one train leaving a spot to the next reaching it. A train that cannot
+// keep the gap and be on time keeps to time.
+export function turnTimes(trains, legs, gap = 30) {
+  const rest = legs.map((_, i) => legs.slice(i).reduce((n, l, j) => n + l.time + (j ? l.stay : 0), 0));  // stretch i's start to the platform
+  let ahead = null;
+  return trains.map(({ left, by, before }) => {
+    const starts = [];
+    let end = left;
+    legs.forEach((leg, i) => {
+      const clear = i < legs.length - 1 ? (ahead ? ahead[i + 1] : -Infinity) : before;
+      const t = Math.max(end + leg.stay, Math.min(clear + gap - leg.time, by - rest[i]));
+      starts.push(t);
+      end = t + leg.time;
+    });
+    return (ahead = starts);
+  });
+}
+
 // Passengers arriving at one platform each second at time of day t: busiest in the 08-10 and 17-20
 // peaks. A guess at the shape of the day, not DMRC's counts.
 const RATE = [[18000, 0.01], [27000, 0.12], [36000, 0.12], [43200, 0.05], [61200, 0.05], [64800, 0.12], [72000, 0.12], [79200, 0.03], [90000, 0]];

@@ -322,7 +322,7 @@
 </main>
 <script type="module">
 import * as maplibregl from './vendor/maplibre-gl.mjs';
-import { plan, profile, along, trainFront, doorsAt, nextDepartures, tripSpan, ringTurns, secs, clockSecs, slice, trainLength, nightAt, waiting, countRunning, arrivals, turnbacks, DWELL } from './motion.js';
+import { plan, profile, along, trainFront, doorsAt, nextDepartures, tripSpan, ringTurns, secs, clockSecs, slice, trainLength, nightAt, waiting, countRunning, arrivals, turnbacks, turnTimes, DWELL } from './motion.js';
 import { heights, crossings, viaduct, pierClear, interchangeLink, entranceLink, stationShape, leftOf, splay, ISLAND_G, carPoses, trackSections, smooth, ringSeam, heightAt, inTunnel, turnLoop, osmTurn, ribbon } from './scene.js';
 import { findStations } from './search.js';
 import { connections, changes, fastest } from './plan.js';
@@ -559,6 +559,7 @@ Promise.all([load(contrast, f => loading(f * 0.9)), new Promise(r => map.once('s
       d.hold = { ...d.hold, [day]: [] };
       d.next = { ...d.next, [day]: [] };
       d.looped = { ...d.looped, [day]: [] };
+      d.turnAt = { ...d.turnAt, [day]: [] };
       const me = d.dir === 'forward' ? 'f' : 'b', them = me === 'f' ? 'b' : 'f';
       d.deps[day].forEach((dep, k) => {
         const [a, b] = tripOn(d, k, day);
@@ -568,7 +569,7 @@ Promise.all([load(contrast, f => loading(f * 0.9)), new Promise(r => map.once('s
     });
     for (const { arrive, leave } of at.values()) {
       // Time to stand, run round the loop and stand again: 3 dwells and the run.
-      const least = Math.max(120, ...arrive.map(x => (x[3] ? 3 * DWELL + x[3].time + 10 : 0)));
+      const least = Math.max(120, ...arrive.map(x => (x[3] ? 3 * DWELL + x[3].time + 10 : 0))), turning = new Map();
       turnbacks(arrive.map(x => x[2]), leave.map(x => x[2]), least).forEach((j, i) => {
         if (j === null) return;
         const [di, k, , loop] = arrive[i], [dj, kj, t] = leave[j], d = dirs[di], until = t - DWELL - d.deps[day][k];
@@ -576,7 +577,15 @@ Promise.all([load(contrast, f => loading(f * 0.9)), new Promise(r => map.once('s
         Object.assign(d.hold[day], { [k]: until });
         d.next[day][k] = [dj, kj];
         d.looped[day][k] = !!loop && loop.to === dirs[dj];
+        if (d.looped[day][k]) (turning.get(d) || turning.set(d, []).get(d)).push({ k, left: d.deps[day][k] + tripSpan(d.p, ...tripOn(d, k, day))[1], by: t - DWELL, before: Math.max(-Infinity, ...leave.map(x => x[2]).filter(x => x < t)) });
       });
+      // They wait their turn: none runs on to the far side of the loop (or the tail track), or into the
+      // platform, before the train ahead has left it. turnAt: when each stretch starts, from leaving.
+      for (const [d, list] of turning) {
+        const legs = d.loopOut.phases.map((ph, i, all) => ({ time: ph.time, stay: i ? ph.t0 - all[i - 1].t0 - all[i - 1].time : 0 }));
+        list.sort((a, b) => a.by - b.by);
+        turnTimes(list, legs).forEach((starts, i) => { d.turnAt[day][list[i].k] = starts.map(x => x - list[i].left); });
+      }
     }
   }
   const hold = (d, k) => (d.hold && d.hold[state.day][k]) || null;
@@ -1015,9 +1024,9 @@ Promise.all([load(contrast, f => loading(f * 0.9)), new Promise(r => map.once('s
     const tau = state.t - d.deps[state.day][k] - lateOf(d, k), sp = span(d, k), h = hold(d, k);
     if (h !== null && tau > sp[1] && tau <= h) {
       const L = d.looped[state.day][k] && d.loopOut, run = tau - sp[1];
-      if (L) {  // turning back past the end: the phase it is in, or the last
-        const ph = [...L.phases].reverse().find(x => run >= x.t0) || L.phases[0];
-        return { tau: sp[1], front: ph.sIn + along(ph.run, run - ph.t0), path: ph, moving: run >= ph.t0 && run < ph.t0 + ph.time };
+      if (L) {  // turning back past the end: the stretch it is on, each started when its way is clear (turnAt)
+        const starts = d.turnAt[state.day][k], i = Math.max(0, starts.findLastIndex(x => run >= x)), ph = L.phases[i], t0 = starts[i];
+        return { tau: sp[1], front: ph.sIn + along(ph.run, run - t0), path: ph, moving: run >= t0 && run < t0 + ph.time };
       }
       return { tau: sp[1], front: trainFront(d.p, sp[1], ...sp), turned: true };  // changing ends
     }

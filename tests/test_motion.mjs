@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { profile, along, plan, trainFront, doorsAt, DOOR_S, nextDepartures, tripSpan, countRunning, ringTurns, turnbacks, nightAt, arrivals, waiting, secs, clockSecs, trainLength, DWELL, CAR_M, GAP_M } from '../web/motion.js';
+import { profile, along, plan, trainFront, doorsAt, DOOR_S, nextDepartures, tripSpan, countRunning, ringTurns, turnbacks, turnTimes, nightAt, arrivals, waiting, secs, clockSecs, trainLength, DWELL, CAR_M, GAP_M } from '../web/motion.js';
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} != ${b}`);
 
@@ -162,4 +162,19 @@ test('clockSecs reads a clock time in the service day, 05:00 to 01:00', () => {
   assert.equal(clockSecs('00:30'), 24.5 * 3600);  // the night after
   assert.equal(clockSecs('01:00'), 90000);
   for (const bad of ['01:01', '04:59', '03:00', '12:60', '24:00', '', '12:3', 'noon']) assert.equal(clockSecs(bad), null, bad);
+});
+
+test('a turning train waits part way round until the train ahead has left the platform', () => {
+  const legs = [{ time: 50, stay: 0 }, { time: 50, stay: 0 }];
+  // The first goes straight round and stands at the platform until it leaves at 1030.
+  const [one, two] = turnTimes([{ left: 0, by: 1000, before: -Infinity }, { left: 100, by: 1300, before: 1030 }], legs);
+  assert.deepEqual(one, [0, 50]);
+  assert.deepEqual(two, [100, 1010]);  // round to the far side at 150, on at 1010: in 30 s after the first left
+  // Nothing ahead: straight round, with the least stand between stretches.
+  assert.deepEqual(turnTimes([{ left: 5, by: 900, before: 0 }], [{ time: 40, stay: 0 }, { time: 40, stay: 60 }]), [[5, 105]]);
+  // Not on the far side before the train ahead has moved off it.
+  const [, late] = turnTimes([{ left: 0, by: 400, before: -Infinity }, { left: 10, by: 1000, before: 430 }], [{ time: 50, stay: 0 }, { time: 50, stay: 300 }]);
+  assert.ok(late[0] + 50 >= 350 + 30, `reaches the far side at ${late[0] + 50}`);
+  // Due before the platform is clear: keeps to time.
+  assert.deepEqual(turnTimes([{ left: 100, by: 1050, before: 1030 }], legs)[0], [100, 1000]);
 });

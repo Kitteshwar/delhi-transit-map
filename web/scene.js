@@ -412,7 +412,7 @@ export function turnLoop(a, b, keepA, keepB) {
   const across = d => [zA + (zB - zA) * d / midS[midS.length - 1], deep];
   const H = sample(s[s.length - 1], d => (d <= lenA ? [heightAt(a.H, startA + d), inTunnel(a.H, startA + d)]
     : d >= offB ? [heightAt(b.H, d - offB), inTunnel(b.H, d - offB)] : across(d - lenA)));
-  return { coords, s, H, sIn: a.front - startA, sOut: offB + b.front,
+  return { coords, s, H, sIn: a.front - startA, sOut: offB + b.front, sFar: lenA + midS[midS.length - 1] / 2,
            piece: { coords: mid.map(ll), s: midS, H: sample(midS[midS.length - 1], across) } };
 }
 

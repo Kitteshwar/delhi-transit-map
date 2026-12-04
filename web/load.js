@@ -120,11 +120,12 @@ export async function load(contrast, progress = () => {}) {
     if (!e || d.stops[d.stops.length - 1].code !== e.stops[0].code) continue;
     const keep = trainLength(d.cars) + 40, A = { coords: d.coords, s: d.s, H: d.H, front: d.p.front[d.p.front.length - 1] }, B = { coords: e.coords, s: e.s, H: e.H, front: e.p.front[0] };
     const osm = turnbacks.ends.find(x => x.line === d.code && x.pattern === d.pattern && x.arrive === d.dir);
-    const std = !osm && turnLoop(A, B, keep, keep), t = osm ? osmTurn(A, B, osm.legs, osm.skip || 0, keep, keep) : std && { phases: [std], pieces: [std.piece] };
+    // A standard loop in two stretches, to its far side and on round, so a train can wait there for the platform.
+    const std = !osm && turnLoop(A, B, keep, keep), t = osm ? osmTurn(A, B, osm.legs, osm.skip || 0, keep, keep) : std && { phases: [{ ...std, sOut: std.sFar }, { ...std, sIn: std.sFar }], pieces: [std.piece] };
     if (!t) continue;
     let clock = 0;
     const phases = t.phases.map((ph, i) => {
-      const time = Math.round((ph.sOut - ph.sIn) / 6 + 15), t0 = clock + (i ? CHANGE_ENDS : 0);
+      const time = Math.round((ph.sOut - ph.sIn) / 6 + 15), t0 = clock + (i && osm ? CHANGE_ENDS : 0);
       clock = t0 + time;
       return { ...ph, t0, time, run: profile(ph.sOut - ph.sIn, time) };
     });
