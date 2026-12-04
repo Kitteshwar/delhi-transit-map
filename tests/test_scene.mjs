@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { heights, crossings, LEVEL_M, heightAt, inTunnel, ribbon, carPoses, trackSections, viaduct, pierClear, interchangeLink, entranceLink, splay, lean, leftOf, ISLAND_G, STACK_M, LIFT_OUT_M, stationShape, smooth, ringSeam, DECK_M, DEPTH_M, RAMP_M, STEP, CAR_W, turnLoop, LOOP_R, osmTurn } from '../web/scene.js';
+import { heights, crossings, LEVEL_M, heightAt, inTunnel, ribbon, carPoses, trackSections, viaduct, pierClear, interchangeLink, entranceLink, splay, lean, leftOf, ISLAND_G, STACK_M, LIFT_OUT_M, stationShape, smooth, ringSeam, DECK_M, DEPTH_M, RAMP_M, STEP, CAR_W, turnLoop, LOOP_R, osmTurn, beamAhead } from '../web/scene.js';
 import { CAR_M, GAP_M, BOGIE_M, TRAIN_M, plan, slice } from '../web/motion.js';
 
 const M = 6371008.8 * Math.PI / 180, KX = M * Math.cos(28.6 * Math.PI / 180);
@@ -305,4 +305,22 @@ test('a turn on OSM\'s track: out past the crossover, change ends, back over it 
   const loop = osmTurn(a, b, [[P(2, 0), P(30, 100), P(0, 150), P(-30, 100), P(-2, 0)]], 0, 200, 200);
   assert.equal(loop.phases.length, 1);
   near(at(loop.phases[0], loop.phases[0].sOut)[0], -2, 0.01);
+});
+
+test('the headlamp pool lies along the track ahead: the whole 30 m on the straight, shorter round a bend', () => {
+  const k = 1 / M, east = x => [77 + x / (M * Math.cos(28.6 * Math.PI / 180)), 28.6], ll = (x, y) => [east(x)[0], 28.6 + y * k];
+  const way = pts => { const coords = pts.map(([x, y]) => ll(x, y)), s = [0]; for (let i = 1; i < pts.length; i++) s.push(s[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return { coords, s }; };
+  // Straight east: the whole pool, straight on.
+  const st = way([[0, 0], [200, 0]]), [len, turn] = beamAhead(st.coords, st.s, 50, ll(31.6, 0), ll(46.4, 0));
+  near(len, 1, 1e-9); near(turn, 0, 1e-6);
+  // A right angle 10 m past the front: the pool stops at the bend, straight on.
+  const kink = way([[0, 0], [60, 0], [60, -100]]), [l2, t2] = beamAhead(kink.coords, kink.s, 50, ll(31.6, 0), ll(46.4, 0));
+  near(l2, 10 / 30, 1e-9); near(t2, 0, 1e-6);
+  // The car still on the leg before a kink (45 degrees, 3 m ahead): turned to the track it runs on to.
+  const leg = way([[0, 0], [53, 0], [153, -100]]), [l3, t3] = beamAhead(leg.coords, leg.s, 50, ll(31.6, 0), ll(46.4, 0));
+  assert.ok(l3 < 1 && t3 < -0.25, `${l3} ${t3}`);
+  // Round a 60 m circle, to the left: shorter than 30 m, turned left.
+  const R = 60, circle = way(Array.from({ length: 200 }, (_, i) => [R * Math.sin(i / 100), R - R * Math.cos(i / 100)]));
+  const [l4, t4] = beamAhead(circle.coords, circle.s, 60, ...[41.6, 56.4].map(d => ll(R * Math.sin(d / R), R - R * Math.cos(d / R))));
+  assert.ok(l4 === 0.5 && t4 > 0, `${l4} ${t4}`);  // 15 m: 15^2 / (8 R) is 0.47 m off the rails, 20 m would be 0.83
 });

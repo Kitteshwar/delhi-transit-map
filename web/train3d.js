@@ -788,7 +788,7 @@ export function trainLayer(map, origin) {
     if (mesh.count < mesh.instanceMatrix.count) mesh.setMatrixAt(mesh.count++, matrix);
   };
   // Fill the car meshes for this frame: all as boxes when vp is null, else only those in its view.
-  const slid = new THREE.Matrix4(), slide = new THREE.Matrix4(), spun = new THREE.Matrix4(), wheelAt = new THREE.Matrix4(), turn = new THREE.Matrix4(), riderAt = new THREE.Matrix4();
+  const slid = new THREE.Matrix4(), slide = new THREE.Matrix4(), spun = new THREE.Matrix4(), wheelAt = new THREE.Matrix4(), turn = new THREE.Matrix4(), riderAt = new THREE.Matrix4(), aim = new THREE.Matrix4();
   const drawCars = (vp, width, height) => {
     for (const mesh of Object.values(meshes)) mesh.count = 0;
     const tint = (mesh, colour, at = c.r) => { mesh.setColorAt(mesh.count, colour); put(mesh, at); };
@@ -823,7 +823,10 @@ export function trainLayer(map, origin) {
       if (c.panto && c.moving && sparkAt(c.train, c.car, clock)) put(meshes.sparks, c.r);
       if (c.b.z < -2) {  // in tunnel
         put(meshes.glow, c.r);
-        if (c.lead && !c.turned) put(meshes.beam, c.r);
+        if (c.lead && !c.turned) {  // laid along the track ahead (scene.js beamAhead): turned about the cab front, cut short
+          const [scale, angle] = c.beam, x0 = BODY_HALF + 0.3;
+          put(meshes.beam, aim.multiplyMatrices(c.r, turn.makeTranslation(x0, 0, 0)).multiply(turn.makeRotationZ(angle)).multiply(turn.makeScale(scale, 1, 1)).multiply(turn.makeTranslation(-x0, 0, 0)));
+        }
       }
       for (let i = 0, n = Math.round(c.load * RIDER_SPOTS.length); i < n; i++) {
         meshes.riders.setColorAt(meshes.riders.count, CLOTHES[RIDER_SPOTS[i].c]);
@@ -1139,7 +1142,7 @@ export function trainLayer(map, origin) {
         // Doors open on the platform side, p.side of the way the train runs (1 left), the car's own
         // other side when it is turned round.
         Object.assign(c, { train: p.train ?? null, car: p.car, ladies: p.ladies !== false, moving: !!p.moving, turned: !!p.turned, load: p.load || 0, lead: p.lead, last: p.last, panto: !p.thirdRail && hasPantograph(p.car, p.cars), livery: livery(p.color || '#3b76c0'),
-                           open: p.open || 0, doorSide: (flip ? -1 : 1) * (p.side || 1), spin: (flip ? -1 : 1) * (p.s || 0) / WHEEL_R });
+                           open: p.open || 0, beam: p.beam || [1, 0], doorSide: (flip ? -1 : 1) * (p.side || 1), spin: (flip ? -1 : 1) * (p.s || 0) / WHEEL_R });
         return c;
       });
       map.triggerRepaint();

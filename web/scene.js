@@ -154,9 +154,26 @@ export function carPoses(coords, s, front, H, cars = CARS, wrap = null) {
     if (mid - CAR_M / 2 < 0) continue;
     const a = mid - BOGIE_M, b = mid + BOGIE_M;
     poses.push({ rear: slice(coords, s, a, a)[0], front: slice(coords, s, b, b)[0], zRear: heightAt(H, a), zFront: heightAt(H, b),
-                 car: j, cars, lead: j === 0, last: j === cars - 1, s: mid, roll: lean(coords, s, a, b) });
+                 car: j, cars, lead: j === 0, last: j === cars - 1, s: mid, roll: lean(coords, s, a, b),
+                 ...(j === 0 && heightAt(H, b) < -2 && { beam: beamAhead(coords, s, mid + CAR_M / 2, slice(coords, s, a, a)[0], slice(coords, s, b, b)[0]) }) });
   }
   return poses;
+}
+
+// In tunnel, where the lead car's headlamps light the track: the longest chord along it from the
+// car's front (front, a distance on s), up to 30 m, that stays within 0.6 m of the rails, so the pool
+// follows a curve, or stops short of a sharp bend, instead of shining on through the tunnel wall.
+// rear and fore: the car's bogie pivots ([lon, lat]). Returns [the chord's share of the 30 m, its
+// turn from the car's heading in radians, positive to the left].
+export function beamAhead(coords, s, front, rear, fore) {
+  const kx = M_PER_DEG * Math.cos(fore[1] * Math.PI / 180), xy = ([lon, lat]) => [(lon - fore[0]) * kx, (lat - fore[1]) * M_PER_DEG];
+  const at = d => xy(slice(coords, s, d, d)[0]), r = xy(rear), car = Math.atan2(-r[1], -r[0]), p = at(front);
+  for (let L = 30; ; L -= 5) {
+    const q = at(front + L), dx = q[0] - p[0], dy = q[1] - p[1], n = Math.hypot(dx, dy) || 1;
+    let off = 0;
+    for (let d = 2.5; d < L; d += 2.5) { const m = at(front + d); off = Math.max(off, Math.abs((m[0] - p[0]) * dy - (m[1] - p[1]) * dx) / n); }
+    if (off <= 0.6 || L <= 5) { const turn = Math.atan2(dy, dx) - car; return [L / 30, Math.atan2(Math.sin(turn), Math.cos(turn))]; }
+  }
 }
 
 // How far a car between a and b leans into the curve there, radians about its length (negative: to
