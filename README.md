@@ -22,6 +22,13 @@ published timetable exists, so train positions are modelled.
   other, then the stations and the trains fade in, with one line saying what it shows (with
   reduced motion, all of it at once). Trains running now is the panel's big number. Play the day runs 05:00 to
   01:00 in a minute over the whole network. Zoomed out, each train is a dot in its line's colour.
+- **Save a video**: plays the day and records the map as it runs, saved as a WebM (MP4 in Safari)
+  when the day ends or you stop it.
+- **Type a time** in the box beside the slider; Space plays and pauses, and the left and right
+  arrows step the clock a minute (ten with Shift).
+- **Install it as an app** from the browser's menu; it keeps working offline.
+- **Embed it**: `web/?embed` is the map alone, without the panel, for an iframe in another page.
+- **Report a wrong time** (in About) opens a GitHub issue with the link to the view you are looking at.
 - **Save a picture**: a PNG of the map beside the panel, with the time, the timetable day and the
   trains running in a strip below it, and the credits.
 - **Share a view**: the address carries the time, day, camera and the open station or followed

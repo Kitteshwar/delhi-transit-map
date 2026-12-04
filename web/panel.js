@@ -34,7 +34,7 @@ let sheetDrag = false;  // the map's padding waits until the sheet settles
 export const phone = () => matchMedia('(max-width: 600px)').matches;
 export function layout() {
   if (sheetDrag) return;
-  const open = !$('panel').classList.contains('min'), h = $('panel').offsetHeight;
+  const open = !$('panel').classList.contains('min') && !document.documentElement.classList.contains('embed'), h = $('panel').offsetHeight;
   document.body.classList.toggle('rail', open && !phone());
   document.documentElement.style.setProperty('--sheet', `${phone() ? h : 0}px`);
   if (window.map) window.map.setPadding(phone() ? { left: 0, bottom: h } : { left: open ? 340 : 0, bottom: 0 });

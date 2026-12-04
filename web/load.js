@@ -24,9 +24,12 @@ const CONTRAST = { LN1: '#b3191f', LN2: '#8a6a00', LN3: '#1f5fb0', LN4: '#1f5fb0
 
 // One entry per line, pattern and direction (track, heights, trip plan, departures), plus the static scene.
 // Every line with a timetable is drawn; schedule key "LN5:1" is LN5's second pattern.
-export async function load(contrast) {
+// progress(f) hears the share of the files loaded so far, 0 to 1.
+export async function load(contrast, progress = () => {}) {
+  let done = 0, total = 10 + 14;  // the ten files below and a track per line, counted exactly once the lines are known
+  const got = x => { progress(++done / total); return x; };
   const [schedule, consists, network, entrances, facts, places, turnbacks, fareTables, nmrc, walks] = await Promise.all(
-    ['../data/schedule.json', '../config/consists.json', '../data/network.json', '../data/entrances.json', '../data/stations.json', '../data/places.json', '../data/turnbacks.json', '../data/fares.json', '../data/nmrc.json', '../data/walks.json'].map(getJson));
+    ['../data/schedule.json', '../config/consists.json', '../data/network.json', '../data/entrances.json', '../data/stations.json', '../data/places.json', '../data/turnbacks.json', '../data/fares.json', '../data/nmrc.json', '../data/walks.json'].map(u => getJson(u).then(got)));
   // Noida Metro's Aqua Line (NMRC's timings, see fetch_nmrc_timetable.py), in DMRC's shapes.
   Object.assign(network.stations, nmrc.stations);
   network.lines.push(...nmrc.lines);
@@ -36,7 +39,8 @@ export async function load(contrast) {
   if (contrast) for (const l of network.lines) if (CONTRAST[l.code]) l.color = CONTRAST[l.code];
   const info = Object.fromEntries(network.lines.map(l => [l.code, l]));
   const codes = [...new Set(Object.keys(schedule.lines).map(k => k.split(':')[0]))];
-  const tracks = await Promise.all(codes.map(c => getJson(`../data/track/${c}.geojson`)));
+  total = 10 + codes.length;
+  const tracks = await Promise.all(codes.map(c => getJson(`../data/track/${c}.geojson`).then(got)));
   // Where two lines cross at the same level one goes over or under the other: found across all tracks at once.
   const allTracks = tracks.flatMap(fc => fc.features.filter(f => f.properties.kind === 'track'));
   const bumps = new Map(crossings(allTracks.map(f => ({ line: f.properties.line, coords: f.geometry.coordinates,

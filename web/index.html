@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Delhi Metro, on its timetable</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#1c2b39">
 <!-- MapLibre GL JS 6.20.0, as unpkg served it (same hashes); it loads maplibre-gl-worker.mjs beside it -->
 <link rel="stylesheet" href="vendor/maplibre-gl.css" integrity="sha384-S+OnE5M4U3Qc2nR0RgljGrVs06xqfRg8L7uFk/pOF5+sRuSDG4oKkqKZmFrx7w09">
 <link rel="modulepreload" href="vendor/maplibre-gl.mjs" integrity="sha384-DuR2y8bnIeEFo3Tp4r2J9SqN197QwqqBnSWgug70FtayOT+CtRKoHOrv2kU7KNI8">
@@ -78,7 +82,16 @@
   #intro small { display: block; margin-top: 6px; font-size: 15px; font-weight: 400; color: var(--soft); }
   .soft { color: var(--soft); }
   .note { color: var(--red); font-size: 12px; margin: 4px 0 6px; }
-  #slider { width: 100%; margin: 4px 0; accent-color: var(--ink); }
+  .scrub { display: flex; gap: 8px; align-items: center; }
+  #slider { flex: 1; min-width: 0; margin: 4px 0; accent-color: var(--ink); }
+  #timeBox { height: 28px; padding: 0 6px; border: 1px solid var(--rail); border-radius: 6px; background: var(--fill); font-variant-numeric: tabular-nums; }
+  #timeBox:focus { background: var(--paper); border-color: var(--soft); }
+  /* Loading: a slate hairline across the top while the data loads and the 3D builds. */
+  #loading { position: fixed; top: 0; left: 0; right: 0; z-index: 3; height: 3px; pointer-events: none; transition: opacity .4s; }
+  #loading > div { height: 100%; width: 0; background: var(--ink); transition: width .2s; }
+  #loading.done { opacity: 0; }
+  /* Embed (?embed): the map alone, for putting it in another page. */
+  .embed #panel { display: none; }
   /* The day as a histogram of trains running, over the slider that sets the time. */
   #busy { display: block; width: 100%; height: 26px; margin: 8px 0 -2px; cursor: pointer; }
   .row { display: flex; gap: 6px 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
@@ -159,7 +172,7 @@
   #trip .dir { flex: 1; min-width: 0; }
   #trip .dir .small { display: block; margin: 0; }
   #trip .close { position: absolute; top: 8px; right: 8px; }
-  @media (prefers-reduced-motion: reduce) { #intro, .icon svg { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { #intro, .icon svg, #loading, #loading > div { transition: none; } }
   body.rail #intro, body.rail #follow { left: calc(50% + 170px); }  /* centred on the map beside the rail */
   body.rail #follow { width: min(560px, calc(100% - 364px)); }
   #prefs label { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
@@ -210,6 +223,7 @@
 </style>
 </head>
 <body>
+<div id="loading" role="progressbar" aria-label="Loading the map" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
 <div id="map" role="region" aria-label="Map of the trains and stations"></div>
 <p id="intro" role="status" hidden>Every Delhi Metro and Noida Metro train, where the timetable has it now.<small id="introCount"></small></p>
 <section id="card" aria-labelledby="cardName" hidden></section>
@@ -247,7 +261,8 @@
   <div id="source" class="note">Timetable estimated, not DMRC's. Train positions are modelled.</div>
   <div id="weather" class="small" hidden></div>
   <canvas id="busy" role="img" aria-label="Trains running through the day"></canvas>
-  <input id="slider" type="range" min="18000" max="90000" step="60" aria-label="Time of day">
+  <div class="scrub"><input id="slider" type="range" min="18000" max="90000" step="60" aria-label="Time of day">
+    <input id="timeBox" type="time" step="60" aria-label="Go to a time" title="Type a time, 05:00 to 01:00"></div>
   <div class="row">
     <div id="speed" class="seg" role="radiogroup" aria-label="Speed">
       <label><input type="radio" name="speed" value="1" checked><span>1&times;</span></label>
@@ -266,7 +281,8 @@
     <button id="whole" class="link" type="button">Show the whole network</button>
     <button id="dayRun" class="link" type="button">Play the day</button>
     <button id="share" class="link" type="button">Copy a link to this view</button>
-    <button id="photo" class="link" type="button">Save a picture</button></div>
+    <button id="photo" class="link" type="button">Save a picture</button>
+    <button id="video" class="link" type="button" title="Plays the day and saves it as a video">Save a video</button></div>
   <h2 id="lines-title">Trains running</h2>
   <div id="lines-help" class="small">Each dot is a train, above its line one way and below it the other.</div>
   <ul id="counts" class="lines" aria-labelledby="lines-title"><li>Loading the timetable&hellip;</li></ul>
@@ -286,7 +302,7 @@
   <label><input id="calm" type="checkbox"> Reduce motion: trains paused until you press play, no camera flights</label>
   <label><input id="contrast" type="checkbox"> High-contrast line colours</label>
   <label><input id="dark" type="checkbox"> Dark theme</label>
-  <div class="small">Keyboard: Tab to the map, then arrows move it, + and &minus; zoom, and Shift with the arrows turns and tilts it.</div>
+  <div class="small">Keyboard: Space plays and pauses; &larr; and &rarr; step the clock a minute, ten with Shift. Tab to the map, then arrows move it, + and &minus; zoom, and Shift with the arrows turns and tilts it.</div>
   </details>
   <details id="more">
   <summary>About this map</summary>
@@ -297,6 +313,8 @@
   <div class="small">Underground sections are drawn at their depth, seen through the map. Click a station, or search for one,
     to fly to it. Right-drag (on a phone, two fingers) to tilt and turn. Hold still on the map to drop a pin and see the
     nearest station.</div>
+  <div class="small">Seen a train at a time the map does not show? <a id="report" href="https://github.com/kitteshwar/delhi-transit-map/issues/new" target="_blank" rel="noopener">Report a wrong time</a>:
+    it opens a GitHub issue with a link to this view, at this time.</div>
   <div class="small">Track and stations &copy; OpenStreetMap contributors; station order and run times from DMRC, and for the Aqua Line from NMRC.
     Viaduct height, tunnel depth, station buildings and cars are drawn to typical sizes; the livery is approximate.</div>
   </details>
@@ -304,14 +322,14 @@
 </main>
 <script type="module">
 import * as maplibregl from './vendor/maplibre-gl.mjs';
-import { plan, profile, along, trainFront, doorsAt, nextDepartures, tripSpan, ringTurns, secs, slice, trainLength, nightAt, waiting, countRunning, arrivals, turnbacks, DWELL } from './motion.js';
+import { plan, profile, along, trainFront, doorsAt, nextDepartures, tripSpan, ringTurns, secs, clockSecs, slice, trainLength, nightAt, waiting, countRunning, arrivals, turnbacks, DWELL } from './motion.js';
 import { heights, crossings, viaduct, pierClear, interchangeLink, entranceLink, stationShape, leftOf, splay, ISLAND_G, carPoses, trackSections, smooth, ringSeam, heightAt, inTunnel, turnLoop, osmTurn, ribbon } from './scene.js';
 import { findStations } from './search.js';
 import { connections, changes, fastest } from './plan.js';
 import { cabView, view } from './camera.js';
 import { reveal } from './story.js';
 import { project, timeAt, matchTrain, onTrack, nearestStation, toFront, metresApart } from './live.js';
-import { nearestDot, walkText, fade, lineMark, darkText } from './ui.js';
+import { nearestDot, walkText, fade, lineMark, darkText, clockStep } from './ui.js';
 import { setup as setupPanel, setMinimised, slide, layout, phone } from './panel.js';
 import { DAYS, fc, load, words } from './load.js';
 import { network as fareNetwork, route, routeFare, cardFare, holidayOn } from './fare.js';
@@ -325,7 +343,17 @@ if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.reg
 const DAY_OF_WEEK = ['sunday', 'weekday', 'weekday', 'weekday', 'weekday', 'weekday', 'saturday'];
 const END = 90000;  // 01:00 the next morning: the last trains have arrived
 const $ = id => document.getElementById(id);
+document.documentElement.classList.toggle('embed', new URLSearchParams(location.search).has('embed'));
 setupPanel({ calm: () => calm });
+// The loading bar, at f of the way (0 to 1); it fades out at 1.
+const loading = f => {
+  const bar = $('loading');
+  bar.hidden = false;
+  bar.classList.toggle('done', f >= 1);
+  bar.firstElementChild.style.width = `${Math.round(f * 100)}%`;
+  bar.setAttribute('aria-valuenow', Math.round(f * 100));
+  if (f >= 1) setTimeout(() => { if (bar.classList.contains('done')) bar.hidden = true; }, 400);
+};
 const ICONS = {  // fixed markup, no data in it
   pause: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2h3v10H3zM8 2h3v10H8z"/></svg>',
   play: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z"/></svg>',
@@ -352,9 +380,8 @@ function nowIst() {
 
 const shared = (() => {
   const q = new URLSearchParams(location.hash.slice(1)), out = {};
-  const t = /^(\d{1,2}):(\d{2})$/.exec(q.get('t') || '');
-  const secsOf = t && (+t[1] < 4 ? 24 + +t[1] : +t[1]) * 3600 + +t[2] * 60;  // 00:30 is the night after, as the clock shows it
-  if (t && secsOf >= 18000 && secsOf <= 90000) out.t = secsOf;
+  const t = clockSecs(q.get('t') || '');  // 00:30 is the night after, as the clock shows it
+  if (t !== null) out.t = t;
   if (DAYS.includes(q.get('d'))) out.day = q.get('d');
   const at = (q.get('at') || '').split(',').map(Number);
   if (at.length === 5 && at.every(Number.isFinite)) out.camera = { center: [at[0], at[1]], zoom: at[2], pitch: at[3], bearing: at[4] };
@@ -436,7 +463,8 @@ map.once('style.load', () => {
 });
 // The style, not 'load': that waits for the basemap's tiles, which never come if OpenFreeMap is down or
 // blocked, and the trains would never show.
-Promise.all([load(contrast), new Promise(r => map.once('style.load', r))]).then(([{ timetable: status_, asOf, places, fares, fareTables, stationInfo, interchanges, tracks, loops, dirs, scene, spines, stations, links, index, lines }]) => {
+Promise.all([load(contrast, f => loading(f * 0.9)), new Promise(r => map.once('style.load', r))]).then(([{ timetable: status_, asOf, places, fares, fareTables, stationInfo, interchanges, tracks, loops, dirs, scene, spines, stations, links, index, lines }]) => {
+  loading(1);  // the data is in; the 3D build later has its own run of the bar
   map.addSource('track', { type: 'geojson', data: fc([...tracks.flatMap(t => t.features.filter(f => f.properties.kind === 'track')),
     ...loops.map(l => ({ type: 'Feature', properties: { color: l.color }, geometry: { type: 'LineString', coordinates: l.coords } }))]) });
   // MapLibre extrusions cannot go below the street; the three.js layer draws what is under it.
@@ -466,11 +494,16 @@ Promise.all([load(contrast), new Promise(r => map.once('style.load', r))]).then(
   // from far out they are a pixel wide: built when the map first comes in past zoom 12, or once the
   // page has settled, so the trains show first.
   let built = false;
-  const build3d = () => {
+  const build3d = async () => {
     if (built) return;
     built = true;
+    // In steps, each after a frame is drawn, so the loading bar moves while it builds.
+    const step = f => { loading(f); return new Promise(r => requestAnimationFrame(() => setTimeout(r))); };
+    await step(0.1);
     trains.setTrack(spines);
+    await step(0.5);
     trains.setStations(stations, links);
+    await step(0.9);
     // Where the front coach, the women's coach, stops at each platform: a pink patch on the floor, from
     // half a metre in from the edge to 2 m in, along the 22 m of coach 1. Not on Rapid Metro.
     trains.setMarks(dirs.filter(d => d.ladies).flatMap(d => d.stops.flatMap((st, i) => {
@@ -479,6 +512,7 @@ Promise.all([load(contrast), new Promise(r => map.once('style.load', r))]).then(
       const ring = ribbon(slice(d.coords, d.s, f - 21.5, f - 0.5), 0.75, side * 2.9);
       return ring ? [{ ring, z: heightAt(d.H, f - 11) + 1.115 }] : [];
     })));
+    loading(1);
   };
   if (map.getZoom() >= 12) build3d();
   else {
@@ -751,6 +785,12 @@ Promise.all([load(contrast), new Promise(r => map.once('style.load', r))]).then(
     return `#${q.toString().replace(/%2C/g, ',').replace(/%3A/g, ':')}`;
   };
   function saveView() { history.replaceState(null, '', viewHash()); }
+  // Report a wrong time: a GitHub issue filled in with the link to this view, at this time.
+  $('report').addEventListener('click', e => {
+    const q = new URLSearchParams({ title: `Wrong time${card.st ? ` at ${words(card.st.name)}` : ''}, ${hhmm(state.t)} ${state.day}`,
+      body: `The view: ${location.href.split('#')[0] + viewHash(true)}\n\nWhat the map shows:\n\nWhat really happens, and where you saw it (on the platform, in DMRC's app):\n` });
+    e.currentTarget.href = `https://github.com/kitteshwar/delhi-transit-map/issues/new?${q}`;
+  });
   map.on('moveend', saveView);
   $('share').addEventListener('click', async () => {
     const link = location.href.split('#')[0] + viewHash(true);
@@ -1451,6 +1491,7 @@ Promise.all([load(contrast), new Promise(r => map.once('style.load', r))]).then(
     if (busy.key !== `${state.day} ${Math.floor(state.t / 300)}`) drawBusy();
     show($('clock'), hhmm(state.t));
     if (Number($('slider').value) !== Math.round(state.t / 60) * 60) $('slider').value = state.t;
+    if (document.activeElement !== $('timeBox') && $('timeBox').value !== hhmm(state.t)) $('timeBox').value = hhmm(state.t);
     $('dayType').querySelector(`input[value="${state.day}"]`).checked = true;
     const totals = groups.map(g => g.codes.reduce((n, c) => n + counts[c], 0)), most = Math.max(1, ...totals);
     const total = totals.reduce((a, b) => a + b, 0);
@@ -1562,9 +1603,9 @@ Promise.all([load(contrast), new Promise(r => map.once('style.load', r))]).then(
 
   // Play the day: 05:00 to 01:00 in a minute over the whole network, turning slowly; the counts tell
   // the story of the peaks. Dragging the map stops the turning, not the day.
-  let dayRun = false;
+  let dayRun = false, rec = null;
   const setSpeed = v => { state.speed = v; for (const r of $('speed').querySelectorAll('input')) r.checked = Number(r.value) === v; };
-  function endDay() { dayRun = false; map.stop(); setSpeed(1); $('dayRun').textContent = 'Play the day'; }  // stop() ends the turning
+  function endDay() { dayRun = false; map.stop(); setSpeed(1); $('dayRun').textContent = 'Play the day'; if (rec) rec.stop(); }  // stop() ends the turning
   $('dayRun').addEventListener('click', () => {
     if (dayRun) return endDay();
     stopFollow(); closeCard();
@@ -1575,6 +1616,25 @@ Promise.all([load(contrast), new Promise(r => map.once('style.load', r))]).then(
     $('dayRun').textContent = 'Stop the day';
     fly({ ...WHOLE, zoom: 10.6, pitch: 50, duration: 2500 });
     if (!calm) map.once('moveend', () => { if (dayRun) map.easeTo({ bearing: map.getBearing() + 90, duration: 58000, easing: x => x }); });
+  });
+  // Save a video: the map's canvas recorded while the day plays, saved when it ends or is stopped.
+  const kind = window.MediaRecorder && ['video/webm;codecs=vp9', 'video/webm', 'video/mp4'].find(k => MediaRecorder.isTypeSupported(k));
+  $('video').hidden = !kind || !map.getCanvas().captureStream;
+  $('video').addEventListener('click', () => {
+    if (rec) return endDay();
+    const chunks = [];
+    rec = new MediaRecorder(map.getCanvas().captureStream(30), { mimeType: kind });
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = () => {
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob(chunks, { type: kind })), download: `delhi-metro-${state.day}.${kind.includes('mp4') ? 'mp4' : 'webm'}` });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      rec = null;
+      $('video').textContent = 'Save a video';
+    };
+    if (!dayRun) $('dayRun').click();
+    rec.start(1000);
+    $('video').textContent = 'Stop and save the video';
   });
 
   // The opening: each line drawn from one end to the other in turn, over the whole network, then the
@@ -1595,6 +1655,21 @@ Promise.all([load(contrast), new Promise(r => map.once('style.load', r))]).then(
 
 $('slider').addEventListener('input', e => { state.t = Number(e.target.value); });
 $('play').addEventListener('click', () => { state.playing = !state.playing; showPlaying(); });
+// Space plays and pauses, and the arrows step the clock, while nothing on the page is selected (space
+// also on the map, whose own arrows move it).
+addEventListener('keydown', e => {
+  const onMap = e.target.classList?.contains('maplibregl-canvas'), step = clockStep(e.key, e.shiftKey);
+  if (e.ctrlKey || e.metaKey || e.altKey || (e.target !== document.body && !onMap)) return;
+  if (e.key === ' ') { e.preventDefault(); $('play').click(); }
+  else if (step && !onMap) { e.preventDefault(); state.t = Math.min(Math.max(state.t + step, 18000), END); }
+});
+// Type a time: the box beside the slider goes there once it holds a whole time.
+$('timeBox').addEventListener('change', e => {
+  const t = clockSecs(e.target.value);
+  e.target.setCustomValidity(t === null && e.target.value ? 'The timetable runs from 05:00 to 01:00' : '');
+  if (t !== null) state.t = t;
+  else if (e.target.value) e.target.reportValidity();
+});
 showPlaying();
 $('speed').addEventListener('change', e => { state.speed = Number(e.target.value); });
 $('dayType').addEventListener('change', e => { state.day = e.target.value; state.date = null; });  // a day type picked by hand: no holiday

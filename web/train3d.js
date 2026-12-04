@@ -1008,6 +1008,7 @@ export function trainLayer(map, origin) {
         world.add(mesh);
       }
       map.triggerRepaint();
+      if (marked.args) { marked.key = null; this.mark(marked.args); }  // a station marked before they were built
     },
     // The station whose outline holds the screen point (x, y) in CSS pixels, the smallest on screen
     // where they overlap; else, for a station too small to hit, the one drawn nearest within
@@ -1038,6 +1039,7 @@ export function trainLayer(map, origin) {
     // `selected` (its card is open), in each line's colour; null clears it.
     mark({ hover = null, selected = null }) {
       const code = hover || selected, key = `${code} ${!!hover}`;
+      marked.args = { hover, selected };
       if (marked.key === key) return;
       marked.key = key;
       if (marked.mesh) { world.remove(marked.mesh); marked.mesh.geometry.dispose(); marked.mesh = null; }

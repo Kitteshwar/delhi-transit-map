@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { profile, along, plan, trainFront, doorsAt, DOOR_S, nextDepartures, tripSpan, countRunning, ringTurns, turnbacks, nightAt, arrivals, waiting, secs, trainLength, DWELL, CAR_M, GAP_M } from '../web/motion.js';
+import { profile, along, plan, trainFront, doorsAt, DOOR_S, nextDepartures, tripSpan, countRunning, ringTurns, turnbacks, nightAt, arrivals, waiting, secs, clockSecs, trainLength, DWELL, CAR_M, GAP_M } from '../web/motion.js';
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} != ${b}`);
 
@@ -154,4 +154,12 @@ test('a train arriving at the end of its trip turns back to the next free depart
   assert.deepEqual(turnbacks([400, 100, 410], [700, 150, 300, 5000]), [0, 2, null]);
   assert.deepEqual(turnbacks([], [1, 2]), []);
   assert.deepEqual(turnbacks([0], [120]), [0]);
+});
+
+test('clockSecs reads a clock time in the service day, 05:00 to 01:00', () => {
+  assert.equal(clockSecs('05:00'), 18000);
+  assert.equal(clockSecs('9:05'), 9 * 3600 + 300);
+  assert.equal(clockSecs('00:30'), 24.5 * 3600);  // the night after
+  assert.equal(clockSecs('01:00'), 90000);
+  for (const bad of ['01:01', '04:59', '03:00', '12:60', '24:00', '', '12:3', 'noon']) assert.equal(clockSecs(bad), null, bad);
 });

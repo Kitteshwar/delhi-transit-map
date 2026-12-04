@@ -139,6 +139,14 @@ export function slice(coords, s, a, b) {
   return [pa, ...coords.slice(ia + 1, ib + 1), pb];
 }
 
+// A clock time as the page shows it ("05:00" to "01:00") in seconds of the service day, where after
+// midnight is the night after; null if it is not one, or outside the timetable's 05:00 to 01:00.
+export function clockSecs(hhmm) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm);
+  if (!m || +m[1] > 23 || +m[2] > 59) return null;
+  const s = (+m[1] < 4 ? 24 + +m[1] : +m[1]) * 3600 + +m[2] * 60;
+  return s >= 18000 && s <= 90000 ? s : null;
+}
 export function secs(hms) {
   const [h, m, x = 0] = hms.split(':').map(Number);
   return h * 3600 + m * 60 + x;

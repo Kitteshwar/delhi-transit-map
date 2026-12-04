@@ -30,6 +30,8 @@ export const fade = (hex, f) => `#${[1, 3, 5].map(i => Math.round(255 - (255 - p
 
 // The mark in a line's roundel: its DMRC line number (Blue's two codes are 3 and 4, an extension
 // keeps its line's), A for the Airport Express and R for Rapid Metro.
+// How far a key steps the clock: the left and right arrows a minute back or on, ten with Shift.
+export const clockStep = (key, shift) => ({ ArrowLeft: -1, ArrowRight: 1 })[key] * (shift ? 600 : 60) || 0;
 export const lineMark = code => ({ LN10: 'A', LN11: 'R', AQUA: 'N' })[code] || code.replace(/^LN(\d+).*$/, '$1');  // N: Noida Metro
 
 // Whether text on a #rrggbb background reads better dark than white (relative luminance over 0.4).

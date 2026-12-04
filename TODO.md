@@ -287,14 +287,14 @@ at "Interaction".
 
 ## Round 3: interaction and design
 
-- [ ] Install as an app: a web app manifest and icons, now that sw.js keeps the page offline.
-- [ ] Keyboard shortcuts: space to play and pause, arrow keys to step the clock.
-- [ ] Type a time: a time box beside the slider.
-- [ ] Embed mode: `?embed` hides the panel, for putting the map in a page.
-- [ ] Save a video: record the canvas while "Play the day" runs, beside "Save a picture".
-- [ ] Report a wrong time: a link in About that opens a GitHub issue filled in with the view's link.
+- [x] Install as an app: a web app manifest and icons, now that sw.js keeps the page offline.
+- [x] Keyboard shortcuts: space to play and pause, arrow keys to step the clock.
+- [x] Type a time: a time box beside the slider.
+- [x] Embed mode: `?embed` hides the panel, for putting the map in a page.
+- [x] Save a video: record the canvas while "Play the day" runs, beside "Save a picture".
+- [x] Report a wrong time: a link in About that opens a GitHub issue filled in with the view's link.
   Corrections without a server.
-- [ ] Loading progress: a bar while the 2.3 MB of data loads, and while the 3D builds.
+- [x] Loading progress: a bar while the 2.3 MB of data loads, and while the 3D builds.
 
 ## Round 3: speed
 

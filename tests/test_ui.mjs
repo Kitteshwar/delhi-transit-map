@@ -1,7 +1,8 @@
 // Offline tests for web/ui.js. Run: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { snapSheet, nearestDot, walkText, fade, lineMark, darkText } from '../web/ui.js';
+import { snapSheet, nearestDot, walkText, fade, lineMark, darkText, clockStep } from '../web/ui.js';
+import { readFileSync, existsSync } from 'node:fs';
 
 test('the sheet settles at the nearest stop, or the next one the way it was flicked', () => {
   const stops = [60, 380, 590];
@@ -41,4 +42,15 @@ test('each line has its own mark, and light colours take dark text', () => {
   assert.equal(darkText('#3b76c0'), false);  // Blue
   assert.equal(darkText('#c0282c'), false);  // Red
   assert.equal(darkText('#808080'), false);  // Grey: white reads at 3.9:1, dark at 5.3:1, but it is a mid tone
+});
+
+test('the arrows step the clock a minute, ten with Shift; other keys not at all', () => {
+  assert.deepEqual([clockStep('ArrowLeft', false), clockStep('ArrowRight', false), clockStep('ArrowRight', true)], [-60, 60, 600]);
+  for (const k of ['ArrowUp', ' ', 'a']) assert.equal(clockStep(k, false), 0);
+});
+
+test("the app manifest's icons are there", () => {
+  const dir = new URL('../web/', import.meta.url), m = JSON.parse(readFileSync(new URL('manifest.webmanifest', dir)));
+  assert.ok(m.icons.some(i => i.sizes === '192x192') && m.icons.some(i => i.sizes === '512x512'));
+  for (const i of m.icons) assert.ok(existsSync(new URL(i.src, dir)), i.src);
 });
