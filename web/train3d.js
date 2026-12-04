@@ -448,8 +448,16 @@ export function carGeometries() {
 // with distance (a tunnel has no haze to show the beam itself); and the light from a car's windows
 // on the tunnel walls either side, brightest beside its middle.
 const POOL_M = 30;
+// The pool bent onto the track ahead, per train: aBend from scene.js beamAhead, read by the same sums
+// as scene.js arcPoint. x runs from the nose (BEAM_X0) along the pool, y across it.
+const BEAM_X0 = BODY_HALF + 0.3;
+const BEND_GLSL = `
+  float u = (position.x - ${BEAM_X0.toFixed(2)}) * aBend.w, k = aBend.z, h = aBend.y, t = h + k * u;
+  float along = abs(k) < 1e-6 ? u : sin(k * u) / k, off = abs(k) < 1e-6 ? 0.0 : 2.0 * pow(sin(k * u * 0.5), 2.0) / k;
+  vec3 transformed = vec3(${BEAM_X0.toFixed(2)} + cos(h) * along - sin(h) * off - position.y * sin(t),
+                          aBend.x + sin(h) * along + cos(h) * off + position.y * cos(t), position.z);`;
 export const BEAM = (() => {
-  const x0 = BODY_HALF + 0.3, g = new THREE.PlaneGeometry(POOL_M, 2, 30, 10).toNonIndexed();
+  const x0 = BEAM_X0, g = new THREE.PlaneGeometry(POOL_M, 2, 30, 10).toNonIndexed();
   const p = g.getAttribute('position'), col = new Float32Array(3 * p.count);
   for (let i = 0; i < p.count; i++) {
     const u = p.getX(i) / POOL_M + 0.5, v = p.getY(i);  // 0 at the cab to 1 at the far end; -1 to 1 across
@@ -688,7 +696,11 @@ export function trainLayer(map, origin) {
   add('pantographs', pantographGeometry(), new THREE.MeshStandardMaterial({ color: 0x2b2d30, metalness: 0.4, roughness: 0.5 }));
   const shine = opacity => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
   add('sparks', SPARK, new THREE.MeshBasicMaterial({ color: 0xe4f2ff }));
-  add('beam', BEAM, shine(0.6));
+  add('beam', BEAM, Object.assign(shine(0.6), {
+    onBeforeCompile: sh => { sh.vertexShader = 'attribute vec4 aBend;\n' + sh.vertexShader.replace('#include <begin_vertex>', BEND_GLSL); },
+    customProgramCacheKey: () => 'beam-bend' }));
+  const bends = new THREE.InstancedBufferAttribute(new Float32Array(4 * MAX_CARS), 4).setUsage(THREE.DynamicDrawUsage);
+  meshes.beam.geometry = BEAM.clone().setAttribute('aBend', bends);
   add('glow', GLOW, shine(0.4));
   add('riders', PERSON, new THREE.MeshStandardMaterial({ roughness: 0.8 }), MAX_RIDERS);
   // Per-car colours: lamps lit or not, and the band and stripe in the line's colour.
@@ -788,7 +800,7 @@ export function trainLayer(map, origin) {
     if (mesh.count < mesh.instanceMatrix.count) mesh.setMatrixAt(mesh.count++, matrix);
   };
   // Fill the car meshes for this frame: all as boxes when vp is null, else only those in its view.
-  const slid = new THREE.Matrix4(), slide = new THREE.Matrix4(), spun = new THREE.Matrix4(), wheelAt = new THREE.Matrix4(), turn = new THREE.Matrix4(), riderAt = new THREE.Matrix4(), aim = new THREE.Matrix4();
+  const slid = new THREE.Matrix4(), slide = new THREE.Matrix4(), spun = new THREE.Matrix4(), wheelAt = new THREE.Matrix4(), turn = new THREE.Matrix4(), riderAt = new THREE.Matrix4();
   const drawCars = (vp, width, height) => {
     for (const mesh of Object.values(meshes)) mesh.count = 0;
     const tint = (mesh, colour, at = c.r) => { mesh.setColorAt(mesh.count, colour); put(mesh, at); };
@@ -823,10 +835,7 @@ export function trainLayer(map, origin) {
       if (c.panto && c.moving && sparkAt(c.train, c.car, clock)) put(meshes.sparks, c.r);
       if (c.b.z < -2) {  // in tunnel
         put(meshes.glow, c.r);
-        if (c.lead && !c.turned) {  // laid along the track ahead (scene.js beamAhead): turned about the cab front, cut short
-          const [scale, angle] = c.beam, x0 = BODY_HALF + 0.3;
-          put(meshes.beam, aim.multiplyMatrices(c.r, turn.makeTranslation(x0, 0, 0)).multiply(turn.makeRotationZ(angle)).multiply(turn.makeScale(scale, 1, 1)).multiply(turn.makeTranslation(-x0, 0, 0)));
-        }
+        if (c.lead && !c.turned) { bends.set(c.beam, 4 * meshes.beam.count); put(meshes.beam, c.r); }  // bent onto the track ahead
       }
       for (let i = 0, n = Math.round(c.load * RIDER_SPOTS.length); i < n; i++) {
         meshes.riders.setColorAt(meshes.riders.count, CLOTHES[RIDER_SPOTS[i].c]);
@@ -847,6 +856,7 @@ export function trainLayer(map, origin) {
     };
     for (const mesh of Object.values(meshes)) upload(mesh.instanceMatrix, mesh.count);
     for (const name of COLOURED) upload(meshes[name].instanceColor, meshes[name].count);
+    upload(bends, meshes.beam.count);
   };
 
   // Rails and sleepers, built a chunk at a time where the camera is close and in view.
@@ -1142,7 +1152,7 @@ export function trainLayer(map, origin) {
         // Doors open on the platform side, p.side of the way the train runs (1 left), the car's own
         // other side when it is turned round.
         Object.assign(c, { train: p.train ?? null, car: p.car, ladies: p.ladies !== false, moving: !!p.moving, turned: !!p.turned, load: p.load || 0, lead: p.lead, last: p.last, panto: !p.thirdRail && hasPantograph(p.car, p.cars), livery: livery(p.color || '#3b76c0'),
-                           open: p.open || 0, beam: p.beam || [1, 0], doorSide: (flip ? -1 : 1) * (p.side || 1), spin: (flip ? -1 : 1) * (p.s || 0) / WHEEL_R });
+                           open: p.open || 0, beam: p.beam || [0, 0, 0, 1], doorSide: (flip ? -1 : 1) * (p.side || 1), spin: (flip ? -1 : 1) * (p.s || 0) / WHEEL_R });
         return c;
       });
       map.triggerRepaint();

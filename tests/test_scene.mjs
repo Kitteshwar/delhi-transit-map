@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { heights, crossings, LEVEL_M, heightAt, inTunnel, ribbon, carPoses, trackSections, viaduct, pierClear, interchangeLink, entranceLink, splay, lean, leftOf, ISLAND_G, STACK_M, LIFT_OUT_M, stationShape, smooth, ringSeam, DECK_M, DEPTH_M, RAMP_M, STEP, CAR_W, turnLoop, LOOP_R, osmTurn, beamAhead } from '../web/scene.js';
+import { heights, crossings, LEVEL_M, heightAt, inTunnel, ribbon, carPoses, trackSections, viaduct, pierClear, interchangeLink, entranceLink, splay, lean, leftOf, ISLAND_G, STACK_M, LIFT_OUT_M, stationShape, smooth, ringSeam, DECK_M, DEPTH_M, RAMP_M, STEP, CAR_W, turnLoop, LOOP_R, osmTurn, beamAhead, arcPoint } from '../web/scene.js';
 import { CAR_M, GAP_M, BOGIE_M, TRAIN_M, plan, slice } from '../web/motion.js';
 
 const M = 6371008.8 * Math.PI / 180, KX = M * Math.cos(28.6 * Math.PI / 180);
@@ -307,20 +307,30 @@ test('a turn on OSM\'s track: out past the crossover, change ends, back over it 
   near(at(loop.phases[0], loop.phases[0].sOut)[0], -2, 0.01);
 });
 
-test('the headlamp pool lies along the track ahead: the whole 30 m on the straight, shorter round a bend', () => {
-  const k = 1 / M, east = x => [77 + x / (M * Math.cos(28.6 * Math.PI / 180)), 28.6], ll = (x, y) => [east(x)[0], 28.6 + y * k];
+test('the headlamp pool bends onto the track ahead: the whole 30 m round a curve, shorter at a corner', () => {
+  const k = 1 / M, ll = (x, y) => [77 + x / (M * Math.cos(28.6 * Math.PI / 180)), 28.6 + y * k], back = ([lon, lat]) => [(lon - 77) * M * Math.cos(28.6 * Math.PI / 180), (lat - 28.6) * M];
   const way = pts => { const coords = pts.map(([x, y]) => ll(x, y)), s = [0]; for (let i = 1; i < pts.length; i++) s.push(s[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return { coords, s }; };
+  // The pool's centre line, from beamAhead's answer, back on the map: the car runs east, bogies at x 41.6 and 56.4.
+  const pool = ([y0, h, kk, share], d) => arcPoint([60.2, y0], h, kk, d * share);
   // Straight east: the whole pool, straight on.
-  const st = way([[0, 0], [200, 0]]), [len, turn] = beamAhead(st.coords, st.s, 50, ll(31.6, 0), ll(46.4, 0));
-  near(len, 1, 1e-9); near(turn, 0, 1e-6);
-  // A right angle 10 m past the front: the pool stops at the bend, straight on.
-  const kink = way([[0, 0], [60, 0], [60, -100]]), [l2, t2] = beamAhead(kink.coords, kink.s, 50, ll(31.6, 0), ll(46.4, 0));
-  near(l2, 10 / 30, 1e-9); near(t2, 0, 1e-6);
-  // The car still on the leg before a kink (45 degrees, 3 m ahead): turned to the track it runs on to.
-  const leg = way([[0, 0], [53, 0], [153, -100]]), [l3, t3] = beamAhead(leg.coords, leg.s, 50, ll(31.6, 0), ll(46.4, 0));
-  assert.ok(l3 < 1 && t3 < -0.25, `${l3} ${t3}`);
-  // Round a 60 m circle, to the left: shorter than 30 m, turned left.
-  const R = 60, circle = way(Array.from({ length: 200 }, (_, i) => [R * Math.sin(i / 100), R - R * Math.cos(i / 100)]));
-  const [l4, t4] = beamAhead(circle.coords, circle.s, 60, ...[41.6, 56.4].map(d => ll(R * Math.sin(d / R), R - R * Math.cos(d / R))));
-  assert.ok(l4 === 0.5 && t4 > 0, `${l4} ${t4}`);  // 15 m: 15^2 / (8 R) is 0.47 m off the rails, 20 m would be 0.83
+  const st = way([[0, 0], [200, 0]]), b1 = beamAhead(st.coords, st.s, 60.2, ll(41.6, 0), ll(56.4, 0));
+  b1.forEach((v, i) => near(v, [0, 0, 0, 1][i], 1e-6));
+  // A right angle 10 m past the nose: the pool stops at the corner, straight on.
+  const kink = way([[0, 0], [70.2, 0], [70.2, -100]]), b2 = beamAhead(kink.coords, kink.s, 60.2, ll(41.6, 0), ll(56.4, 0));
+  near(b2[3], 10 / 30, 1e-9); near(b2[2], 0, 1e-6);
+  // A 60 m circle to the left, the car a chord on it: the whole 30 m, curving left, every point on the rails.
+  const R = 60, c = d => [R * Math.sin(d / R), R - R * Math.cos(d / R)], circle = way(Array.from({ length: 300 }, (_, i) => c(i / 2)));
+  const b3 = beamAhead(circle.coords, circle.s, 60.2, ll(...c(41.6)), ll(...c(56.4)));
+  assert.equal(b3[3], 1);
+  near(b3[2], 1 / R, 2e-4);
+  // in the car's frame: from the middle of its bogies, along the line between them
+  const mid = [(c(41.6)[0] + c(56.4)[0]) / 2, (c(41.6)[1] + c(56.4)[1]) / 2], head = Math.atan2(c(56.4)[1] - c(41.6)[1], c(56.4)[0] - c(41.6)[0]);
+  for (const d of [0, 10, 20, 30]) {
+    const [u, v] = arcPoint([11.2, b3[0]], b3[1], b3[2], d), x = mid[0] + u * Math.cos(head) - v * Math.sin(head), y = mid[1] + u * Math.sin(head) + v * Math.cos(head);
+    const r = Math.hypot(x, y - R);
+    assert.ok(Math.abs(r - R) < 0.3, `${d} m ahead is ${(r - R).toFixed(2)} m off the rails`);
+  }
+  // Bent to the side: a point 1 m to the left of a left-hand bend is nearer its centre.
+  const [lx, ly] = arcPoint([0, 0], 0, 1 / R, 20, 1);
+  near(Math.hypot(lx, ly - R), R - 1, 1e-9);
 });
