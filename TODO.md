@@ -226,9 +226,14 @@ at "Interaction".
   the map, in search and on the cards, and a language switch for the page. Done: every DMRC station's
   Hindi name (`name_hi`) and line colour name (`color_name_hi`) in `network.json`, on the station
   card, in the search results, and searchable ("राजीव", "ब्लू लाइन").
-- [ ] Hindi, still to do: on the map, where MapLibre lays out Devanagari without joining its
-  letters and vowel signs (no complex text shaping), so labels would read wrong; a Hindi version of
-  the page's own text, for a language switch; the Aqua Line's Hindi names (NMRC's site gives none).
+- [ ] Hindi, still to do: on the map, where MapLibre 4.7.1 lays out Devanagari without joining its
+  letters and vowel signs (no complex text shaping), so labels would read wrong. MapLibre 6.7 added
+  `font-faces` and 6.9 complex-script shaping (6.20.0 is current); the upgrade crosses two major
+  versions (ESM only from 6.0, new custom-layer matrices from 5.0, WebGL2 only). Or, on 4.7.1, draw
+  each Hindi name to a canvas (the browser shapes it) and show it as an icon. And a Hindi version
+  of the page's own text, for a language switch.
+- [x] The Aqua Line's Hindi names: Wikidata's labels for its 21 stations (NMRC gives none, OSM has
+  2), in `fetch_nmrc_timetable.py`.
 - [x] National holidays: DMRC and NMRC run the Sunday timetable and fares then. A list of dates, so
   "Jump to now" picks Sunday on those days. The fares: DMRC (New Indian Express, 25 Aug 2025) and
   NMRC (its fare table) charge Sunday fares on Republic Day, Independence Day and Gandhi Jayanti,
@@ -250,7 +255,11 @@ at "Interaction".
 - [ ] Dwell time by station: every stop is 25 s now; interchanges and termini stand longer. Not
   done: DMRC's journey planner has a train leave each station at the second it arrives (checked at
   Kashmere Gate, Rajiv Chowk, Hauz Khas, Mandi House and others on 3 Dec 2026), so it has no dwell
-  times to read, and no published source was found.
+  times to read, and no published source was found. Searched again on 4 Dec 2026: no DMRC figure in
+  the press or Wikipedia; NMRC says its trains stop "for upto 30 seconds" (Do's and Don'ts page).
+  The one source with real times is DMRC's GTFS on Open Transit Data Delhi (otd.delhi.gov.in,
+  411,686 stop times, last updated 10 Aug 2023): its download asks for a usage type and acceptance
+  of OTD's terms, a decision for the project owner.
 
 ## Round 3: plan a trip
 

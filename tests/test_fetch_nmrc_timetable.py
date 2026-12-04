@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from fetch_nmrc_timetable import clock, hop_seconds, in_order, parse, starts, timetable  # noqa: E402
+from fetch_nmrc_timetable import clock, hindi_label, hop_seconds, in_order, parse, starts, station_key, timetable  # noqa: E402
 
 ROW = lambda name, *t: "<tr><td class='x'>" + name + "</td>" + "".join(f"<td>{c}</td>" for c in t) + "</tr>"
 # Four stations as NMRC's page lays them out (its real first rows, a train starting at C, and the last train past midnight)
@@ -60,6 +60,16 @@ class NmrcTest(unittest.TestCase):
         self.assertNotIn("forward_stops", e["sunday"])
         self.assertEqual(wk["forward"][wk["forward"].index("08:00:00") + 1], "08:06:35")  # the peak
         self.assertEqual(wk["forward"][wk["forward"].index("20:02:05") + 1], "20:12:05")  # off peak from 20:00
+
+
+    def test_wikidata_names_match_nmrcs_and_lose_their_metro_station(self):
+        self.assertEqual(station_key("Noida Sector 51 metro station"), station_key("Noida Sector 51"))
+        self.assertEqual(station_key("Rainbow metro station"), station_key("Noida Sector 50"))
+        self.assertEqual(station_key("Depot metro station"), station_key("Depot Station"))
+        self.assertEqual(station_key("DELTA 1 metro station"), station_key("DELTA 1"))
+        self.assertEqual(hindi_label("परी चौक मेट्रो स्टेशन"), "परी चौक")
+        self.assertEqual(hindi_label("डिपो स्टेशन मेट्रो स्टेशन (नोएडा)"), "डिपो")
+        self.assertEqual(hindi_label("नोएडा सेक्टर ५१"), "नोएडा सेक्टर 51")
 
 
 if __name__ == "__main__":

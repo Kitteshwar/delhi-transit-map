@@ -18,7 +18,8 @@ Its text gives the headway: 6 min 35 s at the peak and 10 min off peak, Monday t
 - A station whose first train comes before any from the end could reach it starts a train of its
   own: on NMRC's page, Noida Sector 142 towards the Depot and Sector 144 towards Sector 51.
 - Station positions are OSM's stop nodes on the Aqua Line routes, paired in order (NMRC's page
-  gives none). All 21 stations are elevated (Wikipedia, Aqua Line).
+  gives none). Hindi names are Wikidata's labels for the line's stations (NMRC gives none; OSM has
+  name:hi on 2 of 21), matched by English name. All 21 stations are elevated (Wikipedia, Aqua Line).
 - The change at Noida Sector 51 to DMRC's Sector 52 (Blue Line) is the 400 m air-conditioned
   skywalk with travelators opened on 28 Aug 2026 (Times of India, 28 Aug 2026), which takes "just
   five minutes" (Curly Tales, 22 Sep 2026). fetch_osm_walks.py draws its path from OSM.
@@ -32,6 +33,7 @@ import math
 import re
 import sys
 import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -138,6 +140,44 @@ def timetable(rows, off):
     return entry
 
 
+WIKIDATA_LINE = "Q41668068"  # Aqua Line (Noida Metro)
+# Wikidata's English labels where they are not NMRC's names.
+WIKIDATA_ALIASES = {"rainbow": "noida sector 50", "depot": "depot station"}
+
+
+def station_key(name):
+    """An English station name reduced for matching: "Noida Sector 51 metro station" and "Noida Sector
+    51" alike, Wikidata's other labels mapped to NMRC's by WIKIDATA_ALIASES."""
+    k = " ".join(re.sub(r"\bmetro station\b|[^a-z0-9 ]", " ", name.lower()).split())
+    return WIKIDATA_ALIASES.get(k, k)
+
+
+def hindi_label(label):
+    """A Wikidata Hindi label without its "metro station" and any bracketed note, with 0-9 for the
+    Devanagari digits some labels use (DMRC's Hindi names have "सेक्टर-52")."""
+    label = re.sub(r"\s*\([^)]*\)", "", label).translate({0x966 + d: str(d) for d in range(10)})
+    return re.sub(r"\s*(स्टेशन\s*)?मेट्रो स्टेशन$", "", label).strip()
+
+
+def hindi_names(cache_dir, max_age_s):
+    """{station_key: Hindi name} from Wikidata's labels for the Aqua Line's stations ({} if it fails)."""
+    cached = cache_dir / "wikidata-aqua.json"
+    if not (cached.exists() and time.time() - cached.stat().st_mtime < max_age_s):
+        q = ('SELECT ?en ?hi WHERE { ?s wdt:P81 wd:%s . ?s rdfs:label ?en FILTER(lang(?en)="en") '
+             '?s rdfs:label ?hi FILTER(lang(?hi)="hi") }' % WIKIDATA_LINE)
+        req = urllib.request.Request("https://query.wikidata.org/sparql?" + urllib.parse.urlencode({"query": q}),
+                                     headers={"User-Agent": USER_AGENT, "Accept": "application/sparql-results+json"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                rows = json.loads(r.read())["results"]["bindings"]
+        except (OSError, ValueError, KeyError) as e:
+            print(f"warning: no Hindi names from Wikidata: {e}", file=sys.stderr)
+            return {}
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        cached.write_text(json.dumps(rows, ensure_ascii=False))
+    return {station_key(b["en"]["value"]): hindi_label(b["hi"]["value"]) for b in json.loads(cached.read_text())}
+
+
 def fetch(cache_dir, max_age_s):
     cached = cache_dir / "train-timings.html"
     if cached.exists() and time.time() - cached.stat().st_mtime < max_age_s:
@@ -170,15 +210,18 @@ def main(argv=None):
     codes = [f"AQ{i + 1:02d}" for i in range(len(rows))]
     hops = hop_seconds([t[4] for _, t in rows], [t[5] for _, t in rows])
     off = [sum(hops[:i]) for i in range(len(rows))]
+    hi = hindi_names(args.cache_dir / "nmrc", age)
     stations = {c: {"name": name, "lat": round(s["lat"], 6), "lon": round(s["lon"], 6), "type": "Elevated",
-                    "interchange": c == codes[0], "opening_time": None, "closing_time": None, "lines": [CODE]}
+                    "interchange": c == codes[0], "opening_time": None, "closing_time": None, "lines": [CODE],
+                    **({"name_hi": hi[station_key(name)]} if station_key(name) in hi else {})}
                 for c, (name, _), s in zip(codes, rows, stops)}
+    warnings += [f"{name}: no Hindi name on Wikidata" for name, _ in rows if station_key(name) not in hi]
     out = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "source": f"NMRC, {URL}; station positions OpenStreetMap (route {route['id']})",
         "hop_seconds_include_one_dwell": True,
         "stations": stations,
-        "lines": [{"code": CODE, "operator": "NMRC", "name": "Aqua Line", "color_name": "Aqua Line",
+        "lines": [{"code": CODE, "operator": "NMRC", "name": "Aqua Line", "color_name": "Aqua Line", "color_name_hi": "एक्वा लाइन",
                    "color": "#00ffff",  # OSM's colour=aqua for the routes
                    "patterns": [codes], "loop": False,
                    "hops": [{"from": a, "to": b, "seconds": h} for a, b, h in zip(codes, codes[1:], hops)],

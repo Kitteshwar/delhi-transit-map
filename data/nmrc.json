@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-02T05:36:13+00:00",
+ "generated_at": "2026-12-04T07:00:15+00:00",
  "source": "NMRC, https://www.nmrcnoida.com/Passenger-Information/Metro-Rail/Train-Timings; station positions OpenStreetMap (route 9268569)",
  "hop_seconds_include_one_dwell": true,
  "stations": {
@@ -13,7 +13,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u0928\u094b\u090f\u0921\u093e \u0938\u0947\u0915\u094d\u091f\u0930 51"
   },
   "AQ02": {
    "name": "Noida Sector 50",
@@ -25,7 +26,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u0928\u094b\u090f\u0921\u093e \u0938\u0947\u0915\u094d\u091f\u0930 50"
   },
   "AQ03": {
    "name": "Noida Sector 76",
@@ -37,7 +39,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u0928\u094b\u090f\u0921\u093e \u0938\u0947\u0915\u094d\u091f\u0930 76"
   },
   "AQ04": {
    "name": "Noida Sector 101",
@@ -49,7 +52,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u0928\u094b\u090f\u0921\u093e \u0938\u0947\u0915\u094d\u091f\u0930 101"
   },
   "AQ05": {
    "name": "Noida Sector 81",
@@ -61,7 +65,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u0928\u094b\u090f\u0921\u093e \u0938\u0947\u0915\u094d\u091f\u0930 81"
   },
   "AQ06": {
    "name": "NSEZ",
@@ -73,7 +78,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u090f\u0928\u090f\u0938\u0908\u091c\u093c\u0947\u0921"
   },
   "AQ07": {
    "name": "Noida Sector 83",
@@ -85,7 +91,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u0928\u094b\u090f\u0921\u093e \u0938\u0947\u0915\u094d\u091f\u0930 83"
   },
   "AQ08": {
    "name": "Noida Sector 137",
@@ -97,7 +104,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u0928\u094b\u090f\u0921\u093e \u0938\u0947\u0915\u094d\u091f\u0930 137"
   },
   "AQ09": {
    "name": "Noida Sector 142",
@@ -109,7 +117,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u0928\u094b\u090f\u0921\u093e \u0938\u0947\u0915\u094d\u091f\u0930 142"
   },
   "AQ10": {
    "name": "Noida Sector 143",
@@ -121,7 +130,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u0928\u094b\u090f\u0921\u093e \u0938\u0947\u0915\u094d\u091f\u0930 143"
   },
   "AQ11": {
    "name": "Noida Sector 144",
@@ -133,7 +143,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u0928\u094b\u090f\u0921\u093e \u0938\u0947\u0915\u094d\u091f\u0930 144"
   },
   "AQ12": {
    "name": "Noida Sector 145",
@@ -145,7 +156,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u0928\u094b\u090f\u0921\u093e \u0938\u0947\u0915\u094d\u091f\u0930 145"
   },
   "AQ13": {
    "name": "Noida Sector 146",
@@ -157,7 +169,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u0928\u094b\u090f\u0921\u093e \u0938\u0947\u0915\u094d\u091f\u0930 146"
   },
   "AQ14": {
    "name": "Noida Sector 147",
@@ -169,7 +182,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u0928\u094b\u090f\u0921\u093e \u0938\u0947\u0915\u094d\u091f\u0930 147"
   },
   "AQ15": {
    "name": "Noida Sector 148",
@@ -181,7 +195,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u0928\u094b\u090f\u0921\u093e \u0938\u0947\u0915\u094d\u091f\u0930 148"
   },
   "AQ16": {
    "name": "Knowledge Park II",
@@ -193,7 +208,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u0928\u0949\u0932\u0947\u091c \u092a\u093e\u0930\u094d\u0915 2"
   },
   "AQ17": {
    "name": "Pari Chowk",
@@ -205,7 +221,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u092a\u0930\u0940 \u091a\u094c\u0915"
   },
   "AQ18": {
    "name": "ALPHA 1",
@@ -217,7 +234,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u0905\u0932\u094d\u092b\u093e 1"
   },
   "AQ19": {
    "name": "DELTA 1",
@@ -229,7 +247,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u0921\u0947\u0932\u094d\u091f\u093e 1"
   },
   "AQ20": {
    "name": "GNIDA Office",
@@ -241,7 +260,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u091c\u0940\u090f\u0928\u0906\u0908\u0921\u0940\u090f \u0915\u093e\u0930\u094d\u092f\u093e\u0932\u092f"
   },
   "AQ21": {
    "name": "Depot Station",
@@ -253,7 +273,8 @@
    "closing_time": null,
    "lines": [
     "AQUA"
-   ]
+   ],
+   "name_hi": "\u0921\u093f\u092a\u094b"
   }
  },
  "lines": [
@@ -262,6 +283,7 @@
    "operator": "NMRC",
    "name": "Aqua Line",
    "color_name": "Aqua Line",
+   "color_name_hi": "\u090f\u0915\u094d\u0935\u093e \u0932\u093e\u0907\u0928",
    "color": "#00ffff",
    "patterns": [
     [
