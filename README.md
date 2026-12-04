@@ -12,7 +12,7 @@ published timetable exists, so train positions are modelled.
 - **Every DMRC line**: all 13 passenger line codes in DMRC's API, Airport Express and Rapid
   Metro Gurugram included. Noida's Aqua Line is run by NMRC and not included.
 - **Trains on DMRC's timetable**: every departure comes from DMRC's journey planner, the same
-  next-train times its app shows. Each train accelerates and brakes at 1 m/s², waits 25 s at each
+  next-train times its app shows. Each train accelerates and brakes at 1 m/s², waits 30 s at each
   station and keeps to DMRC's station-to-station times. Trains that DMRC starts or turns back part
   way along (Yellow Line trains from Vishwavidyalaya, Red Line ones from Dilshad Garden) do the
   same on the map, and the station card says where such a train ends. Pink Line trains go round

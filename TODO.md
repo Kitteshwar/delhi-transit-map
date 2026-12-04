@@ -252,7 +252,10 @@ at "Interaction".
 - [ ] OSM's own platform outlines at the stations that have them (about 30), in place of the
   standard ones. OSM maps them as areas at 6 stations; the other 23 are lines, which say where a
   platform is but not its shape (their type is used already: island or side).
-- [ ] Dwell time by station: every stop is 25 s now; interchanges and termini stand longer. Not
+- [x] Dwell time: 30 s at every stop, from the owner's own timing at RMGL (Rapid Metro, Dec 2026:
+  train stops, doors open and shut, train moves off), which matches NMRC's "upto 30 seconds". The
+  owner found the OTD GTFS does not work well, so it is not used.
+- [ ] Dwell time by station: every stop is 30 s now; interchanges and termini stand longer. Not
   done: DMRC's journey planner has a train leave each station at the second it arrives (checked at
   Kashmere Gate, Rajiv Chowk, Hauz Khas, Mandi House and others on 3 Dec 2026), so it has no dwell
   times to read, and no published source was found. Searched again on 4 Dec 2026: no DMRC figure in

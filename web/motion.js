@@ -3,7 +3,7 @@
 
 export const ACCEL = 1.0;  // m/s2, typical metro
 export const BRAKE = 1.0;  // m/s2
-export const DWELL = 25;   // s at each station, taken out of DMRC's hop time (which includes one dwell)
+export const DWELL = 30;   // s at each station (stop, doors open and shut, move off: timed on a phone at RMGL, Dec 2026), taken out of DMRC's hop time (which includes one dwell)
 export const CAR_M = 22;   // DMRC car length
 export const CARS = 8;     // default coaches per train; the page reads each line's from config/consists.json
 export const GAP_M = 1;
