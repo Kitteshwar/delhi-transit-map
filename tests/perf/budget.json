@@ -1,21 +1,21 @@
 {
  "note": "see tests/perf/run.mjs: counts per frame paused at 08:30, script ms per frame at 4x slower CPU, with its headroom",
  "network": {
-  "calls": 81,
-  "triangles": 65995,
-  "frameMs": 61.2,
-  "renderMs": 8.2
+  "calls": 80,
+  "triangles": 66069,
+  "frameMs": 64,
+  "renderMs": 10.6
  },
  "rajiv-chowk": {
-  "calls": 284,
-  "triangles": 1984150,
-  "frameMs": 94,
-  "renderMs": 13.6
+  "calls": 308,
+  "triangles": 1759221,
+  "frameMs": 68.4,
+  "renderMs": 12
  },
  "phone-3d": {
-  "calls": 199,
-  "triangles": 1903769,
-  "frameMs": 67.4,
-  "renderMs": 11
+  "calls": 215,
+  "triangles": 1674764,
+  "frameMs": 71.4,
+  "renderMs": 12.2
  }
 }

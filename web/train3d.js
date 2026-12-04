@@ -13,6 +13,7 @@
 // and in tunnel the track, a see-through tunnel and the underground stations at their depth, which
 // MapLibre's own extrusions cannot do because they stop at the street.
 import * as THREE from './vendor/three.module.min.js';
+import { MercatorCoordinate } from './vendor/maplibre-gl.mjs';
 import { CAR_M, BOGIE_M } from './motion.js';
 import { CAR_W } from './scene.js';
 
@@ -647,11 +648,11 @@ export function linkGeometry(pieces) {
 }
 
 export function trainLayer(map, origin) {
-  const o = maplibregl.MercatorCoordinate.fromLngLat(origin, 0), k = o.meterInMercatorCoordinateUnits();
+  const o = MercatorCoordinate.fromLngLat(origin, 0), k = o.meterInMercatorCoordinateUnits();
   // Layer frame: metres east, north and up from `origin`.
   const frame = new THREE.Matrix4().makeTranslation(o.x, o.y, o.z).scale(new THREE.Vector3(k, -k, k));
   const toLocal = lngLat => {
-    const c = maplibregl.MercatorCoordinate.fromLngLat(lngLat, 0);
+    const c = MercatorCoordinate.fromLngLat(lngLat, 0);
     return [(c.x - o.x) / k, -(c.y - o.y) / k];
   };
   const g = carGeometries();
@@ -893,7 +894,7 @@ export function trainLayer(map, origin) {
       renderer = new THREE.WebGLRenderer({ canvas: map.getCanvas(), context: gl, antialias: true });
       renderer.autoClear = false;
     },
-    render(gl, matrix) {
+    render(gl, { defaultProjectionData: { mainMatrix: matrix } }) {  // mercator: world (0..1) to clip space
       const zoom = map.getZoom();
       for (const [name, mesh] of Object.entries(statics)) if (name.startsWith('station.') || ['deck', 'bed', 'tube'].includes(name)) mesh.visible = zoom >= STRUCTURES_ZOOM;
       for (const name of ['wires', 'masts', 'conductor', 'station.steel', 'station.edge', 'station.window', 'station.outline']) if (statics[name]) statics[name].visible = zoom >= 14;

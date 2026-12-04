@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Delhi Metro, on its timetable</title>
-<!-- MapLibre GL JS 4.7.1, as unpkg served it (same hashes) -->
-<link rel="stylesheet" href="vendor/maplibre-gl.css" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V">
-<script defer src="vendor/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj"></script>
+<!-- MapLibre GL JS 6.20.0, as unpkg served it (same hashes); it loads maplibre-gl-worker.mjs beside it -->
+<link rel="stylesheet" href="vendor/maplibre-gl.css" integrity="sha384-S+OnE5M4U3Qc2nR0RgljGrVs06xqfRg8L7uFk/pOF5+sRuSDG4oKkqKZmFrx7w09">
+<link rel="modulepreload" href="vendor/maplibre-gl.mjs" integrity="sha384-DuR2y8bnIeEFo3Tp4r2J9SqN197QwqqBnSWgug70FtayOT+CtRKoHOrv2kU7KNI8">
 <style>
   /* Hind (Indian Type Foundry): Latin and Devanagari in one family, as Delhi's signs are bilingual. */
   @font-face { font-family: Hind; font-weight: 400; font-display: swap; src: url(fonts/hind-400-latin.woff2) format('woff2');
@@ -303,6 +303,7 @@
   </div></div>
 </main>
 <script type="module">
+import * as maplibregl from './vendor/maplibre-gl.mjs';
 import { plan, profile, along, trainFront, doorsAt, nextDepartures, tripSpan, ringTurns, secs, slice, trainLength, nightAt, waiting, countRunning, arrivals, turnbacks, DWELL } from './motion.js';
 import { heights, crossings, viaduct, pierClear, interchangeLink, entranceLink, stationShape, leftOf, splay, ISLAND_G, carPoses, trackSections, smooth, ringSeam, heightAt, inTunnel, turnLoop, osmTurn, ribbon } from './scene.js';
 import { findStations } from './search.js';
@@ -396,10 +397,12 @@ const map = window.map = new maplibregl.Map({
   container: 'map', ...(shared.camera || WHOLE), maxPitch: 80,
   attributionControl: { compact: true, customAttribution: '<a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>' },  // folds behind the i button; see below
   maxZoom: 20,  // closer in, a steeply tilted camera drops below the 12-19 m viaducts and roofs and cuts through them
-  antialias: true,  // off by default; without it rails and edges seen at a slant are jagged
+  canvasContextAttributes: { antialias: true },  // off by default; without it rails and edges seen at a slant are jagged
   style: {
     version: 8,
     glyphs: new URL('fonts/glyphs/', location.href).href + '{fontstack}/{range}.pbf',  // OpenFreeMap's Noto Sans, served here: names show without it
+    // Hindi names in Hind, drawn by the browser a letter and its marks at a time, which a glyphs URL cannot do
+    'font-faces': { 'Noto Sans Bold': [{ url: new URL('fonts/hind-600-devanagari.woff2', location.href).href, 'unicode-range': ['U+0900-097F'] }] },
     sprite: basemap.sprite,
     light: { anchor: 'viewport', color: '#ffffff', intensity: 0.35, position: [1.2, 210, 35] },
     sources: { ofm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },  // free, no key; its TileJSON carries the credit
@@ -445,7 +448,7 @@ Promise.all([load(contrast), new Promise(r => map.once('style.load', r))]).then(
   map.addLayer({ id: 'viaduct', type: 'fill-extrusion', source: 'scene', filter: part('pier'), paint: extrude('#9a958c') });
   // Station names, under each station's middle; MapLibre drops the ones that would overlap.
   // Station names, as words (see words), go in as text, not HTML.
-  map.addSource('names', { type: 'geojson', data: fc(index.map(st => ({ type: 'Feature', properties: { code: st.code, name: words(st.name), color: st.colors[0], colors: st.colors.join(' '), change: st.colors.length > 1 },
+  map.addSource('names', { type: 'geojson', data: fc(index.map(st => ({ type: 'Feature', properties: { code: st.code, name: words(st.name), hi: st.hi || '', color: st.colors[0], colors: st.colors.join(' '), change: st.colors.length > 1 },
     geometry: { type: 'Point', coordinates: st.at } }))) });
   // A route-map stop under each name: white with a ring in the line's colour, an interchange's in ink.
   map.addLayer({ id: 'stops', type: 'circle', source: 'names', minzoom: 11,
@@ -454,7 +457,7 @@ Promise.all([load(contrast), new Promise(r => map.once('style.load', r))]).then(
              'circle-stroke-color': ['case', ['get', 'change'], '#1c2b39', ['get', 'color']], 'circle-pitch-alignment': 'map',
              'circle-opacity': opening ? 0 : 1, 'circle-stroke-opacity': opening ? 0 : 1 } });
   map.addLayer({ id: 'names', type: 'symbol', source: 'names', minzoom: 12.5,
-    layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 12.5, 11, 17, 14],
+    layout: { 'text-field': ['case', ['==', ['get', 'hi'], ''], ['get', 'name'], ['format', ['get', 'name'], {}, '\n', {}, ['get', 'hi'], { 'font-scale': 0.9 }]], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 12.5, 11, 17, 14],
               'text-anchor': 'top', 'text-offset': [0, 0.6], 'text-max-width': 9, 'text-padding': 4 },
     paint: { 'text-color': '#1c2b39', 'text-halo-color': '#ffffff', 'text-halo-width': 1.6, 'text-opacity': opening ? 0 : 1 } });
   const trains = trainLayer(map, [77.19, 28.6]);

@@ -226,7 +226,9 @@ at "Interaction".
   the map, in search and on the cards, and a language switch for the page. Done: every DMRC station's
   Hindi name (`name_hi`) and line colour name (`color_name_hi`) in `network.json`, on the station
   card, in the search results, and searchable ("राजीव", "ब्लू लाइन").
-- [ ] Hindi, still to do: on the map, where MapLibre 4.7.1 lays out Devanagari without joining its
+- [x] Hindi on the map: MapLibre 6.20.0 (from 4.7.1), whose `font-faces` draws each station's
+  Hindi name under its English one in Hind 600, served from web/fonts.
+- [ ] Hindi, still to do: a Hindi version of the page's own text, for a language switch. Was: on the map, where MapLibre 4.7.1 lays out Devanagari without joining its
   letters and vowel signs (no complex text shaping), so labels would read wrong. MapLibre 6.7 added
   `font-faces` and 6.9 complex-script shaping (6.20.0 is current); the upgrade crosses two major
   versions (ESM only from 6.0, new custom-layer matrices from 5.0, WebGL2 only). Or, on 4.7.1, draw
