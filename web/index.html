@@ -577,14 +577,19 @@ Promise.all([load(contrast, f => loading(f * 0.9)), new Promise(r => map.once('s
         Object.assign(d.hold[day], { [k]: until });
         d.next[day][k] = [dj, kj];
         d.looped[day][k] = !!loop && loop.to === dirs[dj];
-        if (d.looped[day][k]) (turning.get(d) || turning.set(d, []).get(d)).push({ k, left: d.deps[day][k] + tripSpan(d.p, ...tripOn(d, k, day))[1], by: t - DWELL, before: Math.max(-Infinity, ...leave.map(x => x[2]).filter(x => x < t)) });
+        if (d.looped[day][k]) (turning.get(d) || turning.set(d, []).get(d)).push({ k, left: d.deps[day][k] + tripSpan(d.p, ...tripOn(d, k, day))[1], by: t - DWELL,
+          before: Math.max(-Infinity, ...leave.map(x => x[2]).filter(x => x < t)), next: Math.min(Infinity, ...arrive.map(x => x[2]).filter(x => x > arrive[i][2])) });
       });
       // They wait their turn: none runs on to the far side of the loop (or the tail track), or into the
       // platform, before the train ahead has left it. turnAt: when each stretch starts, from leaving.
       for (const [d, list] of turning) {
         const legs = d.loopOut.phases.map((ph, i, all) => ({ time: ph.time, stay: i ? ph.t0 - all[i - 1].t0 - all[i - 1].time : 0 }));
         list.sort((a, b) => a.by - b.by);
-        turnTimes(list, legs).forEach((starts, i) => { d.turnAt[day][list[i].k] = starts.map(x => x - list[i].left); });
+        turnTimes(list, legs).forEach((starts, i) => {
+          const { k } = list[i];
+          if (starts) d.turnAt[day][k] = starts.map(x => x - list[i].left);
+          else { delete d.hold[day][k]; delete d.next[day][k]; d.looped[day][k] = false; }  // out of service: its departure starts afresh
+        });
       }
     }
   }

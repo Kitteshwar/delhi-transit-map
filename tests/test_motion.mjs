@@ -178,3 +178,12 @@ test('a turning train waits part way round until the train ahead has left the pl
   // Due before the platform is clear: keeps to time.
   assert.deepEqual(turnTimes([{ left: 100, by: 1050, before: 1030 }], legs)[0], [100, 1000]);
 });
+
+test('a turning train that would block its platform when the next comes in goes out of service', () => {
+  const legs = [{ time: 50, stay: 0 }, { time: 50, stay: 0 }];
+  // The first stands on the far side until 710, 30 s before it can be in after the one leaving at 730.
+  const out = turnTimes([{ left: 0, by: 1000, before: 1030 - 300, next: 2000 }, { left: 100, by: 1300, before: 1030, next: 200 }, { left: 300, by: 1600, before: 1330 }], legs);
+  assert.deepEqual(out[0], [0, 710]);
+  assert.equal(out[1], null);                // would wait at its platform until 690, past the next train in at 200
+  assert.deepEqual(out[2], [690, 1310]);     // so the third queues behind the first, not the one gone
+});

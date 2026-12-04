@@ -182,12 +182,13 @@ export function turnbacks(arrive, leave, least = 120, most = 1200) {
 // change ends on, the far side of a loop) and, last, the platform it leaves from. trains, in turn:
 // {left: when it leaves the platform it came in to, by: when it is due at the one it leaves from,
 // before: when the train ahead leaves that one}; legs: each stretch's {time, stay: its least stand
-// before it}. gap: seconds from one train leaving a spot to the next reaching it. A train that cannot
-// keep the gap and be on time keeps to time.
+// before it}; next, when the next train comes in to its platform. gap: seconds from one train leaving
+// a spot to the next reaching it. A train that cannot keep the gap and be on time keeps to time; one
+// that would still stand at its platform when the next comes in goes out of service instead (null).
 export function turnTimes(trains, legs, gap = 30) {
   const rest = legs.map((_, i) => legs.slice(i).reduce((n, l, j) => n + l.time + (j ? l.stay : 0), 0));  // stretch i's start to the platform
   let ahead = null;
-  return trains.map(({ left, by, before }) => {
+  return trains.map(({ left, by, before, next = Infinity }) => {
     const starts = [];
     let end = left;
     legs.forEach((leg, i) => {
@@ -196,6 +197,7 @@ export function turnTimes(trains, legs, gap = 30) {
       starts.push(t);
       end = t + leg.time;
     });
+    if (starts[0] > next - gap) return null;
     return (ahead = starts);
   });
 }
